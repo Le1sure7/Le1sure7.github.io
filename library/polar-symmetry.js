@@ -16,7 +16,7 @@ posts.push({
 > 1. Symmetry about the **x-axis**: If the point **(r, θ)** lies on the graph, then the point **(r, −θ) or (−r, π − θ)** lies on the graph (Figure a).
 > 2. Symmetry about the **y-axis**: If the point **(r, θ)** lies on the graph, then the point **(r, π − θ) or (−r, −θ)** lies on the graph (Figure b).
 > 3. Symmetry about the **origin**: If the point **(r, θ)** lies on the graph, then the point **(−r, θ) or (r, θ + π)** lies on the graph (Figure c).
- ![图 (a)](<Essays/PolarSymmetry/Pasted image 20261125223835.png>)![图 (b)](<Essays/PolarSymmetry/Pasted image 20261125223840.png>)![图 (c)](<Essays/PolarSymmetry/Pasted image 20261125223848.png>)
+ ![图 (a)](<media/PolarSymmetry/Pasted image 20261125223835.png>)![图 (b)](<media/PolarSymmetry/Pasted image 20261125223840.png>)![图 (c)](<media/PolarSymmetry/Pasted image 20261125223848.png>)
 
 
 
@@ -68,14 +68,14 @@ $$
 
 ### 为了方便观测，在这里给出函数图像
 
-![极坐标曲线图像](<Essays/PolarSymmetry/Pasted image 20261125230009.png>)
+![极坐标曲线图像](<media/PolarSymmetry/Pasted image 20261125230009.png>)
 
 
 ## 另行方法
 
 先让我们画出 $θ - r$ 的函数图像吧。
 
-![θ-r 函数图像](<Essays/PolarSymmetry/Pasted image 20261125230410.png>)
+![θ-r 函数图像](<media/PolarSymmetry/Pasted image 20261125230410.png>)
     以上图像中每隔 $\\pi/2$ 取一个点。
 
 - 函数周期为 $4\\pi$ ，我们在极坐标系中第一圈是 $0$ **->** $2\\pi$， 第二圈是$2\\pi$ **->** $4\\pi$。

@@ -4,24 +4,53 @@
     "type": "split",
     "children": [
       {
-        "id": "564df27a27abfabf",
+        "id": "c080f90655aee25c",
         "type": "tabs",
         "children": [
           {
-            "id": "321fd95645e1bf26",
+            "id": "9526614c9ee75fdb",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "杂谈回 Nov 27, 2026.md",
+                "file": "file:E:/WebPage/Essays/杭州一日.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "杂谈回 Nov 27, 2026"
+              "title": "杭州一日"
+            }
+          },
+          {
+            "id": "7d089709203e08b4",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Essays/杭州一日.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "杭州一日"
+            }
+          },
+          {
+            "id": "e94e1bfd956bc9fc",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:E:/WebPage/Essays/杭州一日.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "杭州一日"
             }
           }
-        ]
+        ],
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -186,33 +215,37 @@
       "bases:新建数据库": false
     }
   },
-  "active": "321fd95645e1bf26",
+  "active": "e94e1bfd956bc9fc",
   "lastOpenFiles": [
-    "POWDER SNOW - 小木曽雪菜 (Setsuna Ogiso).flac",
-    "杂谈回 Nov 27, 2026.md",
-    "fil... - 最近听到感觉不错的音乐.md",
-    "极坐标系下使用Cartesian Coordinate解决对称性的另行方法.md",
-    "我的第一篇Blog.md",
+    "Essays/杭州一日.md",
+    "file:E:/WebPage/Essays/杭州一日.md",
+    "media/MellowMelody/Mellow Melody - Ceui (セイ).flac",
+    "Essays/在杭州的一天.md",
+    "Essays/fil... - 最近听到感觉不错的音乐.md",
+    "Essays/我的第一篇Blog.md",
+    "Essays/杂谈会 Nov 27, 2026.md",
+    "Essays/极坐标系下使用Cartesian Coordinate解决对称性的另行方法.md",
+    "media/attachments",
+    "media/Hangzhou1128/Kanade_01.heic",
+    "media/Hangzhou1128/20261128_105220856_iOS.heic",
+    "media/Natsume.jpg",
+    "media/Hangzhou1128/Natsume.jpg",
+    "media/SetsunaCD.jpg",
+    "media/Egoist.jpg",
+    "media/PrologueOfSola 1.jpg",
+    "media/PrologueOfSola.jpg",
+    "media/ColorlessWind.jpg",
+    "media/Hangzhou1128/Egoist.jpg",
+    "media/Hangzhou1128/SetsunaCD.jpg",
+    "media/Hangzhou1128/SetsunaCD.heic",
+    "media/Hangzhou1128/PrologueOfSola.jpg",
+    "media/Hangzhou1128/PrologueOfSOLA.heic",
+    "media/Hangzhou1128/~aper_03.tmp",
+    "media/Hangzhou1128/Paper_01.heic",
+    "media/20261128_105220856_iOS.heic",
+    "media/Kanade_01.heic",
     "().md",
-    "POWDER SNOW (Live Ver_) - 平野绫 (ひらの あや) _ 水树奈奈 (みずき なな).mp3",
-    "PolarSymmetry/Pasted image 20261125230410.png",
-    "PolarSymmetry/Pasted image 20261125230009.png",
-    "PolarSymmetry/Pasted image 20261125223848.png",
-    "PolarSymmetry/Pasted image 20261125223840.png",
-    "PolarSymmetry/Pasted image 20261125223835.png",
-    "PolarSymmetry/Pasted image 20261125223803.png",
-    "PolarSymmetry/Cartesian",
-    "PolarSymmetry",
-    "PolarEquation",
-    "Polar",
-    "新建文件夹",
-    "Pasted image 20261125230410.png",
-    "Pasted image 20261125230009.png",
-    "未命名.base",
-    "Pasted image 20261125224232.png",
-    "Pasted image 20261125223852.png",
     "file:E:/WebPage/AGENTS.md",
-    "未命名",
     "欢迎.md"
   ]
 }

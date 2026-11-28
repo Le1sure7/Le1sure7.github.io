@@ -10,7 +10,6 @@
         { file: 'sakura_ai_day.jpg', focus: '49% 26%', title: '26%' }
       ],
       mobile: [
-        { file: 'KOn_day.jpg' },
         { file: 'Kanade_day.jpg' },
         { file: 'Misaki_day.jpg' },
         { file: 'sakura_ai_day.jpg' }

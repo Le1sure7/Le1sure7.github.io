@@ -6,7 +6,7 @@
 > 1. Symmetry about the **x-axis**: If the point **(r, θ)** lies on the graph, then the point **(r, −θ) or (−r, π − θ)** lies on the graph (Figure a).
 > 2. Symmetry about the **y-axis**: If the point **(r, θ)** lies on the graph, then the point **(r, π − θ) or (−r, −θ)** lies on the graph (Figure b).
 > 3. Symmetry about the **origin**: If the point **(r, θ)** lies on the graph, then the point **(−r, θ) or (r, θ + π)** lies on the graph (Figure c).
- ![[Pasted image 20261125223835.png]]![[Pasted image 20261125223840.png]]![[Pasted image 20261125223848.png]]
+ ![[media/PolarSymmetry/Pasted image 20261125223835.png]]![[media/PolarSymmetry/Pasted image 20261125223840.png]]![[media/PolarSymmetry/Pasted image 20261125223848.png]]
 
 
 
@@ -58,14 +58,14 @@ $$
 
 ### 为了方便观测，在这里给出函数图像
 
-![[Pasted image 20261125230009.png|368]]
+![[media/PolarSymmetry/Pasted image 20261125230009.png|368]]
 
 
 ## 另行方法
 
 先让我们画出 $θ - r$ 的函数图像吧。
 
-![[Pasted image 20261125230410.png|669]]
+![[media/PolarSymmetry/Pasted image 20261125230410.png|669]]
     以上图像中每隔 $\pi/2$ 取一个点。
 
 - 函数周期为 $4\pi$ ，我们在极坐标系中第一圈是 $0$ **->** $2\pi$， 第二圈是$2\pi$ **->** $4\pi$。

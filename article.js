@@ -7,6 +7,20 @@ const BlogArticle = (() => {
   });
   const escape = markdown.utils.escapeHtml;
   const defaultImage = markdown.renderer.rules.image;
+  const spoiler = /<button type="button" class="spoiler">([^<>\r\n]+)<\/button>/y;
+
+  markdown.inline.ruler.before('html_inline', 'spoiler', (state, silent) => {
+    spoiler.lastIndex = state.pos;
+    const match = spoiler.exec(state.src);
+    if (!match || spoiler.lastIndex > state.posMax) return false;
+    if (!silent) state.push('spoiler', '', 0).content = match[1];
+    state.pos = spoiler.lastIndex;
+    return true;
+  });
+
+  markdown.renderer.rules.spoiler = (tokens, index) =>
+    '<button type="button" class="spoiler" data-search-ignore>' +
+    escape(tokens[index].content) + '</button>';
 
   function codeBlock(source, language) {
     const name = language === 'c++' ? 'cpp' : language;
@@ -287,6 +301,12 @@ const BlogArticle = (() => {
 
   function render(post, article, contents, status) {
     article.append(get(post).template.content.cloneNode(true));
+    for (const button of article.querySelectorAll('.spoiler')) {
+      button.addEventListener('touchstart', () => { button.setAttribute('data-pressed', ''); }, { passive: true });
+      const hide = () => button.removeAttribute('data-pressed');
+      button.addEventListener('touchend', hide);
+      button.addEventListener('touchcancel', hide);
+    }
     renderContents(article, contents, post.contentsDepth);
     addCodeCopy(article, status);
     addAnimations(article);

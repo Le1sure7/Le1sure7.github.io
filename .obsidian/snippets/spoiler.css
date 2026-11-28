@@ -1,0 +1,28 @@
+:is(.markdown-rendered, .markdown-source-view) .spoiler {
+  height: auto;
+  padding: .04em .16em;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: .12em;
+  background: color-mix(in srgb, var(--background-primary) 12%, #000);
+  box-shadow: none;
+  color: transparent;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+:is(.markdown-rendered, .markdown-source-view) .spoiler:is(:focus-visible, :active) {
+  background: var(--background-primary);
+  color: var(--text-normal);
+}
+
+@media (hover: hover) {
+  :is(.markdown-rendered, .markdown-source-view) .spoiler:hover {
+    background: var(--background-primary);
+    color: var(--text-normal);
+  }
+}

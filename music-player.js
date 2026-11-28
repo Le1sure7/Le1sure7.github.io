@@ -245,7 +245,6 @@ const MusicPlayer = (() => {
       line.row = row;
       panel.append(row);
     }
-    panel.hidden = false;
     const lyrics = { panel, lines, index: -1, browsingUntil: 0 };
     const browse = () => { lyrics.browsingUntil = performance.now() + 2000; };
     panel.addEventListener('wheel', browse, { passive: true });
@@ -635,7 +634,8 @@ const MusicPlayer = (() => {
         '<button type="button" class="music-play-button">' + playIcon + '</button>' +
         '<span class="music-timestamps"><span>0:00</span><span>--:--</span></span>' + volumeControl + '</span>' +
         '<span class="music-status" role="status" data-search-ignore hidden></span></span></span>' +
-        '<span class="music-lyrics" role="region" aria-label="同步歌词" tabindex="0" data-search-ignore hidden></span>';
+        '<span class="music-lyrics-reveal" data-search-ignore hidden inert>' +
+        '<span class="music-lyrics" role="region" aria-label="同步歌词" tabindex="0"></span></span>';
       player.prepend(layout);
       layout.querySelector('.music-info').prepend(titleNode);
       const detailsNode = layout.querySelector('.music-details');
@@ -647,9 +647,17 @@ const MusicPlayer = (() => {
       const volume = bindVolume(layout.querySelector('.music-volume'), () => state);
       const [elapsed, duration] = layout.querySelectorAll('.music-timestamps > span');
       const status = layout.querySelector('.music-status');
+      const lyricsReveal = layout.querySelector('.music-lyrics-reveal');
       const lyrics = addLyrics(layout, track.lyrics, track.translation, seekTo);
+      lyricsReveal.hidden = !lyrics;
       let seekDrag;
       setCover(cover, track.cover);
+
+      function setLyricsExpanded(expanded) {
+        if (!lyrics) return;
+        lyricsReveal.toggleAttribute('data-expanded', expanded);
+        lyricsReveal.inert = !expanded;
+      }
 
       function showSeekTime(time) {
         elapsed.textContent = formatTime(time);
@@ -713,7 +721,7 @@ const MusicPlayer = (() => {
 
       const state = {
         player, audio, output, cover, title, details, lyrics, artwork: track.cover,
-        visible: true, lastVolume: defaultVolume, toggle, syncVolume
+        visible: true, lastVolume: defaultVolume, toggle, syncVolume, setLyricsExpanded
       };
       states.set(player, state);
       observer.observe(player);
@@ -752,8 +760,14 @@ const MusicPlayer = (() => {
       audio.addEventListener('play', () => {
         const previous = active;
         active = state;
-        if (previous && previous !== state) previous.audio.pause();
+        if (previous && previous !== state) {
+          previous.audio.pause();
+          previous.setLyricsExpanded(false);
+        }
         syncPlayback();
+      });
+      audio.addEventListener('playing', () => {
+        if (active === state && !audio.paused) setLyricsExpanded(true);
       });
       for (const event of ['pause', 'ended']) audio.addEventListener(event, syncPlayback);
       for (const event of ['timeupdate', 'durationchange', 'seeking']) audio.addEventListener(event, syncProgress);
