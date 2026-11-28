@@ -1,28 +1,14 @@
 {
   "main": {
-    "id": "29e56ff8c53b9b4f",
+    "id": "c207fc20609fe96c",
     "type": "split",
     "children": [
       {
-        "id": "c080f90655aee25c",
+        "id": "bea5bd269ba5dfad",
         "type": "tabs",
         "children": [
           {
-            "id": "9526614c9ee75fdb",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "file:E:/WebPage/Essays/杭州一日.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "杭州一日"
-            }
-          },
-          {
-            "id": "7d089709203e08b4",
+            "id": "38db8959bd70ba75",
             "type": "leaf",
             "state": {
               "type": "markdown",
@@ -36,7 +22,21 @@
             }
           },
           {
-            "id": "e94e1bfd956bc9fc",
+            "id": "cd5cd9c0cea782b7",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:E:/WebPage/Essays/杭州一日.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "杭州一日"
+            }
+          },
+          {
+            "id": "f692fd8fdaa93b40",
             "type": "leaf",
             "state": {
               "type": "markdown",
@@ -56,21 +56,21 @@
     "direction": "vertical"
   },
   "left": {
-    "id": "95aaf95591cd75d2",
+    "id": "ccb21213541510ba",
     "type": "split",
     "children": [
       {
-        "id": "00833cc2e983ad56",
+        "id": "f623b921abb2f19a",
         "type": "tabs",
         "children": [
           {
-            "id": "9fcf2834967e3134",
+            "id": "e95845b460ba10eb",
             "type": "leaf",
             "state": {
               "type": "file-explorer",
               "state": {
                 "sortOrder": "alphabetical",
-                "autoReveal": true,
+                "autoReveal": false,
                 "showSearch": false,
                 "searchQuery": ""
               },
@@ -79,7 +79,7 @@
             }
           },
           {
-            "id": "25aafbf9c6909f45",
+            "id": "ecb516e8307d94b3",
             "type": "leaf",
             "state": {
               "type": "search",
@@ -96,7 +96,7 @@
             }
           },
           {
-            "id": "9c489b3db845cb89",
+            "id": "5600fb97d2287a21",
             "type": "leaf",
             "state": {
               "type": "bookmarks",
@@ -115,19 +115,20 @@
     "width": 300
   },
   "right": {
-    "id": "886f661d67a52628",
+    "id": "e8840fe10cccc8c1",
     "type": "split",
     "children": [
       {
-        "id": "7e7fc4d253ced57b",
+        "id": "ad7ccef0d1acb30d",
         "type": "tabs",
         "children": [
           {
-            "id": "ee24d8bdc83da1b4",
+            "id": "28476ca04345ed86",
             "type": "leaf",
             "state": {
               "type": "backlink",
               "state": {
+                "file": "file:E:/WebPage/Essays/fil... - 最近听到感觉不错的音乐.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -141,11 +142,12 @@
             }
           },
           {
-            "id": "00d60be8af129d15",
+            "id": "dabcfe74ef3ee9ce",
             "type": "leaf",
             "state": {
               "type": "outgoing-link",
               "state": {
+                "file": "file:E:/WebPage/Essays/fil... - 最近听到感觉不错的音乐.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -154,7 +156,7 @@
             }
           },
           {
-            "id": "e7d270cdc4ca39ce",
+            "id": "114e14a08ff9ba3a",
             "type": "leaf",
             "state": {
               "type": "tag",
@@ -169,7 +171,7 @@
             }
           },
           {
-            "id": "69282c7f34e9743d",
+            "id": "22d714259e221e75",
             "type": "leaf",
             "state": {
               "type": "all-properties",
@@ -183,12 +185,12 @@
             }
           },
           {
-            "id": "44b1c06e5ac51734",
+            "id": "0051394685799385",
             "type": "leaf",
             "state": {
               "type": "outline",
               "state": {
-                "file": "欢迎.md",
+                "file": "file:E:/WebPage/Essays/fil... - 最近听到感觉不错的音乐.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -215,37 +217,10 @@
       "bases:新建数据库": false
     }
   },
-  "active": "e94e1bfd956bc9fc",
+  "active": "f692fd8fdaa93b40",
   "lastOpenFiles": [
-    "Essays/杭州一日.md",
-    "file:E:/WebPage/Essays/杭州一日.md",
-    "media/MellowMelody/Mellow Melody - Ceui (セイ).flac",
-    "Essays/在杭州的一天.md",
-    "Essays/fil... - 最近听到感觉不错的音乐.md",
-    "Essays/我的第一篇Blog.md",
-    "Essays/杂谈会 Nov 27, 2026.md",
-    "Essays/极坐标系下使用Cartesian Coordinate解决对称性的另行方法.md",
-    "media/attachments",
-    "media/Hangzhou1128/Kanade_01.heic",
-    "media/Hangzhou1128/20261128_105220856_iOS.heic",
-    "media/Natsume.jpg",
-    "media/Hangzhou1128/Natsume.jpg",
-    "media/SetsunaCD.jpg",
-    "media/Egoist.jpg",
-    "media/PrologueOfSola 1.jpg",
-    "media/PrologueOfSola.jpg",
-    "media/ColorlessWind.jpg",
-    "media/Hangzhou1128/Egoist.jpg",
-    "media/Hangzhou1128/SetsunaCD.jpg",
-    "media/Hangzhou1128/SetsunaCD.heic",
-    "media/Hangzhou1128/PrologueOfSola.jpg",
-    "media/Hangzhou1128/PrologueOfSOLA.heic",
-    "media/Hangzhou1128/~aper_03.tmp",
-    "media/Hangzhou1128/Paper_01.heic",
-    "media/20261128_105220856_iOS.heic",
-    "media/Kanade_01.heic",
-    "().md",
-    "file:E:/WebPage/AGENTS.md",
-    "欢迎.md"
+    "file:E:/WebPage/Essays/我的第一篇Blog.md",
+    "file:E:/WebPage/Essays/fil... - 最近听到感觉不错的音乐.md",
+    "file:E:/WebPage/Essays/杂谈回 Nov 27, 2026.md"
   ]
 }
