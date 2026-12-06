@@ -212,14 +212,39 @@ const BlogArticle = (() => {
     return first;
   }
 
-  function renderContents(article, contents, maxLevel = 6) {
+  function addContentsBranch({ id, item, link }, open) {
+    const list = document.createElement('ol');
+    list.id = 'contents-' + id;
+    list.hidden = !open;
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'contents-toggle';
+    toggle.setAttribute('aria-label', '「' + link.textContent + '」的子目录');
+    toggle.setAttribute('aria-controls', list.id);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.addEventListener('click', () => {
+      list.hidden = !list.hidden;
+      toggle.setAttribute('aria-expanded', String(!list.hidden));
+    });
+    link.before(toggle);
+    item.append(list);
+    return list;
+  }
+
+  function renderContents(article, contents) {
     const ids = new Set();
-    const headings = [...article.querySelectorAll('[data-heading-level]')]
-      .filter(heading => Number(heading.dataset.headingLevel) <= maxLevel);
+    const headings = article.querySelectorAll('[data-heading-level]');
     if (!headings.length) return;
-    const firstLevel = Math.min(...headings.map(heading => Number(heading.dataset.headingLevel)));
     const list = contents.querySelector('ol');
+    const parents = [];
     for (const heading of headings) {
+      const level = Number(heading.dataset.headingLevel);
+      while (parents.length && parents.at(-1).level >= level) parents.pop();
+      const parent = parents.at(-1);
+      if (parent && !parent.children) {
+        parent.children = addContentsBranch(parent, parents.length === 1);
+      }
+
       const title = collectBlocks(heading).map(block => block.text.trim()).join(' ');
       const slug = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
       const base = 'heading-' + (slug || 'section');
@@ -231,9 +256,12 @@ const BlogArticle = (() => {
       link.href = '#' + encodeURIComponent(id);
       link.textContent = title || '小节';
       const item = document.createElement('li');
-      item.style.setProperty('--depth', Number(heading.dataset.headingLevel) - firstLevel);
-      item.append(link);
-      list.append(item);
+      const row = document.createElement('div');
+      row.className = 'contents-row';
+      row.append(link);
+      item.append(row);
+      (parent?.children || list).append(item);
+      parents.push({ level, id, item, link });
     }
     contents.hidden = false;
   }
@@ -307,7 +335,7 @@ const BlogArticle = (() => {
       button.addEventListener('touchend', hide);
       button.addEventListener('touchcancel', hide);
     }
-    renderContents(article, contents, post.contentsDepth);
+    renderContents(article, contents);
     addCodeCopy(article, status);
     addAnimations(article);
   }

@@ -6,7 +6,6 @@ posts.push({
   tags: ['微积分', '极坐标'],
   date: '2026-11-26',
   summary: '以 Thomas’ Calculus 中的极坐标曲线为例，从 θ-r 的直角坐标图像判断极坐标曲线的对称性。',
-  contentsDepth: 2,
   markdown: `
 # 课本中对极坐标系下对称的定义
 
