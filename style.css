@@ -81,12 +81,6 @@ summary::-webkit-details-marker { display: none; }
   font-weight: 700;
   line-height: 1.4;
 }
-.article-cover .cover-copy:has(#post-title-en:not([hidden])) {
-  position: relative;
-  inset: auto;
-  transform: none;
-  width: min(100%, 48rem);
-}
 .cover-signature {
   margin: 12px 0 0; color: #fff;
   font-family: "STXingkai", "华文行楷", "FZShuTi", "方正舒体", "Kaiti SC", "STKaiti", "KaiTi", "楷体", "FangSong", "仿宋", serif;
@@ -102,6 +96,20 @@ summary::-webkit-details-marker { display: none; }
 .shuffle-wallpaper:hover { background: var(--icon-surface-hover); }
 @media (max-aspect-ratio: 5/4) {
   .cover-copy { left: 50%; top: 74%; width: 92%; }
+  .article-cover .cover-copy:has(#post-title-en:not([hidden])) {
+    top: min(74%, calc(100% - var(--cover-title-bottom-space, 13rem)));
+  }
+}
+@media (max-width: 374px) {
+  .article-cover .cover-copy { --cover-title-bottom-space: 15rem; }
+}
+@media (max-height: 500px) {
+  .article-cover .cover-copy:has(#post-title-en:not([hidden])) {
+    position: relative;
+    inset: auto;
+    transform: none;
+    width: min(100%, 48rem);
+  }
 }
 .descend i { width: 11px; height: 11px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .petals { z-index: -1; overflow: hidden; }
