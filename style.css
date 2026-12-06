@@ -76,6 +76,17 @@ summary::-webkit-details-marker { display: none; }
 .cursor { display: inline-block; width: .4em; margin-left: .06em; border-bottom: .07em solid; animation: blink .85s step-end infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 .cover-subtitle { margin: 14px 0 0; color: #fff; font-size: 1rem; letter-spacing: .055em; overflow-wrap: anywhere; }
+#post-title-en {
+  font-size: clamp(1.1875rem, 2vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.article-cover .cover-copy:has(#post-title-en:not([hidden])) {
+  position: relative;
+  inset: auto;
+  transform: none;
+  width: min(100%, 48rem);
+}
 .cover-signature {
   margin: 12px 0 0; color: #fff;
   font-family: "STXingkai", "华文行楷", "FZShuTi", "方正舒体", "Kaiti SC", "STKaiti", "KaiTi", "楷体", "FangSong", "仿宋", serif;
@@ -255,6 +266,11 @@ footer { display: flex; align-items: center; border-top: 1px solid var(--line); 
 }
 .reader article hr { border: 0; border-top: 1px solid var(--line); }
 .reader article img, .article-video { max-width: 100%; height: auto; border-radius: .45rem; vertical-align: middle; }
+.reader article img[src^="media/Linear%20Algebra/Nov_6/"] {
+  width: 700px;
+  background: color-mix(in srgb, white 96%, var(--card));
+}
+.reader article img[src^="media/Linear%20Algebra/Nov_6/Plane"] { width: 339px; }
 .article-video { width: 100%; background: var(--card); }
 .article-audio {
   display: grid;

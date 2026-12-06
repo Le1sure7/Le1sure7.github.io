@@ -158,7 +158,7 @@ function renderIndex() {
     for (const post of posts) {
       if (!filters.every(filter => !filter.select.value || filter.includes(post, filter.select.value))) continue;
       const bodyMatch = pattern && BlogArticle.find(post, pattern);
-      const otherMatch = pattern && [post.title, category(post), ...tags(post), post.summary]
+      const otherMatch = pattern && [post.title, post.titleEn, category(post), ...tags(post), post.summary]
         .filter(Boolean).find(text => !text.matchAll(pattern).next().done);
       if (pattern && !bodyMatch && !otherMatch) continue;
 
@@ -266,6 +266,9 @@ function renderPost() {
     return;
   }
 
+  const englishTitle = $('#post-title-en');
+  englishTitle.textContent = post.titleEn || '';
+  englishTitle.hidden = !post.titleEn;
   $('#post-meta').textContent = [dateLabel(post), readingTime(post)].join('　·　');
   const details = $('#article-details');
   const info = [
@@ -289,6 +292,7 @@ function renderPost() {
   if (pattern) {
     target = BlogArticle.highlight(article, pattern) ||
       BlogArticle.highlight($('#cover-title'), pattern) ||
+      BlogArticle.highlight(englishTitle, pattern) ||
       BlogArticle.highlight(details, pattern);
     if (!target && post.summary) {
       const summary = element('p', post.summary);
