@@ -1,0 +1,9 @@
+{
+  "id": "blog-photo-preview",
+  "name": "Blog Photo Preview",
+  "version": "1.0.0",
+  "minAppVersion": "1.8.0",
+  "description": "在笔记和文件视图中显示 HEIC、HEIF、DNG 及 AAE 对应的博客照片预览。",
+  "author": "Le1sure7",
+  "isDesktopOnly": false
+}

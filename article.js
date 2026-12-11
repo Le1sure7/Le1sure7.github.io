@@ -7,6 +7,54 @@ const BlogArticle = (() => {
   });
   const escape = markdown.utils.escapeHtml;
   const defaultImage = markdown.renderer.rules.image;
+  const photoExtension = /\.(?:heic|heif|dng|aae)$/i;
+  const wikiLink = /(!?)\[\[([^\[\]|\r\n]+)(?:\|([^\[\]\r\n]*))?\]\]/y;
+  const dimensions = /^([1-9]\d{0,4})(?:x([1-9]\d{0,4}))?$/i;
+
+  function headingId(title) {
+    const slug = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+    return 'heading-' + (slug || 'section');
+  }
+
+  // Parse at the inline level so escaped text, code fences and inline code stay literal.
+  markdown.inline.ruler.before('link', 'obsidian', (state, silent) => {
+    wikiLink.lastIndex = state.pos;
+    const match = wikiLink.exec(state.src);
+    if (!match || wikiLink.lastIndex > state.posMax) return false;
+    const [, embed, target, alias] = match;
+    const path = target.trim();
+    if (embed) {
+      if (!/\.(?:heic|heif|dng|aae|jpe?g|png|gif|webp|avif|bmp|svg|mp4|webm|ogv|flac|mp3|m4a|aac|wav|ogg|oga|opus|weba)$/i.test(path) ||
+          /[\\:?#]|^\/|(?:^|\/)\.\.(?:\/|$)/.test(path)) return false;
+      if (!silent) {
+        const token = state.push('image', 'img', 0);
+        const label = new state.Token('text', '', 0);
+        const size = dimensions.exec(alias);
+        label.content = alias && !size ? alias : path.split('/').pop();
+        token.attrs = [['src', path.split('/').map(encodeURIComponent).join('/')], ['alt', '']];
+        token.children = [label];
+        token.content = label.content;
+        if (size) token.attrSet('width', size[1]);
+        if (size?.[2]) token.attrSet('style', 'aspect-ratio:' + size[1] + '/' + size[2] + ';object-fit:contain');
+      }
+    } else {
+      if (state.linkLevel) return false;
+      const [note, section] = path.split('#');
+      const name = note.split('/').pop().replace(/\.md$/i, '');
+      const post = name && posts.find(item => item.id === name || item.title === name);
+      if (name ? !post : !section) return false;
+      if (!silent) {
+        const hash = section ? '#' + encodeURIComponent(headingId(section)) : '';
+        const link = state.push('link_open', 'a', 1);
+        link.attrSet('href', (post ? postLink(post) : '') + hash);
+        state.push('text', '', 0).content = alias || name || section;
+        state.push('link_close', 'a', -1);
+      }
+    }
+    state.pos = wikiLink.lastIndex;
+    return true;
+  });
+
   const spoiler = /<button type="button" class="spoiler">([^<>\r\n]+)<\/button>/y;
 
   markdown.inline.ruler.before('html_inline', 'spoiler', (state, silent) => {
@@ -59,6 +107,12 @@ const BlogArticle = (() => {
       const label = escape(renderer.renderInlineAsText(token.children, options, env) || '文章视频');
       return '<video class="article-video" src="' + escape(url) + '" aria-label="' + label +
         '" controls playsinline preload="none"><a href="' + escape(url) + '">' + label + '</a></video>';
+    }
+    if (photoExtension.test(path) && !/^(?:[a-z]+:|\/\/)/i.test(url)) {
+      const suffix = url.slice(path.length);
+      const version = siteVersion && !suffix.includes('?') ? '?v=' + encodeURIComponent(siteVersion) : '';
+      token.attrSet('src', path.replace(photoExtension, '.preview.jpg') + version + suffix);
+      token.attrSet('data-photo', '');
     }
     token.attrSet('loading', 'lazy');
     token.attrSet('decoding', 'async');
@@ -246,8 +300,7 @@ const BlogArticle = (() => {
       }
 
       const title = collectBlocks(heading).map(block => block.text.trim()).join(' ');
-      const slug = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
-      const base = 'heading-' + (slug || 'section');
+      const base = headingId(title);
       let id = base;
       for (let suffix = 2; ids.has(id); suffix++) id = base + '-' + suffix;
       ids.add(id);
@@ -328,6 +381,14 @@ const BlogArticle = (() => {
   }
 
   function render(post, article, contents, status) {
+    article.addEventListener('error', event => {
+      const image = event.target;
+      if (image.matches?.('img[data-photo]')) {
+        const message = document.createElement('span');
+        message.textContent = (image.alt || '照片') + '（预览暂不可用）';
+        image.replaceWith(message);
+      }
+    }, true);
     article.append(get(post).template.content.cloneNode(true));
     for (const button of article.querySelectorAll('.spoiler')) {
       button.addEventListener('touchstart', () => { button.setAttribute('data-pressed', ''); }, { passive: true });

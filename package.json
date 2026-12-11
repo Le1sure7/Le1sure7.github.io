@@ -2,7 +2,8 @@
   "name": "le1sure7-blog",
   "private": true,
   "scripts": {
-    "build:vendor": "node scripts/build-vendor.mjs"
+    "build:vendor": "node scripts/build-vendor.mjs",
+    "build:photos": "uv run scripts/build-photos.py"
   },
   "devDependencies": {
     "@mdit/plugin-katex": "1.2.1",
