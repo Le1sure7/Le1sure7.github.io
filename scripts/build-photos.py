@@ -96,11 +96,9 @@ def build(files):
     print(f"{source} -> {target.name} ({image.width}x{image.height})")
 
 
-def main(root):
-    if not root.is_dir():
-        sys.exit(f"目录不存在: {root}")
+def build_groups(paths):
     groups = {}
-    for path in sorted(root.rglob("*")):
+    for path in sorted(paths):
         ext = path.suffix.lower()
         if ext in (*FORMATS, ".aae") and path.is_file():
             groups.setdefault(path.with_suffix(""), {})[ext] = path
@@ -116,4 +114,14 @@ def main(root):
 
 
 if __name__ == "__main__":
-    sys.exit(main(Path(sys.argv[1] if len(sys.argv) > 1 else "media")))
+    if sys.argv[1:] == ["--vault-files"]:
+        # Obsidian supplies only changed groups, relative to the vault working directory.
+        root = Path.cwd().resolve()
+        paths = [Path(name) for name in json.load(sys.stdin.buffer)]
+        if any(path.is_absolute() or not path.resolve().is_relative_to(root) for path in paths):
+            sys.exit("照片必须位于当前笔记库中")
+        sys.exit(build_groups(paths))
+    root = Path(sys.argv[1] if len(sys.argv) > 1 else "media")
+    if not root.is_dir():
+        sys.exit(f"目录不存在: {root}")
+    sys.exit(build_groups(root.rglob("*")))
