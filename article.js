@@ -11,6 +11,15 @@ const BlogArticle = (() => {
   const wikiLink = /(!?)\[\[([^\[\]|\r\n]+)(?:\|([^\[\]\r\n]*))?\]\]/y;
   const dimensions = /^([1-9]\d{0,4})(?:x([1-9]\d{0,4}))?$/i;
 
+  markdown.renderer.rules.link_open = (tokens, index, options, env, renderer) => {
+    const link = tokens[index];
+    if (/\.md$/i.test(link.attrGet('href').split(/[?#]/, 1)[0])) {
+      link.attrSet('target', '_blank');
+      link.attrSet('rel', 'noopener noreferrer');
+    }
+    return renderer.renderToken(tokens, index, options);
+  };
+
   function headingId(title) {
     const slug = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
     return 'heading-' + (slug || 'section');
@@ -74,8 +83,9 @@ const BlogArticle = (() => {
     const name = language === 'c++' ? 'cpp' : language;
     const grammar = hljs.getLanguage(name);
     const code = grammar ? hljs.highlight(source, { language: name, ignoreIllegals: true }).value : escape(source);
-    const label = escape(grammar?.name || language || '纯文本');
-    return '<div class="code-block"><div class="code-toolbar" data-search-ignore>' +
+    const plainText = language === 'text';
+    const label = plainText ? '纯文本' : escape(grammar?.name || language || '纯文本');
+    return '<div class="code-block' + (plainText ? ' plain-text' : '') + '"><div class="code-toolbar" data-search-ignore>' +
       '<span>' + label + '</span><button type="button" class="copy-code">复制代码</button>' +
       '</div><pre><code class="hljs">' + code + '</code></pre></div>\n';
   }
