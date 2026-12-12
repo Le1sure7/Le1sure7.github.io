@@ -7,7 +7,7 @@ posts.push({
   summary: '用几款大模型试剪了土御门夏目的个人向 MAD，聊聊半小时出片的效果，附成品和制作提示词。',
   markdown: `# 正文
 
-[成品链接](https://www.bilibili.com/video/BV1geWN6ZECy/)
+[成品链接](https://www.bilibili.com/video/BV1geWN6ZECy)
 
 之前尝试了用 **gpt-6.1 Terra** 和 **Deepseek-v4-flash** 去制作土御门夏目个人向MAD，提示词也写的还具体了，但是效果还是不佳。（提示词放文末了）
 

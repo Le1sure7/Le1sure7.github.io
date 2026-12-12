@@ -13,7 +13,8 @@ const BlogArticle = (() => {
 
   markdown.renderer.rules.link_open = (tokens, index, options, env, renderer) => {
     const link = tokens[index];
-    if (/\.md$/i.test(link.attrGet('href').split(/[?#]/, 1)[0])) {
+    const href = link.attrGet('href');
+    if (/^(?:https?:)?\/\//i.test(href) || /\.md$/i.test(href.split(/[?#]/, 1)[0])) {
       link.attrSet('target', '_blank');
       link.attrSet('rel', 'noopener noreferrer');
     }
