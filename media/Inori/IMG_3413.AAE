@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>adjustmentBaseVersion</key>
+	<integer>0</integer>
+	<key>adjustmentData</key>
+	<data>
+	bZDNboMwEITfZc8UYWwg+NhemksrNVJ7qHpwYAmujI3wghRFefcuSVtFam/eH898OycY
+	kExryIA+wWAi4fSI9tATaJXJPPnuvdmWetAyy1UCYbLoyZANHnR5TqAL02DoFad4aYkE
+	lut767uwCu9n69qnedjjBBpydS+KEhIw4/j7CWpRpkWVikLxJDY9DuYFF3udZgmMztBq
+	xKv2eQdsa9rPOdLALBH0++kfDPRm77AFTdOMrIpE1h/iirTcrFHwyB5pITaqULUsyjyX
+	oqzlH4WG02CAh+DC1M2OSa0n9NHS8aLUrAPQd1maiUqUldyIulK54uMkE9uWYW1nLzHs
+	+EKumh0dHcJPitvblSYMKYfkMB37QAHOH+cv
+	</data>
+	<key>adjustmentEditorBundleID</key>
+	<string>com.apple.mobileslideshow</string>
+	<key>adjustmentFormatIdentifier</key>
+	<string>com.apple.photo</string>
+	<key>adjustmentFormatVersion</key>
+	<string>1.12</string>
+	<key>adjustmentRenderTypes</key>
+	<integer>32768</integer>
+	<key>adjustmentTimestamp</key>
+	<date>2026-12-10T18:33:00Z</date>
+</dict>
+</plist>

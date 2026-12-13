@@ -4,21 +4,17 @@
     "type": "split",
     "children": [
       {
-        "id": "a778b9a6e871a16a",
+        "id": "c4e5471117777949",
         "type": "tabs",
         "children": [
           {
-            "id": "1aeae217ac52bb6b",
+            "id": "6becaa53c54f0a13",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Essays/杭州一日.md",
-                "mode": "source",
-                "source": false
-              },
+              "type": "empty",
+              "state": {},
               "icon": "lucide-file",
-              "title": "杭州一日"
+              "title": "新标签页"
             }
           }
         ]
@@ -83,7 +79,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 300,
+    "collapsed": true
   },
   "right": {
     "id": "e8840fe10cccc8c1",
@@ -188,13 +185,49 @@
       "bases:新建数据库": false
     }
   },
-  "active": "1aeae217ac52bb6b",
+  "active": "6becaa53c54f0a13",
   "lastOpenFiles": [
+    "Essays/关于大模型制作MAD.md",
+    "蓝桥杯c++2026-省B组题解.md",
+    "media/ChineseInterNetTalk/Pasted image 20261213004852.png",
+    "media/ChineseInterNetTalk/Pasted image 20261213004830.png",
+    "media/ChineseInterNetTalk/Pasted image 20261213004816.png",
+    "media/ChineseInterNetTalk/Pasted image 20261213004805.png",
+    "media/ChineseInterNetTalk/Pasted image 20261213004702.png",
+    "media/attachments",
+    "media/ChineseInterNetTalk",
+    "media/未命名.md",
+    "Essays/楪祈 - You're the World to me from Solarain.md",
+    "Essays/杭州一日.md",
+    "library/土御门夏目_Departures_个人向MAD_Codex提示词.md",
+    "file:G:/MAD/东京暗鸦/土御门夏目_Departures_个人向MAD_Codex提示词.md",
+    "Essays/从特征值和特征向量获得矩阵变化空间的性质.md",
+    "AGENTS.md",
+    "README.md",
+    "file:F:/手办后期/发布/0.3.0/FigureWorkbench/README.md",
+    "file:G:/MAD/土御门夏目new/Departures_v03/交付说明.md",
+    "file:F:/手办后期/发布/0.3.0/FigureWorkbench/THIRD_PARTY.md",
+    "assets/night-scene.jpg",
+    "Essays/读《桥物语》.md",
+    "assets/day-scene.jpg",
+    "assets/night.png",
+    "assets/git-mark.svg",
+    "assets/emoji/volume-low.svg",
+    "library/inori-solarain.js",
+    "media/tmp1d0y1hs_",
+    "media/obsidian-preview-check-1b6f09.HEIC",
+    "file:F:/手办后期/发布/0.3.0/FigureWorkbench/.pytest_cache/README.md",
+    "media/Inori/IMG_3436.HEIC",
+    "media/Inori/IMG_3379.AAE",
+    "media/Inori/IMG_3375.HEIC",
+    "Essays/我的第一篇Blog.md",
+    "Essays/极坐标系下使用Cartesian Coordinate解决对称性的另行方法.md",
+    "media/Inori/tmp0igd1z12",
+    "media/Inori/tmpkr93_4ru",
+    "file:F:/手办后期/手办摄影后期工具实施方案.md",
+    "file:E:/WebPage/Essays/杂谈回 Dec 3, 2026.md",
+    "Essays/杂谈回 Dec 3, 2026.md",
     "file:E:/WebPage/Essays/杭州一日.md",
-    "media/Hangzhou1128/Morning_02.jpg",
-    "media/Hangzhou1128/morning_01.jpg",
-    "media/Hangzhou1128/20261128_014728532_iOS.heic",
-    "media/Hangzhou1128/20261128_020404968_iOS.heic",
     "file:E:/WebPage/Essays/我的第一篇Blog.md",
     "file:E:/WebPage/Essays/fil... - 最近听到感觉不错的音乐.md",
     "file:E:/WebPage/Essays/杂谈回 Nov 27, 2026.md"
