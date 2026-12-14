@@ -254,6 +254,59 @@ function prepareArticleVideos(article, posters = {}) {
   }
 }
 
+function mountComments(post) {
+  const section = $('#comments');
+  if (!section || location.protocol === 'file:') return;
+
+  // All posts share post.html. Keep search terms and cache versions out of discussions.
+  const backlink = document.createElement('meta');
+  backlink.name = 'giscus:backlink';
+  backlink.content = new URL('./post.html?id=' + encodeURIComponent(post.id), location.href).href;
+  document.head.append(backlink);
+
+  const theme = () => document.documentElement.dataset.theme === 'night' ? 'dark_dimmed' : 'light';
+  const script = document.createElement('script');
+  script.src = 'https://giscus.app/client.js';
+  script.async = true;
+  script.crossOrigin = 'anonymous';
+  Object.assign(script.dataset, {
+    repo: 'Le1sure7/Le1sure7.github.io',
+    repoId: 'R_kgDOV1dkKQ',
+    category: 'Announcements',
+    categoryId: 'DIC_kwDOV1dkKc4DNbhm',
+    mapping: 'specific',
+    term: post.id,
+    strict: '1',
+    reactionsEnabled: '1',
+    inputPosition: 'top',
+    lang: 'zh-CN',
+    loading: 'lazy',
+    theme: theme()
+  });
+
+  const showError = () => { section.querySelector('[role="status"]').hidden = false; };
+  script.onerror = showError;
+  script.onload = () => {
+    const frame = section.querySelector('iframe.giscus-frame');
+    if (!frame) return showError();
+    let current = script.dataset.theme;
+    function syncTheme() {
+      const next = theme();
+      if (current === next) return;
+      frame.contentWindow.postMessage({ giscus: { setConfig: { theme: next } } }, 'https://giscus.app');
+      current = next;
+    }
+    // A lazy iframe may only load after the reader has toggled the theme.
+    frame.addEventListener('load', () => {
+      current = script.dataset.theme;
+      syncTheme();
+    });
+    new MutationObserver(syncTheme).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  };
+  section.hidden = false;
+  section.append(script);
+}
+
 function renderPost() {
   const params = new URLSearchParams(location.search);
   const post = posts.find(item => item.id === params.get('id'));
@@ -287,6 +340,7 @@ function renderPost() {
   BlogArticle.render(post, article, $('#contents'), $('#copy-status'));
   prepareArticleVideos(article, post.videoPosters);
   MusicPlayer.mount(article, post.audio);
+  mountComments(post);
   const pattern = BlogArticle.queryPattern(params.get('q') || '');
   let target;
   if (pattern) {
