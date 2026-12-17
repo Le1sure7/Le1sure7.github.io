@@ -11,10 +11,14 @@
             "id": "6becaa53c54f0a13",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "Essays/音乐回（Dec.17,2026).md",
+                "mode": "source",
+                "source": false
+              },
               "icon": "lucide-file",
-              "title": "新标签页"
+              "title": "音乐回（Dec.17,2026)"
             }
           }
         ]
@@ -79,8 +83,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300,
-    "collapsed": true
+    "width": 300
   },
   "right": {
     "id": "e8840fe10cccc8c1",
@@ -187,21 +190,32 @@
   },
   "active": "6becaa53c54f0a13",
   "lastOpenFiles": [
+    "media/Music/Nov17/亲爱的，那不是爱情 - 张韶涵.flac",
+    "Essays/音乐回（Dec.17,2026).md",
+    "Essays/我的第一篇Blog.md",
+    "Essays/极坐标系下使用Cartesian Coordinate解决对称性的另行方法.md",
+    "Essays/楪祈 - You're the World to me from Solarain.md",
     "Essays/关于大模型制作MAD.md",
+    "Essays/从特征值和特征向量获得矩阵变化空间的性质.md",
+    "media/Music/Nov17/河堤 - 锦绣二重唱.flac",
+    "media/Music/Nov17/创作者 - 本兮 _ 徐良.flac",
+    "media/Music/Nov17/不得不爱 - 潘玮柏 _ 弦子.flac",
+    "media/Music/Nov17/The Day You Went Away - M2M.flac",
+    "media/Music/Nov17/Pretty Boy - M2M.flac",
+    "Essays/杭州一日.md",
+    "media/Music/Nov17/The Day You Went Away - M2M.lrc",
+    "media/Music/Nov17/Pretty Boy - M2M.lrc",
+    "media/Music/Nov17/星月神话 - 金莎.lrc",
+    "media/Music/Nov17/醉清风 - 弦子.lrc",
     "蓝桥杯c++2026-省B组题解.md",
     "media/ChineseInterNetTalk/Pasted image 20261213004852.png",
     "media/ChineseInterNetTalk/Pasted image 20261213004830.png",
     "media/ChineseInterNetTalk/Pasted image 20261213004816.png",
     "media/ChineseInterNetTalk/Pasted image 20261213004805.png",
     "media/ChineseInterNetTalk/Pasted image 20261213004702.png",
-    "media/attachments",
-    "media/ChineseInterNetTalk",
     "media/未命名.md",
-    "Essays/楪祈 - You're the World to me from Solarain.md",
-    "Essays/杭州一日.md",
     "library/土御门夏目_Departures_个人向MAD_Codex提示词.md",
     "file:G:/MAD/东京暗鸦/土御门夏目_Departures_个人向MAD_Codex提示词.md",
-    "Essays/从特征值和特征向量获得矩阵变化空间的性质.md",
     "AGENTS.md",
     "README.md",
     "file:F:/手办后期/发布/0.3.0/FigureWorkbench/README.md",
@@ -213,17 +227,7 @@
     "assets/night.png",
     "assets/git-mark.svg",
     "assets/emoji/volume-low.svg",
-    "library/inori-solarain.js",
-    "media/tmp1d0y1hs_",
-    "media/obsidian-preview-check-1b6f09.HEIC",
     "file:F:/手办后期/发布/0.3.0/FigureWorkbench/.pytest_cache/README.md",
-    "media/Inori/IMG_3436.HEIC",
-    "media/Inori/IMG_3379.AAE",
-    "media/Inori/IMG_3375.HEIC",
-    "Essays/我的第一篇Blog.md",
-    "Essays/极坐标系下使用Cartesian Coordinate解决对称性的另行方法.md",
-    "media/Inori/tmp0igd1z12",
-    "media/Inori/tmpkr93_4ru",
     "file:F:/手办后期/手办摄影后期工具实施方案.md",
     "file:E:/WebPage/Essays/杂谈回 Dec 3, 2026.md",
     "Essays/杂谈回 Dec 3, 2026.md",
