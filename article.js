@@ -84,11 +84,18 @@ const BlogArticle = (() => {
     const name = language === 'c++' ? 'cpp' : language;
     const grammar = hljs.getLanguage(name);
     const code = grammar ? hljs.highlight(source, { language: name, ignoreIllegals: true }).value : escape(source);
-    const plainText = language === 'text';
-    const label = !language || plainText ? '' : '<span>' + escape(grammar?.name || language) + '</span>';
-    return '<div class="code-block' + (plainText ? ' plain-text' : '') + '"><div class="code-toolbar" data-search-ignore>' +
-      label + '<button type="button" class="copy-code">复制代码</button>' +
-      '</div><pre><code class="hljs">' + code + '</code></pre></div>\n';
+    const plainText = ['text', 'txt', 'plaintext', 'plain'].includes(language);
+    const label = !language || plainText ? '' :
+      '<span class="code-language">' + escape(grammar?.name || language) + '</span>';
+    // Keep the gutter outside the source so copying and search only use the code.
+    const lineCount = source.replace(/\n$/, '').split('\n').length;
+    const gutter = plainText ? '' : '<span class="code-lines" aria-hidden="true" data-search-ignore>' +
+      Array.from({ length: lineCount }, (_, i) => i + 1).join('\n') + '</span>';
+    return '<div class="code-block' + (plainText ? ' plain-text' : '') + '">' +
+      '<div class="code-toolbar" data-search-ignore>' + label +
+      '<button type="button" class="copy-code" aria-label="复制代码">' +
+      '<img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div>' +
+      '<div class="code-body">' + gutter + '<pre><code class="hljs">' + code + '</code></pre></div></div>\n';
   }
 
   markdown.renderer.rules.code_block = (tokens, index) => codeBlock(tokens[index].content, '');
@@ -359,10 +366,10 @@ const BlogArticle = (() => {
       const code = button.closest('.code-block').querySelector('code').textContent;
       try {
         await copyCode(code);
-        button.textContent = '已复制';
+        button.querySelector('span').textContent = '已复制';
         status.textContent = '代码已复制';
       } catch {
-        button.textContent = '重试复制';
+        button.querySelector('span').textContent = '重试复制';
         status.textContent = '复制失败，可以选中代码手动复制';
       }
     });

@@ -11,9 +11,11 @@ const { metafile } = await build({
       "import hljs from 'highlight.js/lib/core';",
       "import cpp from 'highlight.js/lib/languages/cpp';",
       "import python from 'highlight.js/lib/languages/python';",
+      "import powershell from 'highlight.js/lib/languages/powershell';",
       "import javascript from 'highlight.js/lib/languages/javascript';",
       "hljs.registerLanguage('cpp', cpp);",
       "hljs.registerLanguage('python', python);",
+      "hljs.registerLanguage('powershell', powershell);",
       "hljs.registerLanguage('javascript', javascript);",
       'export { MarkdownIt, katex, hljs };'
     ].join('\n'),
