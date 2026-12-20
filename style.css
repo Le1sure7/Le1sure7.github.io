@@ -725,7 +725,7 @@ footer { display: flex; align-items: center; border-top: 1px solid var(--line); 
 }
 .code-block { margin-block: 1rem; overflow: hidden; border: 1px solid var(--line); border-radius: .65rem; background: var(--card); }
 .code-toolbar { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .35rem .65rem; border-bottom: 1px solid var(--line); color: var(--quiet); font-size: .875rem; }
-.copy-code { padding: .2rem .55rem; }
+.copy-code { margin-inline-start: auto; padding: .2rem .55rem; }
 .code-block pre { margin: 0; padding: .8rem; overflow-x: auto; line-height: 1.55; overflow-wrap: normal; tab-size: 4; }
 .code-block.plain-text pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .hljs :is(.hljs-keyword, .hljs-meta, .hljs-selector-tag) { color: var(--code-keyword); }

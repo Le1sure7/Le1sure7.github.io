@@ -85,9 +85,9 @@ const BlogArticle = (() => {
     const grammar = hljs.getLanguage(name);
     const code = grammar ? hljs.highlight(source, { language: name, ignoreIllegals: true }).value : escape(source);
     const plainText = language === 'text';
-    const label = plainText ? '纯文本' : escape(grammar?.name || language || '纯文本');
+    const label = !language || plainText ? '' : '<span>' + escape(grammar?.name || language) + '</span>';
     return '<div class="code-block' + (plainText ? ' plain-text' : '') + '"><div class="code-toolbar" data-search-ignore>' +
-      '<span>' + label + '</span><button type="button" class="copy-code">复制代码</button>' +
+      label + '<button type="button" class="copy-code">复制代码</button>' +
       '</div><pre><code class="hljs">' + code + '</code></pre></div>\n';
   }
 

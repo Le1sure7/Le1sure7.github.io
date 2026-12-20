@@ -14,6 +14,7 @@ posts.push({
 - 在校园网环境外，使用ZeroTier广播的ip连接。（速度慢）
 
 本文中 **主机$A$** 指被连接设备，**主机$B$** 指发起连接的设备。
+
 # 内网直连
 
 - 以下操作未写明环境时都是在非管理员权限下PowerShell中运行即可，使用的都为ipv4。默认使用ssh默认端口22，可以通过ssh配置文件修改。
@@ -36,25 +37,25 @@ ipconfig
  \`\`\`powershell
 Get-Service sshd
  \`\`\`
-
-	若 SSH服务 未启动，在管理员权限中使用：
+ 若 SSH服务 未启动，在管理员权限中使用：
  \`\`\`powershell
-	 Start-Service sshd
-	 Set-Service sshd -StartupType Automatic
+Start-Service sshd
+Set-Service sshd -StartupType Automatic
  \`\`\`
+ 
 #### 2. 查询登录名：
  \`\`\`powershell
  whoami
  \`\`\`
-
+ 
 #### 3. 检查防火墙规则：
- \`\`\`powershell
- Get-NetFirewallRule -DisplayName "用户名"
- \`\`\`
-	查看允许访问的 IP 范围：
 \`\`\`powershell
-	Get-NetFirewallRule -DisplayName "用户名" |
-    Get-NetFirewallAddressFilter
+Get-NetFirewallRule -DisplayName "用户名"
+\`\`\`
+查看允许访问的 IP 范围：
+\`\`\`powershell
+Get-NetFirewallRule -DisplayName "用户名" |
+Get-NetFirewallAddressFilter
 \`\`\`
 
 ### 主机 $B$
@@ -66,14 +67,14 @@ ssh -V
 
 正常情况下会输出 OpenSSH 的版本信息。
 
-	也可以检查安装状态：
+也可以检查安装状态：
 \`\`\`powershell
-	Get-WindowsCapability -Online -Name OpenSSH.Client*
+Get-WindowsCapability -Online -Name OpenSSH.Client*
 \`\`\`
 
-	如果未安装，以管理员权限执行：
+如果未安装，以管理员权限执行：
 \`\`\`powershell
-	Add-WindowsCapability -Online -Name OpenSSH.Client~~~~0.0.1.0
+Add-WindowsCapability -Online -Name OpenSSH.Client~~~~0.0.1.0
 \`\`\`
 
 ### 2. 检查 SSH 密钥
@@ -91,10 +92,10 @@ ping IpA
 \`\`\`powershell
 Test-NetConnection IpA -Port 22
 \`\`\`
-	出现以下结果说明端口可达：
 
+出现以下结果说明端口可达：
 \`\`\`powershell
-	TcpTestSucceeded : True
+TcpTestSucceeded : True
 \`\`\`
 - 超时没关系，可能是网段未放行，后续处理后可以再测试。
 
@@ -112,15 +113,17 @@ route print -4
 \`\`\`powershell
 ssh 用户名@IPA
 \`\`\`
-	指定私钥连接：
+指定私钥连接：
 \`\`\`powershell
-	ssh -i "$HOME\\.ssh\\id_ed25519" 用户名@10.15.67.89
+ssh -i "$HOME\\.ssh\\id_ed25519" 用户名@10.15.67.89
 \`\`\`
+
 ### 主机$A$ 防火墙放行
- 
+
 记
-	- IPA as $A_1 . A_2 . A_3 . A_4$，
-	- IPB as $B_1.B_2.B_3.B_4$
+- IPA as $A_1 . A_2 . A_3 . A_4$，
+- IPB as $B_1.B_2.B_3.B_4$
+
 -  端口默认22
 
 在 **A 端（台式机）以管理员身份打开 PowerShell**，执行以下指令。
@@ -154,6 +157,7 @@ Set-NetFirewallRule \`
 | \`10.12.0.0/16\`  | 10.12.x.x  |
 | \`10.12.34.0/24\` | 10.12.34.x |
 | \`10.12.34.56\`   | 仅指定设备地址    |
+|                 |            |
 
 同时放行多个网段：
 \`\`\`powershell
@@ -183,6 +187,7 @@ Remove-NetFirewallRule -DisplayName "用户名"
 - 其他插件根据自行需求下载
 
 ### 法一（配置文件）
+
 
 #### 打开 SSH 配置文件：
 \`\`\`powershell
@@ -243,7 +248,6 @@ Remote-SSH: Open SSH Configuration File...
 打开刚刚保存的 \`config\` 文件。
 
 为了方便在局域网和外网环境切换，可以分别配置两种连接方式。
-
 \`\`\`config
 # 校园网内网直连
 Host Desktop-LAN
@@ -262,13 +266,13 @@ Host Desktop-ZeroTier
 
 - 各参数的含义如下：
 
-| 参数             | 含义               |
-| -------------- | ---------------- |
-| \`Host\`         | 自定义远程主机别名        |
-| \`HostName\`     | 被控端的实际 IP 地址     |
-| \`User\`         | 被控端的 Windows 用户名 |
-| \`Port\`         | SSH 服务端口，默认为 22  |
-| \`IdentityFile\` | 控制端的 SSH 私钥路径    |
+| 参数             | 含义               |     |
+| -------------- | ---------------- | --- |
+| \`Host\`         | 自定义远程主机别名        |     |
+| \`HostName\`     | 被控端的实际 IP 地址     |     |
+| \`User\`         | 被控端的 Windows 用户名 |     |
+| \`Port\`         | SSH 服务端口，默认为 22  |     |
+| \`IdentityFile\` | 控制端的 SSH 私钥路径    |     |
 
 保存后，也可以直接在 PowerShell 中通过别名连接。
 \`\`\`powershell
@@ -343,7 +347,6 @@ print(torch.cuda.get_device_name(0))
 部分 VS Code 插件需要在远程主机上单独安装，例如 Python、C/C++、Jupyter 等。
 
 进入扩展市场，选择对应插件，点击：
-
 \`\`\`
 Install in SSH: Desktop-LAN
 \`\`\`
