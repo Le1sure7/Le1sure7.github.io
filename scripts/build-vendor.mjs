@@ -1,3 +1,4 @@
+// Author: Le1SurE7_7
 import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { build } from 'esbuild';

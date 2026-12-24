@@ -1,3 +1,4 @@
+// Author: Le1SurE7_7
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { parseHTML } from 'linkedom';

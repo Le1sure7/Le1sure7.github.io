@@ -1,3 +1,4 @@
+// Author: Le1SurE7_7
 import MarkdownIt from 'markdown-it';
 import { katex } from '@mdit/plugin-katex';
 import hljs from 'highlight.js/lib/core';

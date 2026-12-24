@@ -1,3 +1,4 @@
+// Author: Le1SurE7_7
 const siteVersion = new URL(document.currentScript.src).searchParams.get('v');
 const posts = JSON.parse(document.querySelector('#post-data').textContent);
 const $ = selector => document.querySelector(selector);

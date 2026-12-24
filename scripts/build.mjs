@@ -1,3 +1,4 @@
+// Author: Le1SurE7_7
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';

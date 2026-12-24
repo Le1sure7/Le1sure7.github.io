@@ -1,3 +1,4 @@
+# Author: Le1SurE7_7
 baseURL = "https://le1sure7.github.io/"
 title = "Le1SurE7_7"
 defaultContentLanguage = "zh-cn"
@@ -14,4 +15,4 @@ disableKinds = ["taxonomy", "term", "section", "RSS", "404"]
 
 [params]
   intro = "NewFish一枚，邮箱：hanzhang@eitech.edu.cn"
-  version = "20261225-2"
+  version = "20261225-3"

@@ -1,3 +1,4 @@
+// Author: Le1SurE7_7
 (() => {
   const base = new URL('.', document.currentScript.src);
   // Phones and computers draw from separate libraries, so each device gets art framed for its screen.

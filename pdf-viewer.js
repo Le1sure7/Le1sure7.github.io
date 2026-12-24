@@ -1,3 +1,4 @@
+// Author: Le1SurE7_7
 (() => {
   const reader = document.querySelector('#pdf-reader');
   // A local file cannot fetch its siblings through PDF.js. Keep the native link.

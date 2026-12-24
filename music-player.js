@@ -1,3 +1,4 @@
+// Author: Le1SurE7_7
 const MusicPlayer = (() => {
   const defaultVolume = 0.3;
   const AudioContext = window.AudioContext || window.webkitAudioContext;

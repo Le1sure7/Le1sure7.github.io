@@ -1,3 +1,4 @@
+// Author: Le1SurE7_7
 const BlogArticle = (() => {
   function headingId(title) {
     const slug = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');

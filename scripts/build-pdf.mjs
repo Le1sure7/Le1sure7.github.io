@@ -1,3 +1,4 @@
+// Author: Le1SurE7_7
 import { copyFile, mkdir } from 'node:fs/promises';
 
 const source = 'node_modules/pdfjs-dist/';
