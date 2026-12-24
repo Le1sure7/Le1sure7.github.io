@@ -2,6 +2,7 @@
   "name": "le1sure7-blog",
   "private": true,
   "scripts": {
+    "build:pdf": "node scripts/build-pdf.mjs",
     "build:vendor": "node scripts/build-vendor.mjs",
     "build:photos": "uv run scripts/build-photos.py",
     "build": "node scripts/build.mjs",
@@ -14,6 +15,7 @@
     "katex": "0.19.1",
     "linkedom": "0.18.15",
     "markdown-it": "15.0.3",
+    "pdfjs-dist": "6.5.438",
     "yaml": "2.9.1"
   }
 }

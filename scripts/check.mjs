@@ -35,6 +35,17 @@ for (const name of ['index', 'post', ...ids]) {
   assert.equal(post.id, name);
   assert(legacy.includes(JSON.stringify(name)) && sitemap.includes('/' + name + '.html</loc>'));
   const article = doc.querySelector('article');
+  const papers = article.querySelectorAll('.pdf-card');
+  if (papers.length) {
+    assert(doc.querySelector('#pdf-reader') && doc.querySelector('script[src^="pdf-viewer.js"]'));
+    check('vendor/pdfjs/pdf.min.js');
+    check('vendor/pdfjs/pdf.worker.min.js');
+    for (const card of papers) {
+      const file = card.querySelector('a[download]').getAttribute('href');
+      assert.equal(card.querySelector('.pdf-preview').getAttribute('href'), file);
+      assert.equal(readFileSync(decodeURIComponent(file.split(/[?#]/, 1)[0])).toString('ascii', 0, 5), '%PDF-');
+    }
+  }
   assert(article.textContent.trim() || article.querySelector('img,video,audio'));
   const indexed = posts.find(p => p.id === name);
   assert.deepEqual(BlogArticle.collectBlocks(article).map(b => b.text), indexed.blocks);
@@ -49,4 +60,5 @@ assert(render('[[first-blog|示例]]').includes('./first-blog.html?v=' + version
 assert(render('~~~animation\n<div>demo</div>\n~~~').includes('<template>&lt;div&gt;'));
 assert(render('![[media/X.HEIC|320]]').includes('X.preview.jpg?v=' + version));
 assert(render('x\ny').includes('<br>'));
+assert(render('![题目](<media/期末 试卷.pdf>)').includes('class="pdf-preview"'));
 console.log(ids.length + ' 篇文章的链接、资源、搜索索引与 Markdown 扩展检查通过。');

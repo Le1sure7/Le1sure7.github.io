@@ -1,5 +1,6 @@
 // 文章对应 library/<id>.md，从上到下为首页显示顺序。
 const libraryFiles = [
+  'final-mock',
   'campus-zerotier-ssh',
   'music-2026-12-17',
   'mad-with-llms',

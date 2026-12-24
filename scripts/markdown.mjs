@@ -41,7 +41,7 @@ export function createRenderer(posts, siteVersion) {
     const [, embed, target, alias] = match;
     const path = target.trim();
     if (embed) {
-      if (!/\.(?:heic|heif|dng|aae|jpe?g|png|gif|webp|avif|bmp|svg|mp4|webm|ogv|flac|mp3|m4a|aac|wav|ogg|oga|opus|weba)$/i.test(path) ||
+      if (!/\.(?:pdf|heic|heif|dng|aae|jpe?g|png|gif|webp|avif|bmp|svg|mp4|webm|ogv|flac|mp3|m4a|aac|wav|ogg|oga|opus|weba)$/i.test(path) ||
           /[\\:?#]|^\/|(?:^|\/)\.\.(?:\/|$)/.test(path)) return false;
       if (!silent) {
         const token = state.push('image', 'img', 0);
@@ -120,6 +120,15 @@ export function createRenderer(posts, siteVersion) {
     const token = tokens[index];
     const url = token.attrGet('src');
     const path = url.split(/[?#]/, 1)[0];
+    if (/^(?:\.\/)?media\/.+\.pdf$/i.test(path) &&
+        new URL(path, base).href.startsWith(new URL('media/', base).href)) {
+      const label = escape(renderer.renderInlineAsText(token.children, options, env) || 'PDF 文档');
+      const source = escape(url);
+      return '<span class="pdf-card"><span class="pdf-title">' + label + '</span>' +
+        '<span class="pdf-actions" data-search-ignore>' +
+        '<a class="pdf-preview" href="' + source + '" target="_blank" rel="noopener" aria-label="预览' + label + '">在线预览</a>' +
+        '<a download href="' + source + '" aria-label="下载' + label + '">下载 PDF</a></span></span>';
+    }
     if (/^(?:\.\/)?media\/.+\.(?:flac|mp3|m4a|aac|wav|ogg|oga|opus|weba)$/i.test(path) &&
         new URL(path, base).href.startsWith(new URL('media/', base).href)) {
       const label = escape(renderer.renderInlineAsText(token.children, options, env) || '文章音频');

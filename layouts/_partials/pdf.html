@@ -1,0 +1,28 @@
+<dialog id="pdf-reader" aria-labelledby="pdf-heading">
+  <header>
+    <strong id="pdf-heading"></strong>
+    <button type="button" data-close autofocus>关闭</button>
+  </header>
+  <div class="pdf-tools">
+    <div>
+      <button type="button" data-prev>上一页</button>
+      <input type="number" min="1" value="1" inputmode="numeric" aria-label="页码">
+      <span data-count></span>
+      <button type="button" data-next>下一页</button>
+    </div>
+    <div>
+      <select aria-label="缩放比例">
+        <option value="1">适合宽度</option>
+        <option value="1.5">150%</option>
+        <option value="2">200%</option>
+        <option value="3">300%</option>
+      </select>
+      <a target="_blank" rel="noopener" data-open>打开原件</a>
+      <a download>下载 PDF</a>
+    </div>
+  </div>
+  <div class="pdf-sheet" tabindex="0" aria-label="试卷预览">
+    <p role="status"></p>
+    <canvas hidden></canvas>
+  </div>
+</dialog>

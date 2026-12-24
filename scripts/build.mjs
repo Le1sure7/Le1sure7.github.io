@@ -45,6 +45,7 @@ for (const [i, post] of posts.entries()) {
     title: meta.title, date: meta.date, description: meta.summary, weight: i + 1,
     params: {
       day: meta.date || '日期待填写', titleEn: meta.titleEn || '', minutes: meta.minutes,
+      hasPDF: html.includes('class="pdf-card"'),
       labels: [meta.category || '未分类', ...tags].join(' · '),
       search: json({ ...meta, blocks }), player: json({ ...meta, audio, videoPosters })
     }
@@ -55,7 +56,7 @@ writeFileSync(staging + '/post.html', JSON.stringify({
   title: 'Blog正文', layout: 'legacy', build: { list: 'never' }, sitemap: { disable: true }
 }) + '\n');
 
-const hugo = process.env.HUGO_BIN || ['.codex/hugo/hugo.exe', '.local-test/hugo/hugo.exe'].find(existsSync) || 'hugo';
+const hugo = process.env.HUGO_BIN || (existsSync('.codex/hugo/hugo.exe') ? '.codex/hugo/hugo.exe' : 'hugo');
 execFileSync(hugo, ['--cacheDir', resolve('.hugo/cache'), '--panicOnWarning'], { stdio: 'inherit' });
 // Publish only generated HTML and the sitemap. Media stays in place.
 for (const file of ['index.html', ...pages, 'sitemap.xml']) {

@@ -2,6 +2,9 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://le1sure7.github.io/final-mock.html</loc>
+    <lastmod>2026-12-25T00:00:00+00:00</lastmod>
+  </url><url>
     <loc>https://le1sure7.github.io/campus-zerotier-ssh.html</loc>
     <lastmod>2026-12-20T00:00:00+00:00</lastmod>
   </url><url>
@@ -36,6 +39,6 @@
     <lastmod>2026-11-22T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://le1sure7.github.io/index.html</loc>
-    <lastmod>2026-12-20T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-25T00:00:00+00:00</lastmod>
   </url>
 </urlset>

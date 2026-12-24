@@ -96,6 +96,18 @@ audio:
       [00:16.80]第二句译文
 ```
 
+## 导入 PDF
+
+将文件复制到 `media/` 的子目录，在已登记的文章中单独写一行，重新运行 `npm run build` 和 `npm test`。题目和解析各用一个文件，方便分别下载。两种写法均可：
+
+```md
+![[media/相册/试卷.pdf|题目册]]
+
+![答案解析](<media/相册/试卷 解析.pdf>)
+```
+
+HTTP 预览和线上站点使用本地托管的 PDF.js，点击预览后才加载，可翻页、跳页、缩放和下载。双击 HTML 时预览链接交给浏览器自带的 PDF 阅读器。需要更新阅读器时，更新 `pdfjs-dist` 依赖并运行 `npm run build:pdf`，提交 `vendor/pdfjs/` 和锁文件。
+
 ## 发布更新与网页缓存
 
 更新页面、文章或资源时，将 `hugo.toml` 的 `params.version` 更新为 `YYYYMMDD-N`，同日递增序号。重新构建、测试，连同生成的 HTML、站点地图及新增资源一起提交。更新 Markdown 依赖时另运行 `npm run build:vendor` 并提交锁文件和 vendor 产物。发布后打开带新版本号的首页，检查文章和搜索结果。入口仍有旧缓存时可按 Ctrl + Shift + R。
