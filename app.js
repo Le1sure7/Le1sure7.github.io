@@ -1,3 +1,5 @@
+const siteVersion = new URL(document.currentScript.src).searchParams.get('v');
+const posts = JSON.parse(document.querySelector('#post-data').textContent);
 const $ = selector => document.querySelector(selector);
 function element(tag, text) {
   const node = document.createElement(tag);
@@ -27,14 +29,14 @@ function dateLabel(post) {
 }
 
 function readingTime(post) {
-  return '约 ' + BlogArticle.get(post).minutes + ' 分钟阅读';
+  return '约 ' + post.minutes + ' 分钟阅读';
 }
 
 function postLink(post, query) {
-  const params = new URLSearchParams({ id: post.id });
+  const params = new URLSearchParams();
   if (query) params.set('q', query);
   if (siteVersion) params.set('v', siteVersion);
-  return './post.html?' + params;
+  return './' + post.id + '.html?' + params;
 }
 
 function filterLink(field, value) {
@@ -258,10 +260,10 @@ function mountComments(post) {
   const section = $('#comments');
   if (!section || location.protocol === 'file:') return;
 
-  // All posts share post.html. Keep search terms and cache versions out of discussions.
+  // Keep search terms and cache versions out of discussions.
   const backlink = document.createElement('meta');
   backlink.name = 'giscus:backlink';
-  backlink.content = new URL('./post.html?id=' + encodeURIComponent(post.id), location.href).href;
+  backlink.content = new URL('./' + post.id + '.html', location.href).href;
   document.head.append(backlink);
 
   const theme = () => document.documentElement.dataset.theme === 'night' ? 'dark_dimmed' : 'light';
@@ -309,20 +311,9 @@ function mountComments(post) {
 
 function renderPost() {
   const params = new URLSearchParams(location.search);
-  const post = posts.find(item => item.id === params.get('id'));
+  const [post] = posts;
   const article = $('#story article');
-  const title = post ? post.title : '找不到这篇文章';
-  $('#cover-title').textContent = title;
-  document.title = title + " · Le1SurE7_7's Blog";
-  if (!post) {
-    article.append(element('p', '可以返回博客查看文章列表。'));
-    return;
-  }
-
   const englishTitle = $('#post-title-en');
-  englishTitle.textContent = post.titleEn || '';
-  englishTitle.hidden = !post.titleEn;
-  $('#post-meta').textContent = [dateLabel(post), readingTime(post)].join('　·　');
   const details = $('#article-details');
   const info = [
     ['category', category(post), '分类：'],
@@ -337,7 +328,7 @@ function renderPost() {
   }
   details.hidden = false;
 
-  BlogArticle.render(post, article, $('#contents'), $('#copy-status'));
+  BlogArticle.render(article, $('#contents'), $('#copy-status'));
   prepareArticleVideos(article, post.videoPosters);
   MusicPlayer.mount(article, post.audio);
   mountComments(post);
@@ -464,7 +455,7 @@ function start() {
   animateCover();
 }
 const cancelCoverDescent = enableCoverDescent();
-window.libraryReady.then(start);
+start();
 const menu = $('.menu');
 document.addEventListener('click', e => {
   if (!menu.contains(e.target) || e.target.closest('a')) menu.open = false;

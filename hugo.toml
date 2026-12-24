@@ -1,0 +1,17 @@
+baseURL = "https://le1sure7.github.io/"
+title = "Le1SurE7_7"
+defaultContentLanguage = "zh-cn"
+locale = "zh-CN"
+contentDir = ".hugo/content"
+publishDir = ".hugo/public"
+uglyURLs = true
+buildFuture = true
+disableKinds = ["taxonomy", "term", "section", "RSS", "404"]
+
+# Only the HTML produced by scripts/markdown.mjs goes into contentDir.
+[security]
+  allowContent = ['^text/html$']
+
+[params]
+  intro = "NewFish一枚，邮箱：hanzhang@eitech.edu.cn"
+  version = "20261225-1"

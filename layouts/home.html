@@ -1,0 +1,18 @@
+{{ define "main" }}
+  <main class="journal-layout" id="journal" tabindex="-1">
+    <section aria-labelledby="journal-title">
+      <h2 id="journal-title" tabindex="-1">我的 Blog</h2>
+      <div class="blog-filters" role="group" aria-label="筛选文章">
+        <label>分类<select id="filter-category"><option value="">全部分类</option></select></label>
+        <label>标签<select id="filter-tag"><option value="">全部标签</option></select></label>
+        <label>归档<select id="filter-archive"><option value="">全部月份</option></select></label>
+      </div>
+      <p id="search-summary" hidden><span></span> <button type="button" id="clear-search">清除搜索</button></p>
+      <div id="entries">{{ range site.RegularPages.ByWeight }}
+        <a class="entry" href="./{{ .File.ContentBaseName }}.html?v={{ site.Params.version }}"><small>{{ .Params.labels }}</small><h3>{{ .Title }}</h3><p>{{ .Description }}</p><div class="entry-meta"><time datetime="{{ .Params.day }}">{{ .Params.day }}</time><span>约 {{ .Params.minutes }} 分钟阅读</span></div></a>{{ end }}
+      </div>
+      <p id="empty" hidden role="status">没有找到匹配的文章。</p>
+    </section>
+  </main>
+  <script type="application/json" id="post-data">[{{ range $i, $p := site.RegularPages.ByWeight }}{{ if $i }},{{ end }}{{ $p.Params.search | safeJS }}{{ end }}]</script>
+{{ end }}

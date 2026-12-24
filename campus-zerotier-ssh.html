@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>校园网局域网 和 ZeroTier 通过 SSH密钥 实现远程连接 · Le1SurE7_7's Blog</title>
+  <meta name="description" content="在校内用局域网 IP 直连，离校后切换到 ZeroTier。记录用 Surface 通过 SSH 连接台式机、设置 Windows 防火墙和配置 VS Code Remote - SSH 的过程。">
+  <link rel="canonical" href="https://le1sure7.github.io/campus-zerotier-ssh.html">
+  <script src="theme.js?v=20261225-1"></script><link rel="stylesheet" href="style.css?v=20261225-1">
+  <link rel="stylesheet" href="vendor/katex.css?v=20261225-1">
+  <script defer src="music-player.js?v=20261225-1"></script><script defer src="article.js?v=20261225-1"></script>
+  <script defer src="app.js?v=20261225-1"></script>
+</head>
+<body>
+  <header class="cover article-cover" id="top">
+    <nav class="topbar" aria-label="站点导航">
+      <details class="menu"><summary aria-label="打开导航"><i aria-hidden="true">☰</i></summary><div class="menu-links"><a href="./index.html?v=20261225-1">首页</a><a href="./index.html?v=20261225-1#journal">我的博客</a><a href="#story">阅读本文</a><button type="button" data-auto-theme>跟随时间</button><button type="button" data-force-refresh>强制刷新网页</button></div></details>
+      <a class="back" href="./index.html?v=20261225-1#journal">返回博客</a>
+      <button class="theme-toggle" type="button" hidden data-toggle-theme aria-label="切换主题"><img class="emoji" alt="" width="21" height="21"></button>
+    </nav>
+    <div class="petals" aria-hidden="true"></div>
+    <div class="cover-copy"><h1 id="cover-title">校园网局域网 和 ZeroTier 通过 SSH密钥 实现远程连接</h1>
+      <p class="cover-subtitle" id="post-title-en" lang="en" hidden></p>
+      <p class="cover-subtitle" id="post-meta">2026-12-20　·　约 6 分钟阅读</p>
+    </div>
+    <button class="shuffle-wallpaper" type="button" data-shuffle-wallpaper hidden title="随机切换当前主题的壁纸">换壁纸</button>
+    <a class="descend" href="#story">阅读正文<i aria-hidden="true"></i></a>
+  </header>
+  
+  <main class="reader" id="story" tabindex="-1">
+    <a class="return" href="./index.html?v=20261225-1#journal">← 返回博客</a>
+    <div id="article-details" class="article-details" hidden></div>
+    <details class="article-contents" id="contents" open hidden>
+      <summary>文章目录</summary>
+      <nav aria-label="文章目录"><ol></ol></nav>
+    </details>
+    <article><p>由于最近UU远程开始陆续收费了，不想交钱，并且只是使用vscode之类的远程跑一下代码，并不需要屏幕共享，虽说UU能远程连接终端，但是操作起来很麻烦。<br>
+校园网把内网穿透功能ban掉了，很多主流软件（如Tailscale）用不了。<br>
+刚好之前尝试过使用ssh，于是我试图通过ssh作密钥远程连接。<br>
+最终解决方案是：</p>
+<ul>
+<li>在校园网内，使用内网ip直连。</li>
+<li>在校园网环境外，使用ZeroTier广播的ip连接。（速度慢）</li>
+</ul>
+<p>本文中 <strong>主机<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span></strong> 指被连接设备，<strong>主机<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span></strong> 指发起连接的设备。</p>
+<h2 data-heading-level="1">内网直连</h2>
+<ul>
+<li>以下操作未写明环境时都是在非管理员权限下PowerShell中运行即可，使用的都为ipv4。默认使用ssh默认端口22，可以通过ssh配置文件修改。</li>
+</ul>
+<p>我们要注意以下事项：</p>
+<ul>
+<li>windows防火墙开启权限后，默认只放行ip位于同一网段的连接，所以如果ip不处于同一网段（ <strong>IP &amp; 子网掩码</strong> 结果是否相同，如子网掩码是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>255.255.0.0</mn></mrow><annotation encoding="application/x-tex">255.255.0.0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">255.255.0.0</span></span></span></span> 时，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi mathvariant="normal">.</mi><mi>B</mi><mi mathvariant="normal">.</mi><mi>X</mi><mi mathvariant="normal">.</mi><mi>X</mi></mrow><annotation encoding="application/x-tex">A.B.X.X</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mord">.</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mord">.</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mord">.</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span> 都处于同一网段），我们需要手动放行该ip网段。</li>
+</ul>
+<h3 data-heading-level="2">配置准备</h3>
+<p>先对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> &amp; <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> 使用：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">ipconfig
+</code></pre></div></div>
+<p>查询两台设备内网ipv4地址。</p>
+<h4 data-heading-level="3">主机 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span></h4>
+<h5 data-heading-level="4">1. 检查 SSH 服务启动情况：</h5>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs"><span class="hljs-built_in">Get-Service</span> sshd
+</code></pre></div></div>
+<p>若 SSH服务 未启动，在管理员权限中使用：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2</span><pre><code class="hljs"><span class="hljs-built_in">Start-Service</span> sshd
+<span class="hljs-built_in">Set-Service</span> sshd <span class="hljs-literal">-StartupType</span> Automatic
+</code></pre></div></div>
+<h5 data-heading-level="4">2. 查询登录名：</h5>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">whoami
+</code></pre></div></div>
+<h5 data-heading-level="4">3. 检查防火墙规则：</h5>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs"><span class="hljs-built_in">Get-NetFirewallRule</span> <span class="hljs-literal">-DisplayName</span> <span class="hljs-string">&quot;用户名&quot;</span>
+</code></pre></div></div>
+<p>查看允许访问的 IP 范围：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2</span><pre><code class="hljs"><span class="hljs-built_in">Get-NetFirewallRule</span> <span class="hljs-literal">-DisplayName</span> <span class="hljs-string">&quot;用户名&quot;</span> |
+<span class="hljs-built_in">Get-NetFirewallAddressFilter</span>
+</code></pre></div></div>
+<h4 data-heading-level="3">主机 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span></h4>
+<h5 data-heading-level="4">1. 检查 SSH 客户端</h5>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">ssh -V
+</code></pre></div></div>
+<p>正常情况下会输出 OpenSSH 的版本信息。</p>
+<p>也可以检查安装状态：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs"><span class="hljs-built_in">Get-WindowsCapability</span> <span class="hljs-literal">-Online</span> <span class="hljs-literal">-Name</span> OpenSSH.Client*
+</code></pre></div></div>
+<p>如果未安装，以管理员权限执行：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs"><span class="hljs-built_in">Add-WindowsCapability</span> <span class="hljs-literal">-Online</span> <span class="hljs-literal">-Name</span> OpenSSH.Client~~~~<span class="hljs-number">0.0</span>.<span class="hljs-number">1.0</span>
+</code></pre></div></div>
+<h4 data-heading-level="3">2. 检查 SSH 密钥</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">Get-ChildItem &quot;$HOME\.ssh&quot;
+</code></pre></div></div>
+<ul>
+<li>若SSH密钥未存放在默认位置，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">$</mi><mi>H</mi><mi>O</mi><mi>M</mi><mi>E</mi></mrow><annotation encoding="application/x-tex">\$HOME</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">$</span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span></span></span></span> 改为<strong>实际存放地址</strong>。</li>
+</ul>
+<h5 data-heading-level="4">3. ping主机 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span></h5>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">ping IpA
+</code></pre></div></div>
+<h5 data-heading-level="4">4. 测试 SSH 端口</h5>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs"><span class="hljs-built_in">Test-NetConnection</span> IpA <span class="hljs-literal">-Port</span> <span class="hljs-number">22</span>
+</code></pre></div></div>
+<p>出现以下结果说明端口可达：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">TcpTestSucceeded : True
+</code></pre></div></div>
+<ul>
+<li>超时没关系，可能是网段未放行，后续处理后可以再测试。</li>
+</ul>
+<h5 data-heading-level="4">5. 查看实际路由</h5>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs"><span class="hljs-built_in">Find-NetRoute</span> <span class="hljs-literal">-RemoteIPAddress</span> IPA
+</code></pre></div></div>
+<h5 data-heading-level="4">6. 查看完整路由表：</h5>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">route print <span class="hljs-literal">-4</span>
+</code></pre></div></div>
+<h5 data-heading-level="4">7. SSH 直连</h5>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">ssh 用户名@IPA
+</code></pre></div></div>
+<p>指定私钥连接：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">ssh <span class="hljs-literal">-i</span> <span class="hljs-string">&quot;<span class="hljs-variable">$HOME</span>\.ssh\id_ed25519&quot;</span> 用户名@<span class="hljs-number">10.15</span>.<span class="hljs-number">67.89</span>
+</code></pre></div></div>
+<h4 data-heading-level="3">主机<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> 防火墙放行</h4>
+<p>记</p>
+<ul>
+<li>
+<p>IPA as <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mn>1</mn></msub><mi mathvariant="normal">.</mi><msub><mi>A</mi><mn>2</mn></msub><mi mathvariant="normal">.</mi><msub><mi>A</mi><mn>3</mn></msub><mi mathvariant="normal">.</mi><msub><mi>A</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">A_1 . A_2 . A_3 . A_4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">.</span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">.</span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">.</span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，</p>
+</li>
+<li>
+<p>IPB as <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mn>1</mn></msub><mi mathvariant="normal">.</mi><msub><mi>B</mi><mn>2</mn></msub><mi mathvariant="normal">.</mi><msub><mi>B</mi><mn>3</mn></msub><mi mathvariant="normal">.</mi><msub><mi>B</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">B_1.B_2.B_3.B_4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0502em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">.</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0502em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">.</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0502em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">.</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0502em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></p>
+</li>
+<li>
+<p>端口默认22</p>
+</li>
+</ul>
+<p>在 <strong>A 端（台式机）以管理员身份打开 PowerShell</strong>，执行以下指令。</p>
+<h5 data-heading-level="4">1. 新建防火墙规则，放行指定网段</h5>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8</span><pre><code class="hljs"><span class="hljs-built_in">New-NetFirewallRule</span> `
+	<span class="hljs-literal">-DisplayName</span> <span class="hljs-string">&quot;用户名&quot;</span> `
+	<span class="hljs-literal">-Direction</span> Inbound `
+	<span class="hljs-literal">-Protocol</span> TCP `
+	<span class="hljs-literal">-LocalPort</span> <span class="hljs-number">22</span> `
+	<span class="hljs-literal">-RemoteAddress</span> B₁.<span class="hljs-number">0.0</span>.<span class="hljs-number">0</span>/<span class="hljs-number">8</span> `
+	<span class="hljs-literal">-Action</span> Allow `
+	<span class="hljs-literal">-Profile</span> Any
+</code></pre></div></div>
+<h5 data-heading-level="4">2. 修改已有规则</h5>
+<p>若 <strong>主机A</strong> 已经存在这条规则，可以直接修改：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs"><span class="hljs-built_in">Set-NetFirewallRule</span> `
+	<span class="hljs-literal">-DisplayName</span> <span class="hljs-string">&quot;用户名&quot;</span> `
+    <span class="hljs-literal">-RemoteAddress</span> B₁.<span class="hljs-number">0.0</span>.<span class="hljs-number">0</span>/<span class="hljs-number">8</span>
+</code></pre></div></div>
+<h4 data-heading-level="3">3. 不同放行范围</h4>
+<table>
+<thead>
+<tr>
+<th>RemoteAddress</th>
+<th>允许访问的 IP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>10.0.0.0/8</code></td>
+<td>10.x.x.x</td>
+</tr>
+<tr>
+<td><code>10.12.0.0/16</code></td>
+<td>10.12.x.x</td>
+</tr>
+<tr>
+<td><code>10.12.34.0/24</code></td>
+<td>10.12.34.x</td>
+</tr>
+<tr>
+<td><code>10.12.34.56</code></td>
+<td>仅指定设备地址</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>同时放行多个网段：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs"><span class="hljs-built_in">Set-NetFirewallRule</span> `
+    <span class="hljs-literal">-DisplayName</span> <span class="hljs-string">&quot;用户名&quot;</span> `
+    <span class="hljs-literal">-RemoteAddress</span> <span class="hljs-string">&quot;B₁.X.0.0/16&quot;</span>,<span class="hljs-string">&quot;B₁.X.0.0/16&quot;</span>
+</code></pre></div></div>
+<ul>
+<li><code>/16</code>表示保留二进制前<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn></mrow><annotation encoding="application/x-tex">16</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">16</span></span></span></span>位</li>
+</ul>
+<h4 data-heading-level="3">4. 检查放行情况</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2</span><pre><code class="hljs"><span class="hljs-built_in">Get-NetFirewallRule</span> <span class="hljs-literal">-DisplayName</span> <span class="hljs-string">&quot;用户名&quot;</span> |
+    <span class="hljs-built_in">Get-NetFirewallAddressFilter</span>
+</code></pre></div></div>
+<h4 data-heading-level="3">5. 删除规则</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs"><span class="hljs-built_in">Remove-NetFirewallRule</span> <span class="hljs-literal">-DisplayName</span> <span class="hljs-string">&quot;用户名&quot;</span>
+</code></pre></div></div>
+<p><strong>注意：</strong> 使用的 <code>10.0.0.0/8</code> 放行范围已经较大，所有能路由到台式机的 10.x.x.x 地址都可以尝试连接 SSH。建议根据实际使用范围缩小放行范围，并使用公钥认证。 <a href="https://learn.microsoft.com/en-us/powershell/module/netsecurity/set-netfirewallrule" target="_blank" rel="noopener noreferrer">微软防火墙命令文档</a></p>
+<h3 data-heading-level="2">配置 VS Code Remote-SSH（主机<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span>)</h3>
+<p>扩展中，下载 <strong>Remote - SSH</strong><br>
+<img src="media/attachments/Pasted%20image%2020261220130511.png" alt="Pasted image 20261220130511.png" width="700" loading="lazy" decoding="async"></p>
+<ul>
+<li>其他插件根据自行需求下载</li>
+</ul>
+<h4 data-heading-level="3">法一（配置文件）</h4>
+<h5 data-heading-level="4">打开 SSH 配置文件：</h5>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">notepad <span class="hljs-string">&quot;<span class="hljs-variable">$HOME</span>\.ssh\config&quot;</span>
+</code></pre></div></div>
+<h5 data-heading-level="4">添加以下内容：</h5>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5</span><pre><code class="hljs">Host Desktop<span class="hljs-literal">-LAN</span>
+    HostName IPB
+    User 用户名
+    Port <span class="hljs-number">22</span>
+    IdentityFile ~/.ssh/公钥id
+</code></pre></div></div>
+<p>保存后即可使用：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">ssh Desktop<span class="hljs-literal">-LAN</span>
+</code></pre></div></div>
+<h5 data-heading-level="4">VS Code 中按 <code>Ctrl + Shift + P</code>，选择：</h5>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2</span><pre><code class="hljs">Remote-SSH: Connect to Host...
+→ Desktop-LAN
+</code></pre></div></div>
+<h4 data-heading-level="3">AIGC | 法二（客户端）</h4>
+<h5 data-heading-level="4">添加 SSH 远程 主机A</h5>
+<p>按下 <code>Ctrl + Shift + P</code> 打开命令面板，搜索并选择：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">Remote-SSH: Add New SSH Host...
+</code></pre></div></div>
+<p>输入 SSH 连接命令：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">ssh 用户名@远程主机IP
+</code></pre></div></div>
+<p>例如：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">ssh username@IPA
+</code></pre></div></div>
+<p>随后选择 SSH 配置文件的保存位置，一般选择当前用户目录下的：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">C:\Users\用户名\.ssh\config
+</code></pre></div></div>
+<h5 data-heading-level="4">编辑 SSH 配置文件</h5>
+<p>再次按下 <code>Ctrl + Shift + P</code>，选择：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">Remote-SSH: Open SSH Configuration File...
+</code></pre></div></div>
+<p>打开刚刚保存的 <code>config</code> 文件。</p>
+<p>为了方便在局域网和外网环境切换，可以分别配置两种连接方式。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">config</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</span><pre><code class="hljs"># 校园网内网直连
+Host Desktop-LAN
+    HostName IPA
+    User username
+    Port 22
+    IdentityFile ~/.ssh/公钥id
+
+# ZeroTier 虚拟局域网连接
+Host Desktop-ZeroTier
+    HostName IPA_ZeroTier
+    User username
+    Port 22
+    IdentityFile ~/.ssh/公钥id
+</code></pre></div></div>
+<ul>
+<li>各参数的含义如下：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Host</code></td>
+<td>自定义远程主机别名</td>
+<td></td>
+</tr>
+<tr>
+<td><code>HostName</code></td>
+<td>被控端的实际 IP 地址</td>
+<td></td>
+</tr>
+<tr>
+<td><code>User</code></td>
+<td>被控端的 Windows 用户名</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Port</code></td>
+<td>SSH 服务端口，默认为 22</td>
+<td></td>
+</tr>
+<tr>
+<td><code>IdentityFile</code></td>
+<td>控制端的 SSH 私钥路径</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>保存后，也可以直接在 PowerShell 中通过别名连接。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">ssh Desktop<span class="hljs-literal">-LAN</span>
+</code></pre></div></div>
+<p>或者：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">ssh Desktop<span class="hljs-literal">-ZeroTier</span>
+</code></pre></div></div>
+<h5 data-heading-level="4">建立远程连接</h5>
+<p>点击 VS Code 左下角的远程连接图标 <code>&gt;&lt;</code>，或者按下 <code>Ctrl + Shift + P</code>，选择：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">Remote-SSH: Connect to Host...
+</code></pre></div></div>
+<p>此时会显示刚刚配置的两个远程主机：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2</span><pre><code class="hljs">Desktop-LAN
+Desktop-ZeroTier
+</code></pre></div></div>
+<p>根据当前网络环境选择对应的连接方式。</p>
+<p>首次连接时，可能会要求选择 <strong>主机</strong><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> 的操作系统：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs">Linux
+Windows
+macOS
+</code></pre></div></div>
+<p>首次连接还可能要求确认 SSH 主机密钥指纹，核对无误后选择继续。随后 VS Code 会自动在被控端安装 VS Code Server，等待安装完成即可。</p>
+<h5 data-heading-level="4">打开远程项目</h5>
+<p>连接成功后，VS Code 左下角会显示：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">SSH: Desktop-LAN
+</code></pre></div></div>
+<p>点击：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">文件（File）→ 打开文件夹（Open Folder）
+</code></pre></div></div>
+<h5 data-heading-level="4">验证远程开发环境</h5>
+<p>按下 <code>Ctrl + `</code> 打开集成终端，依次执行：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs">hostname
+whoami
+nvidia<span class="hljs-literal">-smi</span>
+</code></pre></div></div>
+<p>分别检查：</p>
+<ul>
+<li>当前计算机名称是否为 <strong>主机</strong><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> 名称。</li>
+<li>当前登录用户是否正确。</li>
+<li>是否能够正常识别台式机的 NVIDIA 显卡。</li>
+</ul>
+<p>如果使用 Python 和 PyTorch，还可以进一步检查 CUDA 是否可用：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">PowerShell</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4</span><pre><code class="hljs">import torch
+
+print(torch.cuda.is_available())
+print(torch.cuda.get_device_name(<span class="hljs-number">0</span>))
+</code></pre></div></div>
+<h5 data-heading-level="4">安装远程扩展</h5>
+<p>部分 VS Code 插件需要在远程主机上单独安装，例如 Python、C/C++、Jupyter 等。</p>
+<p>进入扩展市场，选择对应插件，点击：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">Install in SSH: Desktop-LAN
+</code></pre></div></div>
+<p>至此，远程开发环境配置完成。</p>
+<p>整个过程中，Surface 主要负责代码编辑和界面显示，代码编译、程序运行以及 GPU 运算均可以在远程台式机上完成。</p>
+<h5 data-heading-level="4">断开远程连接</h5>
+<p>点击左下角远程连接图标，选择：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">Close Remote Connection
+</code></pre></div></div>
+<p>下次使用时，直接从 Remote Explorer（远程资源管理器）中选择已经配置好的主机即可，无需重复配置。</p>
+<h5 data-heading-level="4">验证远程连接</h5>
+<p>连接成功后执行：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs">hostname
+whoami
+nvidia-smi
+</code></pre></div></div>
+<p>分别确认远程计算机名称、登录用户以及显卡状态。</p>
+<p>退出 SSH：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">exit
+</code></pre></div></div>
+<h4 data-heading-level="3">日常使用</h4>
+<p><strong>主机</strong><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> 查看 IP：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">ipconfig
+</code></pre></div></div>
+<p><strong>主机</strong><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span>：</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2</span><pre><code class="hljs">ssh Desktop-LAN
+ssh Desktop-ZeroTier
+</code></pre></div></div>
+</article>
+    <section id="comments" aria-labelledby="comments-title" hidden>
+      <h2 id="comments-title">评论</h2>
+      <div class="giscus"></div>
+      <p role="status" hidden>评论暂时无法加载，请稍后刷新或前往 <a href="https://github.com/Le1sure7/Le1sure7.github.io/discussions" target="_blank" rel="noopener noreferrer">GitHub 讨论区</a>。</p>
+    </section>
+    <p class="visually-hidden" id="copy-status" role="status"></p>
+  </main>
+  <script type="application/json" id="post-data">[{"id":"campus-zerotier-ssh","title":"校园网局域网 和 ZeroTier 通过 SSH密钥 实现远程连接","category":"技术","tags":["SSH","ZeroTier","校园网","VS Code"],"date":"2026-12-20","summary":"在校内用局域网 IP 直连，离校后切换到 ZeroTier。记录用 Surface 通过 SSH 连接台式机、设置 Windows 防火墙和配置 VS Code Remote - SSH 的过程。","minutes":6}]</script>
+
+  <footer><a class="github-profile" target="_blank" rel="noopener noreferrer" href="https://github.com/Le1sure7" aria-label="Le1sure7_7 的 GitHub 主页" title="Le1sure7_7 的 GitHub 主页"><svg class="github-mark" viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>Le1sure7_7</span></a></footer>
+</body></html>

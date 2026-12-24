@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>关于大模型制作MAD · Le1SurE7_7's Blog</title>
+  <meta name="description" content="用几款大模型试剪了土御门夏目的个人向 MAD，聊聊半小时出片的效果，附成品和制作提示词。">
+  <link rel="canonical" href="https://le1sure7.github.io/mad-with-llms.html">
+  <script src="theme.js?v=20261225-1"></script><link rel="stylesheet" href="style.css?v=20261225-1">
+  <link rel="stylesheet" href="vendor/katex.css?v=20261225-1">
+  <script defer src="music-player.js?v=20261225-1"></script><script defer src="article.js?v=20261225-1"></script>
+  <script defer src="app.js?v=20261225-1"></script>
+</head>
+<body>
+  <header class="cover article-cover" id="top">
+    <nav class="topbar" aria-label="站点导航">
+      <details class="menu"><summary aria-label="打开导航"><i aria-hidden="true">☰</i></summary><div class="menu-links"><a href="./index.html?v=20261225-1">首页</a><a href="./index.html?v=20261225-1#journal">我的博客</a><a href="#story">阅读本文</a><button type="button" data-auto-theme>跟随时间</button><button type="button" data-force-refresh>强制刷新网页</button></div></details>
+      <a class="back" href="./index.html?v=20261225-1#journal">返回博客</a>
+      <button class="theme-toggle" type="button" hidden data-toggle-theme aria-label="切换主题"><img class="emoji" alt="" width="21" height="21"></button>
+    </nav>
+    <div class="petals" aria-hidden="true"></div>
+    <div class="cover-copy"><h1 id="cover-title">关于大模型制作MAD</h1>
+      <p class="cover-subtitle" id="post-title-en" lang="en" hidden></p>
+      <p class="cover-subtitle" id="post-meta">2026-12-13　·　约 12 分钟阅读</p>
+    </div>
+    <button class="shuffle-wallpaper" type="button" data-shuffle-wallpaper hidden title="随机切换当前主题的壁纸">换壁纸</button>
+    <a class="descend" href="#story">阅读正文<i aria-hidden="true"></i></a>
+  </header>
+  
+  <main class="reader" id="story" tabindex="-1">
+    <a class="return" href="./index.html?v=20261225-1#journal">← 返回博客</a>
+    <div id="article-details" class="article-details" hidden></div>
+    <details class="article-contents" id="contents" open hidden>
+      <summary>文章目录</summary>
+      <nav aria-label="文章目录"><ol></ol></nav>
+    </details>
+    <article><h2 data-heading-level="1">正文</h2>
+<p><a href="https://www.bilibili.com/video/BV1geWN6ZECy" target="_blank" rel="noopener noreferrer">成品链接</a></p>
+<p>之前尝试了用 <strong>gpt-6.1 Terra</strong> 和 <strong>Deepseek-v4-flash</strong> 去制作土御门夏目个人向MAD，提示词也写的还具体了，但是效果还是不佳。（提示词放文末了）</p>
+<p>今天，<strong>gpt-6.3 Astra</strong> 发布了，而且有三倍用量（昨天订阅自然重置，今天tibo重置了，明天又有重置卡要过期了，好难受 ＞﹏＜），就蹬了一下。效果有明显提升，也有很多不足之处，整体的那条链虽然给他说明了，但还是很模糊，有很多莫名奇妙的镜头，而且剪的很乱，和手搓的还是有很大差距（自认为，甚至不如我高中的制作力）。但是考虑到只用半小时就出了一版，还是很让人感慨的，以前手搓一部好的MAD要使用至少说6-7小时吧，但是现在成本也低，产出也快，质量先抛开不谈，让人唏嘘啊。</p>
+<h3 data-heading-level="2">提示词</h3>
+<h4 data-heading-level="3">gpt-6.3-Astra</h4>
+<p><a href="https://github.com/Le1sure7/Le1sure7.github.io/blob/main/library/%E5%9C%9F%E5%BE%A1%E9%97%A8%E5%A4%8F%E7%9B%AE_Departures_%E4%B8%AA%E4%BA%BA%E5%90%91MAD_Codex%E6%8F%90%E7%A4%BA%E8%AF%8D.md" target="_blank" rel="noopener noreferrer">土御门夏目_Departures_个人向MAD_Codex提示词.md</a></p>
+<div class="code-block plain-text"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><pre><code class="hljs">- 请读取并严格执行以下文件中的完整制作要求：  
+  
+G:\MAD\东京暗鸦\土御门夏目_Departures_个人向MAD_Codex提示词.md  
+  
+原片及音乐素材目录：  
+G:\MAD\东京暗鸦  
+  
+新项目输出目录：  
+G:\MAD\土御门夏目new  
+  
+请从零开始重新制作这部土御门夏目个人向MAD，  
+不要沿用以前版本的镜头排列与剪辑逻辑。  
+  
+请以专业动画MAD剪辑师的审美进行创作，  
+优先保证人物表现、音乐契合度、画面连贯性和情绪感染力。  
+  
+允许使用本机可用的专业剪辑软件及自动化工具，  
+可以选择性使用Premiere和After Effects完成技术性操作。  
+  
+请实际完成素材分析、选镜、剪辑、混音、字幕、  
+调色、工程制作、成片导出和审片修正。  
+  
+不要只提供制作方案或脚本。  
+不要覆盖原始素材及以前的工程。  
+所有交付内容必须真实可用，未完成的环节如实说明。
+- 请不要将小片段反复播放、剪切来凑时长，视频中有对话口型的把角色台词加上，再检查要求】
+- 字体换一个圆润美观点的，同时台词加粗，同时将画面跨度大或者连续片段有裁剪的画面加上过度动画，中间部分图中台词删去，同时0：18片段帽子完整放完
+</code></pre></div></div>
+<h4 data-heading-level="3">deepseek</h4>
+<div class="code-block plain-text"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><pre><code class="hljs">- 请制作一支《东京暗鸦》土御门夏目个人向 MAD，以夏目的感情变化为主线，以短镜头蒙太奇为主要表达方式，让画面内容、歌词含义和音乐节奏相互配合，最终交付可在 Adobe Premiere Pro 中继续编辑的工程及预览视频。 一、素材与输出位置 BGM： `G:\MAD\东京暗鸦\EGOIST - Departures 〜あなたにおくるアイの歌〜 (离别 ~赠予你的爱之歌~).flac` 动漫原片目录： `G:\MAD\东京暗鸦\anime` 歌曲歌词文件： `G:\MAD\东京暗鸦\EGOIST - Departures 〜あなたにおくるアイの歌〜 (离别 ~赠予你的爱之歌~).lrc` 输出目录： `G:\MAD\东京暗鸦\输出` 先检查素材、音频和歌词文件，确认视频规格、字幕类型、歌曲时长与歌词时间轴，再进行选镜和剪辑。默认使用完整 BGM，序列规格根据原片和实际交付需要合理确定，不盲目提高帧率或分辨率。保留原始素材，不覆盖源文件或已有工程。 二、参考作品 主要参考一： https://www.bilibili.com/video/BV12tANzJEjb/ 《【2025华语祭/白色相簿2】背对背拥抱》 重点参考其剪辑表达方式和情感组织逻辑：通过人物表情、关系片段、动作细节、回忆与对白的连接建立感情线。借鉴歌词与对白分层表达、镜头前后呼应的思路，不依靠完整播放原片场景交代故事。 主要参考二： https://www.bilibili.com/video/BV1fG411L7P9/ 《天空是我的向往 你的存在是我活下去的意义》 重点参考其画面节奏，以及人物、动作细节和环境镜头之间的交替。将这种节奏组织方式适配本次 BGM 的乐句、演唱和编曲变化，不照搬参考歌曲的切点，也不照搬其中的战斗比例。 辅助参考： https://www.bilibili.com/video/BV1sUdcYsEcd/ https://www.bilibili.com/video/BV1xN411F7ne/ 制作前实际查看参考视频，区分可借鉴的手法和不适合本片的内容。只参考表达方法，不挪用参考成片的画面、音轨、字幕或水印。无法查看时如实说明，不凭标题臆测剪辑特点。 三、人物中心与整体风格 这是土御门夏目的个人向视频，以她的视角、心意、感受和选择组织画面。整体细腻、克制，具有思念、眷恋与离别的情绪，同时保留她鲜活、温柔和日常的一面，避免全片只有悲伤表情。 以感情线为主，但不要剪成夏目与春虎双主角的恋爱混剪。减少春虎的独立镜头、正面特写、长时间说话和连续出场。仅在交代夏目的情感对象、必要互动或关键因果时保留他的画面。 互动场景优先使用夏目的表情、反应、视线与动作。可以通过画外音、背影、局部动作或夏目的反应交代关系，不必反复展示春虎正脸，也不要为了回避春虎而做破坏构图的裁切。 淡化战斗、术式展示、群像和世界观介绍。战斗片段只保留与夏目的心意、保护、选择或失去直接相关的部分，重点放在她的感受和行为意义上，不以战斗爽感作为高潮。 四、情感线与叙事逻辑 以夏目的情感发展为骨架，用精选片段呈现心意的积累、犹疑、靠近、关键选择与余韵。具体结构根据实际素材确定，不强行套用原作中不存在的情节。 “逻辑清楚”指人物关系、情绪变化和重要因果可信，不意味着必须按集数顺序复述剧情，也不意味着需要保留完整场景。 允许跨集取材、压缩时间、插入回忆、前后对照和意象蒙太奇。通过表情、动作、色彩、构图、台词或反复出现的意象建立联系，让观众感受到情绪的连续性。 不得为贴合歌词歪曲重要事件，不将不同对象的回应拼成虚假的互动，不随意改变台词指向。时间重组应能被理解为回忆、对照或情绪联想，而不是造成事实误解。 每个音乐段落突出一个主要情绪，用几组有效短镜头完成表达，再自然进入下一阶段。不必交代所有事件、人物背景和过程。 五、短镜头与选材要求 以“一个有效表情、一个动作瞬间、一个视觉意象”为选材单位，避免大量使用完整剧情片段。 镜头时长可按以下范围起步，再根据音乐和画面调整： - 多数镜头约 1—3 秒。 - 舒缓段落可使用 2—4 秒的镜头。 - 情绪上升或短促重音处，可穿插 0.5—1.5 秒的短切。 - 关键表情、重要对白落点和结尾允许适当延长。 这些是本项目的剪辑指导，不是机械配额。避免全片等长切镜头，也不要为了“短”而把表情、动作和情绪切断。 超过 5 秒的连续原片需要逐一检查是否必要，避免频繁使用十几秒至几十秒的完整场景。不能把一段原片分成几个相邻小块后原样播放，就算完成短镜头剪辑。 同一个场景可以使用多个镜头，但应分别承担不同作用，例如视线建立期待、手部表现犹豫、表情给出回应。表达完成就切走，删去等待、重复动作和冗余对白。 优先选择夏目的眼神、微笑、转身、停顿、伸手、落泪等有表达价值的瞬间，以及与她相关的物件、空间和环境变化。避免重复堆叠同类特写或空镜凑时长。 六、歌词匹配与音乐节奏 人物关系和关键事实正确是底线；在此基础上，由歌词含义、音乐乐句和夏目的情绪共同决定镜头安排，不为交代完整剧情牺牲歌曲表达。 先分析歌曲段落、歌词含义、演唱停顿、重音与编曲变化，再选择镜头。不要先按剧情顺序铺满整首歌，最后勉强调整切点。 每句歌词或每个乐句确定一个核心情绪或意象，尽量让画面在关键词、语义转折和乐句落点上作出回应。 一句歌词可以由多个短镜头共同表达，不要求一句对应一个镜头，也不要求逐字配图。找不到合适的字面画面时，用表情、动作、关系对照或意象回应歌词情绪，不强行拼接无关剧情。 切点综合考虑演唱起句、换气、尾音、音乐重音、编曲变化，以及镜头内部动作的起落。可以让伸手、回头、目光变化等动作落在音乐节点上，不只靠镜头切换踩点。 保持疏密与快慢变化。舒缓段落给情绪留出呼吸，情绪上升时增加镜头之间的关联和推进，高潮落在夏目的关键情绪或选择上。避免每个鼓点都切、全程快闪或依靠战斗画面制造强度。 选择少量可贯穿全片的视觉线索，在不同段落中赋予不同情绪，形成铺垫与回收。重复镜头应有新的表达作用，不单纯重复漂亮画面。 七、对白与声音设计 允许在开头、间奏、情绪转折或结尾加入原片台词，不必每个位置都使用。优先夏目的声音，只选择能够引出心意、建立线索或推动情绪的短句。 对白可以跨越多个短镜头延续，也可以提前进入下一镜头，或在画面切换后保留尾音。声音长度与原片画面长度不必绑定。 不要因为一句台词持续数秒，就完整保留人物站着说话的场景。除关键口型、表情或动作需要外，画面应继续围绕歌词和音乐组织。 对白必须核实原片内容和语境，不编造台词，不拼接出改变原意的新句子。其他角色的声音只在必要时出现，避免让春虎承担主要叙述。 优先利用器乐、演唱停顿或编曲较稀疏的位置安排对白。需要叠加演唱时控制长度和音量，处理原片背景音乐与 BGM 的冲突，保证台词可辨认且不破坏歌曲情绪。音量变化平滑，避免突然压低或恢复。 结尾以夏目的表情、声音或与她相关的意象收束，留下余韵，不把最后的情感落点交给其他角色。 八、原片字幕、歌词字幕与字体 成片不保留动漫原有字幕。 - 外挂或内封字幕不导入成片。 - 硬字幕优先通过干净版本、替代镜头解决；必要时谨慎裁切或修复，不损伤人物脸部、动作和构图。 - 不用歌词字幕直接遮盖原字幕，不使用明显模糊条或严重裁切影响观感。无法妥善处理时替换镜头或明确说明。 以提供的 LRC 为基础制作歌曲字幕，逐句对照实际演唱校准时间，不能只机械套用时间戳。 LRC 含中日双语时使用双语；缺失一种语言时核实可靠文本或准确翻译。中文表达自然，日文文字准确，不凭听感随意补写。 自行在网上寻找并下载适合本片气质、许可清晰的中文和日文字体，优先官方来源。检查中文汉字、日文汉字、假名与标点是否完整，记录字体名称、来源和许可证。 字幕排版清晰、克制，中日文有明确层级，位置、字号、边距统一。使用适量描边或阴影保障可读性，不遮挡夏目的表情和重要动作，不堆叠花哨逐字动画。 对白字幕与歌词字幕采用不同的排版层级或位置，避免同时出现时互相遮挡。两者分别保留可编辑内容，不只交付烧录字幕的视频。 九、转场与外部素材 允许自行下载适用于当前 Premiere Pro 版本的转场预设、模板或叠加素材，用于必要的衔接。 选择来源可靠、许可清晰的资源，核实格式、版本兼容性和依赖。优先无需付费第三方插件的方案，不擅自购买素材。 优先使用直接切换、动作匹配、视线衔接、构图呼应、轻微叠化及声音跨镜头连接。额外转场必须服务于情绪和段落变化，不能代替选镜和叙事设计。 避免每次换场都使用闪白、黑场、缩放、模糊或震动，不用大量特效掩盖画面之间缺少联系的问题。 记录外部资源来源与依赖，将允许随工程分发的素材整理到项目中。 十、制作流程 1. 检查素材、音乐、歌词、字幕和 PR 版本，实际查看参考作品。 2. 按“夏目的情绪、动作、意象、互动、台词”建立素材索引，记录准确的源文件和入出点。 3. 分析歌曲结构，制作逐句或逐乐句的镜头表，记录歌词含义、情绪目标、候选镜头、使用时长、台词和衔接方式。 4. 按音乐与情绪组织短镜头，完成粗剪，再调整歌词匹配、镜头节奏、对白、字幕和必要转场。 5. 完整检查成片与工程，修正长片段拖沓、情绪跳跃、素材离线、字幕冲突及音量问题。 镜头表是实际制作依据，不是最终交付的替代品。继续完成剪辑与验证，不只提供方案。集数、台词、时间码和镜头描述必须来自实际检查，不得臆造。 十一、交付与验收 交付以下内容： 1. 可在 Adobe Premiere Pro 中继续编辑的工程。优先提供经过实际打开验证的 `.prproj`；如环境无法生成或验证原生工程，提供 PR 可导入的 XML 时间线，并说明导入步骤和效果兼容限制。 2. 可独立修改的歌曲字幕、对白字幕，优先提供 SRT；有样式版字幕时一并保留。需要额外导入的字幕应说明操作。 3. 完整预览视频。 4. 素材对应关系、字体和转场来源、必要依赖，以及尚需在 PR 中补做或核验的项目说明。 视频、BGM、对白、字幕和转场尽量分轨整理，轨道、素材箱与序列命名清楚，保留可调整的剪辑结构。 交付前重点检查： - 夏目是否始终是情感中心，春虎和其他角色是否出镜过多。 - 是否以感情线为主，战斗是否抢占表达重点。 - 是否存在大量完整长场景，或同一场景仅形式上切短却连续照放。 - 歌词含义和音乐变化时，画面是否及时回应。 - 短镜头之间是否有情绪、动作、视线或意象上的联系。 - 是否为了字面贴合歌词而破坏人物关系与关键因果。 - 对白是否抢歌，音量是否平滑，字幕是否准确且不冲突。 - 是否残留原片字幕、缺字、黑帧、离线素材或不兼容效果。 如实区分已完成、已验证和未验证的内容，不把方案或未验证文件描述为已完成工程。 最终观感应是：通过经过挑选和重组的短镜头、歌词与少量台词，让观众感受到夏目的心意及其变化；情感线索清楚，画面跟得上音乐，整体有呼吸、有推进、有余韵。
+
+-请不要把一个片段分开当了多个片段重复使用 同时注意放缓节奏 并不要使用静止的片段 看上去像图片
+
+-减少其他角色出现的镜头 有几段是只有其他角色的镜头 删掉
+
+-3.29安倍是无关角色不要出现 2.31附近自带制作者告示字幕去除 开头与角色无关的内容去掉 和配角相处的内容去掉 不要反复使用吃冰淇凌的片段 不要强调春虎和夏目的cp向 是夏目的个人向mad
+</code></pre></div></div>
+<h2 data-heading-level="1">间中互联网现状杂谈</h2>
+<p>虽然说这几年网络发展中，MAD从以前的火热主题，也走向了鬼畜的没落结局啊。现在的网路上，人已经不在那么幼稚了，不使用颜文字之类的了，但是我感觉在精神上网民还是变的更幼稚了。（也许应该说降智了，不经感叹已经变成 <em>《1984》中媒体的作用和使用人群了</em> 呀）。<br>
+我还是怀念以前的网络啊，那时候的弹幕也能算是视频内容的一部分啊，各种<strong>XX君</strong>，such as，计数君，翻译君，炊事员；那时候的网友也成长了，少了联系啊，（虽然现在感觉社交也无关紧要了），但每每看到现在的糟糕互联网（fake news，蹭流量，二极管，戾气，云J，童化内容，压抑等），还是有点让人想念以前那个喜欢上网社交，和群U一起玩qq，玩B站，唱歌，吹水，打游戏，的日子啊。</p>
+<p><img src="media/ChineseInterNetTalk/Pasted%20image%2020261213004702.png" alt="" loading="lazy" decoding="async"><br>
+<img src="media/ChineseInterNetTalk/Pasted%20image%2020261213004805.png" alt="" loading="lazy" decoding="async"><br>
+<img src="media/ChineseInterNetTalk/Pasted%20image%2020261213004816.png" alt="" loading="lazy" decoding="async"><br>
+<img src="media/ChineseInterNetTalk/Pasted%20image%2020261213004830.png" alt="" loading="lazy" decoding="async"><br>
+<img src="media/ChineseInterNetTalk/Pasted%20image%2020261213004852.png" alt="" loading="lazy" decoding="async"></p>
+</article>
+    <section id="comments" aria-labelledby="comments-title" hidden>
+      <h2 id="comments-title">评论</h2>
+      <div class="giscus"></div>
+      <p role="status" hidden>评论暂时无法加载，请稍后刷新或前往 <a href="https://github.com/Le1sure7/Le1sure7.github.io/discussions" target="_blank" rel="noopener noreferrer">GitHub 讨论区</a>。</p>
+    </section>
+    <p class="visually-hidden" id="copy-status" role="status"></p>
+  </main>
+  <script type="application/json" id="post-data">[{"id":"mad-with-llms","title":"关于大模型制作MAD","category":"生活","tags":["MAD","大模型","东京暗鸦"],"date":"2026-12-13","summary":"用几款大模型试剪了土御门夏目的个人向 MAD，聊聊半小时出片的效果，附成品和制作提示词。","minutes":12}]</script>
+
+  <footer><a class="github-profile" target="_blank" rel="noopener noreferrer" href="https://github.com/Le1sure7" aria-label="Le1sure7_7 的 GitHub 主页" title="Le1sure7_7 的 GitHub 主页"><svg class="github-mark" viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>Le1sure7_7</span></a></footer>
+</body></html>

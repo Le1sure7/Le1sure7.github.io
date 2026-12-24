@@ -1,11 +1,15 @@
-posts.push({
-  id: 'inori-solarain',
-  title: "楪祈 - You're the World to me from Solarain",
-  category: '生活',
-  tags: ['手办', '楪祈', '摄影'],
-  date: '2026-12-11',
-  summary: '楪祈的手办终于到货了。组装花了一个多小时，拍照时只有一盏阅读灯，还拿白纸当了反光板。',
-  markdown: `手办终于到货了
+---
+id: inori-solarain
+title: 楪祈 - You're the World to me from Solarain
+category: 生活
+tags:
+  - 手办
+  - 楪祈
+  - 摄影
+date: 2026-12-11
+summary: 楪祈的手办终于到货了。组装花了一个多小时，拍照时只有一盏阅读灯，还拿白纸当了反光板。
+---
+手办终于到货了
 昨天装了1个多小时，真的难装。（；´д｀）ゞ
 品控还很糟糕，完全不像千元的规格，毛刺很多，上色有问题的也有几块，不过都还是在看不到的地方，还能接受吧。（主要楪祈的手办太少啦）（￣。￣）
 绸带吹风机吹也装不进去，最后发现有块多余的胶体掉在了绸带安装孔里。。。
@@ -33,5 +37,4 @@ posts.push({
 
 ![[media/Inori/IMG_3422.DNG]]
 
-![[media/Inori/IMG_3413.HEIC]]`
-});
+![[media/Inori/IMG_3413.HEIC]]

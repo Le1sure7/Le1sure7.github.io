@@ -1,161 +1,7 @@
 const BlogArticle = (() => {
-  const { MarkdownIt, katex, hljs } = BlogVendor;
-  const markdown = new MarkdownIt({ breaks: true }).use(katex, {
-    delimiters: 'all',
-    trust: false,
-    throwOnError: false
-  });
-  const escape = markdown.utils.escapeHtml;
-  const defaultImage = markdown.renderer.rules.image;
-  const photoExtension = /\.(?:heic|heif|dng|aae)$/i;
-  const wikiLink = /(!?)\[\[([^\[\]|\r\n]+)(?:\|([^\[\]\r\n]*))?\]\]/y;
-  const dimensions = /^([1-9]\d{0,4})(?:x([1-9]\d{0,4}))?$/i;
-
-  markdown.renderer.rules.link_open = (tokens, index, options, env, renderer) => {
-    const link = tokens[index];
-    const href = link.attrGet('href');
-    if (/^(?:https?:)?\/\//i.test(href) || /\.md$/i.test(href.split(/[?#]/, 1)[0])) {
-      link.attrSet('target', '_blank');
-      link.attrSet('rel', 'noopener noreferrer');
-    }
-    return renderer.renderToken(tokens, index, options);
-  };
-
   function headingId(title) {
     const slug = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
     return 'heading-' + (slug || 'section');
-  }
-
-  // Parse at the inline level so escaped text, code fences and inline code stay literal.
-  markdown.inline.ruler.before('link', 'obsidian', (state, silent) => {
-    wikiLink.lastIndex = state.pos;
-    const match = wikiLink.exec(state.src);
-    if (!match || wikiLink.lastIndex > state.posMax) return false;
-    const [, embed, target, alias] = match;
-    const path = target.trim();
-    if (embed) {
-      if (!/\.(?:heic|heif|dng|aae|jpe?g|png|gif|webp|avif|bmp|svg|mp4|webm|ogv|flac|mp3|m4a|aac|wav|ogg|oga|opus|weba)$/i.test(path) ||
-          /[\\:?#]|^\/|(?:^|\/)\.\.(?:\/|$)/.test(path)) return false;
-      if (!silent) {
-        const token = state.push('image', 'img', 0);
-        const label = new state.Token('text', '', 0);
-        const size = dimensions.exec(alias);
-        label.content = alias && !size ? alias : path.split('/').pop();
-        token.attrs = [['src', path.split('/').map(encodeURIComponent).join('/')], ['alt', '']];
-        token.children = [label];
-        token.content = label.content;
-        if (size) token.attrSet('width', size[1]);
-        if (size?.[2]) token.attrSet('style', 'aspect-ratio:' + size[1] + '/' + size[2] + ';object-fit:contain');
-      }
-    } else {
-      if (state.linkLevel) return false;
-      const [note, section] = path.split('#');
-      const name = note.split('/').pop().replace(/\.md$/i, '');
-      const post = name && posts.find(item => item.id === name || item.title === name);
-      if (name ? !post : !section) return false;
-      if (!silent) {
-        const hash = section ? '#' + encodeURIComponent(headingId(section)) : '';
-        const link = state.push('link_open', 'a', 1);
-        link.attrSet('href', (post ? postLink(post) : '') + hash);
-        state.push('text', '', 0).content = alias || name || section;
-        state.push('link_close', 'a', -1);
-      }
-    }
-    state.pos = wikiLink.lastIndex;
-    return true;
-  });
-
-  const spoiler = /<button type="button" class="spoiler">([^<>\r\n]+)<\/button>/y;
-
-  markdown.inline.ruler.before('html_inline', 'spoiler', (state, silent) => {
-    spoiler.lastIndex = state.pos;
-    const match = spoiler.exec(state.src);
-    if (!match || spoiler.lastIndex > state.posMax) return false;
-    if (!silent) state.push('spoiler', '', 0).content = match[1];
-    state.pos = spoiler.lastIndex;
-    return true;
-  });
-
-  markdown.renderer.rules.spoiler = (tokens, index) =>
-    '<button type="button" class="spoiler" data-search-ignore>' +
-    escape(tokens[index].content) + '</button>';
-
-  function codeBlock(source, language) {
-    const name = language === 'c++' ? 'cpp' : language;
-    const grammar = hljs.getLanguage(name);
-    const code = grammar ? hljs.highlight(source, { language: name, ignoreIllegals: true }).value : escape(source);
-    const plainText = ['text', 'txt', 'plaintext', 'plain'].includes(language);
-    const label = !language || plainText ? '' :
-      '<span class="code-language">' + escape(grammar?.name || language) + '</span>';
-    // Keep the gutter outside the source so copying and search only use the code.
-    const lineCount = source.replace(/\n$/, '').split('\n').length;
-    const gutter = plainText ? '' : '<span class="code-lines" aria-hidden="true" data-search-ignore>' +
-      Array.from({ length: lineCount }, (_, i) => i + 1).join('\n') + '</span>';
-    return '<div class="code-block' + (plainText ? ' plain-text' : '') + '">' +
-      '<div class="code-toolbar" data-search-ignore>' + label +
-      '<button type="button" class="copy-code" aria-label="复制代码">' +
-      '<img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div>' +
-      '<div class="code-body">' + gutter + '<pre><code class="hljs">' + code + '</code></pre></div></div>\n';
-  }
-
-  markdown.renderer.rules.code_block = (tokens, index) => codeBlock(tokens[index].content, '');
-  markdown.renderer.rules.fence = (tokens, index) => {
-    const { content, info } = tokens[index];
-    const language = info.trim().split(/\s+/, 1)[0].toLowerCase();
-    if (language === 'animation') {
-      return '<details class="article-animation" data-search-ignore><summary>播放 HTML 动画</summary>' +
-        '<template>' + escape(content) + '</template></details>\n';
-    }
-    return codeBlock(content, language);
-  };
-
-  markdown.renderer.rules.image = (tokens, index, options, env, renderer) => {
-    const token = tokens[index];
-    const url = token.attrGet('src');
-    const path = url.split(/[?#]/, 1)[0];
-    if (/^(?:\.\/)?media\/.+\.(?:flac|mp3|m4a|aac|wav|ogg|oga|opus|weba)$/i.test(path) &&
-        new URL(path, document.baseURI).href.startsWith(new URL('media/', document.baseURI).href)) {
-      const label = escape(renderer.renderInlineAsText(token.children, options, env) || '文章音频');
-      const source = escape(url);
-      return '<span class="article-audio"><span class="article-audio-title">' + label + '</span>' +
-        '<audio src="' + source + '" aria-label="' + label + '" controls preload="none" data-search-ignore>' +
-        '<a href="' + source + '">打开音频文件</a></audio></span>';
-    }
-    if (/\.(?:mp4|webm|ogv)$/i.test(path) && !/^data:/i.test(url)) {
-      const label = escape(renderer.renderInlineAsText(token.children, options, env) || '文章视频');
-      return '<video class="article-video" src="' + escape(url) + '" aria-label="' + label +
-        '" controls playsinline preload="none"><a href="' + escape(url) + '">' + label + '</a></video>';
-    }
-    if (photoExtension.test(path) && !/^(?:[a-z]+:|\/\/)/i.test(url)) {
-      const suffix = url.slice(path.length);
-      const version = siteVersion && !suffix.includes('?') ? '?v=' + encodeURIComponent(siteVersion) : '';
-      token.attrSet('src', path.replace(photoExtension, '.preview.jpg') + version + suffix);
-      token.attrSet('data-photo', '');
-    }
-    token.attrSet('loading', 'lazy');
-    token.attrSet('decoding', 'async');
-    return defaultImage(tokens, index, options, env, renderer);
-  };
-
-  markdown.core.ruler.push('article_headings', state => {
-    for (const token of state.tokens) {
-      if (token.type !== 'heading_open' && token.type !== 'heading_close') continue;
-      const level = Number(token.tag.slice(1));
-      token.tag = 'h' + Math.min(level + 1, 6);
-      if (token.type === 'heading_open') token.attrSet('data-heading-level', level);
-    }
-  });
-
-  function removeCommonIndent(source) {
-    const lines = source.replace(/\r\n?/g, '\n').split('\n');
-    const first = lines.find(line => line.trim());
-    let indent = first?.match(/^[ \t]*/)[0] || '';
-    for (const line of lines) {
-      if (!line.trim()) continue;
-      while (!line.startsWith(indent)) indent = indent.slice(0, -1);
-      if (!indent) break;
-    }
-    return lines.map(line => line.slice(indent.length)).join('\n');
   }
 
   function collectBlocks(root) {
@@ -177,11 +23,11 @@ const BlogArticle = (() => {
     }
 
     function walk(node) {
-      if (node.nodeType === Node.TEXT_NODE) {
+      if (node.nodeType === 3) {
         append(node.data, node);
-      } else if (node.nodeType === Node.DOCUMENT_FRAGMENT_NODE) {
+      } else if (node.nodeType === 11) {
         node.childNodes.forEach(walk);
-      } else if (node.nodeType === Node.ELEMENT_NODE && !node.matches('[data-search-ignore]')) {
+      } else if (node.nodeType === 1 && !node.matches('[data-search-ignore]')) {
         if (node.matches('br')) {
           append(' ');
         } else if (node.matches('.katex, img, video')) {
@@ -202,30 +48,6 @@ const BlogArticle = (() => {
     return blocks;
   }
 
-  const articles = new WeakMap();
-  function get(post) {
-    if (!articles.has(post)) {
-      const template = document.createElement('template');
-      if (post.markdown) {
-        template.innerHTML = markdown.render(removeCommonIndent(post.markdown));
-      } else {
-        for (const text of post.paragraphs || []) {
-          const paragraph = document.createElement('p');
-          paragraph.textContent = text;
-          template.content.append(paragraph);
-        }
-      }
-      const blocks = collectBlocks(template.content);
-      const text = blocks.map(block => block.text).join(' ');
-      const cjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu;
-      const characters = (text.match(cjk) || []).length;
-      const words = (text.replace(cjk, ' ').match(/[\p{L}\p{N}]+/gu) || []).length;
-      const minutes = Math.max(1, Math.ceil(characters / 400 + words / 220));
-      articles.set(post, { template, blocks, minutes });
-    }
-    return articles.get(post);
-  }
-
   function queryPattern(query) {
     const term = query.trim().replace(/\s+/g, ' ');
     if (!term) return null;
@@ -234,7 +56,7 @@ const BlogArticle = (() => {
   }
 
   function find(post, pattern) {
-    for (const { text } of get(post).blocks) {
+    for (const text of post.blocks) {
       const match = text.matchAll(pattern).next().value;
       if (!match) continue;
       const start = Math.max(0, match.index - 28);
@@ -398,7 +220,7 @@ const BlogArticle = (() => {
     }
   }
 
-  function render(post, article, contents, status) {
+  function render(article, contents, status) {
     article.addEventListener('error', event => {
       const image = event.target;
       if (image.matches?.('img[data-photo]')) {
@@ -407,7 +229,7 @@ const BlogArticle = (() => {
         image.replaceWith(message);
       }
     }, true);
-    article.append(get(post).template.content.cloneNode(true));
+
     for (const button of article.querySelectorAll('.spoiler')) {
       button.addEventListener('touchstart', () => { button.setAttribute('data-pressed', ''); }, { passive: true });
       const hide = () => button.removeAttribute('data-pressed');
@@ -419,5 +241,7 @@ const BlogArticle = (() => {
     addAnimations(article);
   }
 
-  return { get, render, find, highlight, queryPattern };
+  return { collectBlocks, headingId, render, find, highlight, queryPattern };
 })();
+
+if (typeof module !== "undefined") module.exports = BlogArticle;

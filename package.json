@@ -3,13 +3,17 @@
   "private": true,
   "scripts": {
     "build:vendor": "node scripts/build-vendor.mjs",
-    "build:photos": "uv run scripts/build-photos.py"
+    "build:photos": "uv run scripts/build-photos.py",
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/check.mjs"
   },
   "devDependencies": {
     "@mdit/plugin-katex": "1.2.1",
     "esbuild": "0.28.2",
     "highlight.js": "11.12.0",
     "katex": "0.19.1",
-    "markdown-it": "15.0.3"
+    "linkedom": "0.18.15",
+    "markdown-it": "15.0.3",
+    "yaml": "2.9.1"
   }
 }
