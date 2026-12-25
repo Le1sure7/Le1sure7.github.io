@@ -4,21 +4,24 @@
     "type": "split",
     "children": [
       {
-        "id": "c4e5471117777949",
+        "id": "4aea27e6db741de4",
         "type": "tabs",
         "children": [
           {
-            "id": "6becaa53c54f0a13",
+            "id": "0300ada8e6d631bf",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Essays/音乐回（Dec.17,2026).md",
-                "mode": "source",
-                "source": false
+                "file": "file:E:/WebPage/Essays/Markdown 学习与速查手册.md",
+                "mode": "preview",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "音乐回（Dec.17,2026)"
+              "title": "Markdown 学习与速查手册"
             }
           }
         ]
@@ -188,52 +191,53 @@
       "bases:新建数据库": false
     }
   },
-  "active": "6becaa53c54f0a13",
+  "active": "0300ada8e6d631bf",
   "lastOpenFiles": [
-    "media/Music/Nov17/亲爱的，那不是爱情 - 张韶涵.flac",
-    "Essays/音乐回（Dec.17,2026).md",
-    "Essays/我的第一篇Blog.md",
-    "Essays/极坐标系下使用Cartesian Coordinate解决对称性的另行方法.md",
-    "Essays/楪祈 - You're the World to me from Solarain.md",
+    "Essays/校园网局域网 和 ZeroTier 通过 SSH密钥 实现远程连接.md",
+    "file:F:/FigureWorkBench/发布/0.3.0/FigureWorkbench/README.md",
+    "file:F:/FigureWorkBench/样片/样片来源.md",
+    "file:F:/FigureWorkBench/发布/0.4.0/FigureWorkbench/README.md",
+    "file:C:/Users/28409/AppData/Local/Temp/Rar$DIa7160.28189.rartemp/THIRD_PARTY.md",
+    "file:C:/Users/28409/AppData/Local/Temp/Rar$DIa7160.26509.rartemp/README.md",
+    "file:E:/OneDrive - 宁波东方理工大学/English/AWL/AWL 学术词汇表概览讲义 中文译本.md",
+    "media/attachments/Pasted image 20261220130511.png",
     "Essays/关于大模型制作MAD.md",
     "Essays/从特征值和特征向量获得矩阵变化空间的性质.md",
+    "蓝桥杯c++2026-省B组题解.md",
+    "Essays/楪祈 - You're the World to me from Solarain.md",
+    "Essays/杭州一日.md",
+    "Essays/极坐标系下使用Cartesian Coordinate解决对称性的另行方法.md",
+    "Essays/未命名.md",
+    "Essays/我的第一篇Blog.md",
+    "Essays/音乐回（Dec.17,2026).md",
+    "Essays/杂谈回 Dec 3, 2026.md",
+    "Essays/fil... - 最近听到感觉不错的音乐.md",
+    "library/土御门夏目_Departures_个人向MAD_Codex提示词.md",
+    "未命名.md",
+    "media/Music/Nov17/亲爱的，那不是爱情 - 张韶涵.flac",
     "media/Music/Nov17/河堤 - 锦绣二重唱.flac",
     "media/Music/Nov17/创作者 - 本兮 _ 徐良.flac",
     "media/Music/Nov17/不得不爱 - 潘玮柏 _ 弦子.flac",
     "media/Music/Nov17/The Day You Went Away - M2M.flac",
     "media/Music/Nov17/Pretty Boy - M2M.flac",
-    "Essays/杭州一日.md",
     "media/Music/Nov17/The Day You Went Away - M2M.lrc",
     "media/Music/Nov17/Pretty Boy - M2M.lrc",
     "media/Music/Nov17/星月神话 - 金莎.lrc",
     "media/Music/Nov17/醉清风 - 弦子.lrc",
-    "蓝桥杯c++2026-省B组题解.md",
     "media/ChineseInterNetTalk/Pasted image 20261213004852.png",
     "media/ChineseInterNetTalk/Pasted image 20261213004830.png",
     "media/ChineseInterNetTalk/Pasted image 20261213004816.png",
     "media/ChineseInterNetTalk/Pasted image 20261213004805.png",
     "media/ChineseInterNetTalk/Pasted image 20261213004702.png",
     "media/未命名.md",
-    "library/土御门夏目_Departures_个人向MAD_Codex提示词.md",
     "file:G:/MAD/东京暗鸦/土御门夏目_Departures_个人向MAD_Codex提示词.md",
     "AGENTS.md",
     "README.md",
     "file:F:/手办后期/发布/0.3.0/FigureWorkbench/README.md",
     "file:G:/MAD/土御门夏目new/Departures_v03/交付说明.md",
-    "file:F:/手办后期/发布/0.3.0/FigureWorkbench/THIRD_PARTY.md",
     "assets/night-scene.jpg",
-    "Essays/读《桥物语》.md",
     "assets/day-scene.jpg",
     "assets/night.png",
-    "assets/git-mark.svg",
-    "assets/emoji/volume-low.svg",
-    "file:F:/手办后期/发布/0.3.0/FigureWorkbench/.pytest_cache/README.md",
-    "file:F:/手办后期/手办摄影后期工具实施方案.md",
-    "file:E:/WebPage/Essays/杂谈回 Dec 3, 2026.md",
-    "Essays/杂谈回 Dec 3, 2026.md",
-    "file:E:/WebPage/Essays/杭州一日.md",
-    "file:E:/WebPage/Essays/我的第一篇Blog.md",
-    "file:E:/WebPage/Essays/fil... - 最近听到感觉不错的音乐.md",
-    "file:E:/WebPage/Essays/杂谈回 Nov 27, 2026.md"
+    "assets/git-mark.svg"
   ]
 }
