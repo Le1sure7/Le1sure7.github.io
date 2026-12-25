@@ -33,7 +33,8 @@ for (const name of readdirSync(staging)) {
 }
 for (const [i, post] of posts.entries()) {
   const { markdown, audio, videoPosters, ...meta } = post;
-  const html = render(markdown);
+  const inlineAigcNotice = /^\s*> \*\*AIGC 提醒(?:｜未审查)?\*\*：[^\n]+\n(?:\n|$)/;
+  const html = render(markdown.replace(inlineAigcNotice, ''));
   const { document } = parseHTML('<html><body>' + html + '</body></html>');
   const blocks = BlogArticle.collectBlocks(document.body).map(block => block.text);
   const text = blocks.join(' ');
@@ -42,10 +43,16 @@ for (const [i, post] of posts.entries()) {
   const words = (text.replace(cjk, ' ').match(/[\p{L}\p{N}]+/gu) || []).length;
   meta.minutes = Math.max(1, Math.ceil(characters / 400 + words / 220));
   const tags = new Set([...(meta.tags || []), meta.tag].filter(Boolean));
+  const aigcTag = [...tags].some(tag => /^AIGC$/i.test(tag));
+  const markedSection = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')]
+    .some(heading => /^AIGC\s*[|｜]/i.test(heading.textContent.trim()));
+  const hasAigc = aigcTag || markedSection || inlineAigcNotice.test(markdown);
+  const aigcUnreviewed = hasAigc && tags.has('未审查');
   const header = {
     title: meta.title, date: meta.date, description: meta.summary, weight: i + 1,
     params: {
       day: meta.date || '日期待填写', titleEn: meta.titleEn || '', minutes: meta.minutes,
+      hasAigc, aigcUnreviewed, aigcPartial: markedSection && !aigcTag,
       hasPDF: html.includes('class="pdf-card"'),
       labels: [meta.category || '未分类', ...tags].join(' · '),
       search: json({ ...meta, blocks }), player: json({ ...meta, audio, videoPosters })

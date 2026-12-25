@@ -36,6 +36,16 @@ for (const name of ['index', 'post', ...ids]) {
   assert.equal(post.id, name);
   assert(legacy.includes(JSON.stringify(name)) && sitemap.includes('/' + name + '.html</loc>'));
   const article = doc.querySelector('article');
+  const aigc = doc.querySelector('#story > .aigc-notice');
+  const taggedAigc = [...(post.tags || []), post.tag].some(tag => /^AIGC$/i.test(tag || ''));
+  const markedAigc = [...article.querySelectorAll('h1,h2,h3,h4,h5,h6')]
+    .some(heading => /^AIGC\s*[|｜]/i.test(heading.textContent.trim()));
+  if (taggedAigc || markedAigc) assert(aigc, name + ' missing AIGC notice');
+  if (aigc) {
+    assert.equal(doc.querySelector('#story').firstElementChild, aigc, name + ' notice must be first');
+    assert.equal(doc.querySelectorAll('.aigc-notice').length, 1, name + ' duplicate AIGC notice');
+    assert(!article.firstElementChild?.textContent.trim().startsWith('AIGC 提醒'), name + ' duplicate body notice');
+  }
   const papers = article.querySelectorAll('.pdf-card');
   if (papers.length) {
     assert(doc.querySelector('#pdf-reader') && doc.querySelector('script[src^="pdf-viewer.js"]'));

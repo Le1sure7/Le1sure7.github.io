@@ -136,6 +136,14 @@ footer { display: flex; align-items: center; border-top: 1px solid var(--line); 
   min-height: 100svh;
   padding: 48px 0 100px;
 }
+.aigc-notice {
+  margin: 0 0 1rem;
+  padding: .4rem .85rem;
+  border-inline-start: .22rem solid var(--accent);
+  background: var(--card);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
 .reader article { margin-top: 24px; font-size: 1.1rem; line-height: 1.95; }
 #comments { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 #comments h2 { margin: 0 0 1rem; font-size: 1.35rem; }

@@ -1,6 +1,11 @@
 {{/* Author: Le1SurE7_7 */ -}}
 {{ define "main" }}
   <main class="reader" id="story" tabindex="-1">
+    {{- if .Params.hasaigc }}
+    <aside class="aigc-notice" aria-label="AIGC 提醒">
+      <p><strong>AIGC 提醒{{ if .Params.aigcunreviewed }}｜未审查{{ end }}</strong>：{{ if .Params.aigcunreviewed }}本文由 AI 生成，未经人工审查。{{ else if .Params.aigcpartial }}本文含 AI 生成内容，具体段落以正文中的 AIGC 标注为准。{{ else }}本文含 AI 生成内容。{{ end }}</p>
+    </aside>
+    {{- end }}
     <a class="return" href="./index.html?v={{ site.Params.version }}#journal">← 返回博客</a>
     <div id="article-details" class="article-details" hidden></div>
     <details class="article-contents" id="contents" open hidden>
