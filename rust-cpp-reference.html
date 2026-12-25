@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta name="author" content="Le1SurE7_7">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Rust 常用语法与 C&#43;&#43; 对照速查 · Le1SurE7_7's Blog</title>
+  <meta name="description" content="结合 C&#43;&#43; 对照学习 Rust 的所有权、借用、生命周期和常用语法。">
+  <link rel="canonical" href="https://le1sure7.github.io/rust-cpp-reference.html">
+  <script src="theme.js?v=20261225-4"></script><link rel="stylesheet" href="style.css?v=20261225-4">
+  <link rel="stylesheet" href="vendor/katex.css?v=20261225-4">
+  <script defer src="music-player.js?v=20261225-4"></script>
+  <script defer src="article.js?v=20261225-4"></script>
+  <script defer src="app.js?v=20261225-4"></script>
+</head>
+<body>
+  <header class="cover article-cover" id="top">
+    <nav class="topbar" aria-label="站点导航">
+      <details class="menu"><summary aria-label="打开导航"><i aria-hidden="true">☰</i></summary><div class="menu-links"><a href="./index.html?v=20261225-4">首页</a><a href="./index.html?v=20261225-4#journal">我的博客</a><a href="#story">阅读本文</a><button type="button" data-auto-theme>跟随时间</button><button type="button" data-force-refresh>强制刷新网页</button></div></details>
+      <a class="back" href="./index.html?v=20261225-4#journal">返回博客</a>
+      <button class="theme-toggle" type="button" hidden data-toggle-theme aria-label="切换主题"><img class="emoji" alt="" width="21" height="21"></button>
+    </nav>
+    <div class="petals" aria-hidden="true"></div>
+    <div class="cover-copy"><h1 id="cover-title">Rust 常用语法与 C&#43;&#43; 对照速查</h1>
+      <p class="cover-subtitle" id="post-title-en" lang="en" hidden></p>
+      <p class="cover-subtitle" id="post-meta">2026-12-25　·　约 15 分钟阅读</p>
+    </div>
+    <button class="shuffle-wallpaper" type="button" data-shuffle-wallpaper hidden title="随机切换当前主题的壁纸">换壁纸</button>
+    <a class="descend" href="#story">阅读正文<i aria-hidden="true"></i></a>
+  </header>
+
+  <main class="reader" id="story" tabindex="-1">
+    <a class="return" href="./index.html?v=20261225-4#journal">← 返回博客</a>
+    <div id="article-details" class="article-details" hidden></div>
+    <details class="article-contents" id="contents" open hidden>
+      <summary>文章目录</summary>
+      <nav aria-label="文章目录"><ol></ol></nav>
+    </details>
+    <article><blockquote>
+<p><strong>AIGC · 未审查</strong>：本文由 AI 生成，未经人工审查。</p>
+</blockquote>
+<p>把装着提交记录的动态数组赋给另一个变量，再给新数组添一个元素。原数组里还有几条记录？</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9</span><pre><code class="hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    std::vector&lt;<span class="hljs-type">int</span>&gt; a{<span class="hljs-number">10</span>, <span class="hljs-number">25</span>};
+    <span class="hljs-keyword">auto</span> b = a;
+    b.<span class="hljs-built_in">push_back</span>(<span class="hljs-number">35</span>);
+    std::cout &lt;&lt; a.<span class="hljs-built_in">size</span>() &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; b.<span class="hljs-built_in">size</span>() &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;  <span class="hljs-comment">// 2 3</span>
+}
+</code></pre></div></div>
+<p>把这段 C++ 直译成 Rust，最后一行会在编译时出错。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">rust</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6</span><pre><code class="hljs">fn main() {
+    let a = vec![10, 25];
+    let mut b = a;
+    b.push(35);
+    println!(&quot;{} {}&quot;, a.len(), b.len()); // E0382，a 的值已经移走
+}
+</code></pre></div></div>
+<p>C++ 的 <code>auto b = a;</code> 在这里调用 <code>vector</code> 的拷贝构造函数。Rust 的 <code>let mut b = a;</code> 把这个 <code>Vec</code> 的所有权交给了 <code>b</code>。如果两个数组都要留着，把这一行改成 <code>let mut b = a.clone();</code>，输出就同样是 <code>2 3</code>。如果只想看一眼长度，用 <code>&amp;a</code> 借来读就够了。</p>
+<p><strong>读 Rust 函数时，先看参数拿的是值、共享引用，还是可变引用。</strong> 这三个选择决定了函数里能做什么，也决定了调用后原变量还能怎么用。</p>
+<p>下文用 Rust 2024 Edition 和 C++17。标了错误码的代码块特意保留编译错误，其余程序可以独立运行。最后用 Rust 读一份比赛日志，输入和 <a href="./python-reference.html">Python 篇</a> 相同。</p>
+<table>
+<thead>
+<tr>
+<th>从 C++ 带来的问题</th>
+<th>跳到哪一节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>哪些赋值会复制，哪些会移动？</td>
+<td><a href="#%E5%A4%8D%E5%88%B6%E4%B8%8E%E7%A7%BB%E5%8A%A8%E7%9A%84%E5%8C%BA%E5%88%AB">复制与移动的区别</a></td>
+</tr>
+<tr>
+<td>参数该写成值、引用还是切片？</td>
+<td><a href="#%E5%90%8C%E4%B8%80%E7%BB%84%E6%95%B0%E6%8D%AE%E7%9A%84%E4%B8%89%E7%A7%8D%E4%BC%A0%E6%B3%95">同一组数据的三种传法</a></td>
+</tr>
+<tr>
+<td>范围循环会消耗容器吗？</td>
+<td><a href="#%E5%BE%AA%E7%8E%AF%E5%92%8C%E8%BF%AD%E4%BB%A3%E5%99%A8">循环和迭代器</a></td>
+</tr>
+<tr>
+<td>怎样返回一个指向原文的字符串视图？</td>
+<td><a href="#%E5%AD%97%E7%AC%A6%E4%B8%B2%E5%88%87%E7%89%87%E5%92%8C%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F">字符串切片和生命周期</a></td>
+</tr>
+<tr>
+<td>怎么写出类似 <code>++counts[p]</code> 的效果？</td>
+<td><a href="#%E5%B8%B8%E7%94%A8%E5%AE%B9%E5%99%A8%E4%B8%8E%E6%8E%92%E5%BA%8F">常用容器与排序</a></td>
+</tr>
+<tr>
+<td>编译器提示借用冲突怎么办？</td>
+<td><a href="#%E7%BC%96%E8%AF%91%E6%8A%A5%E9%94%99%E9%80%9F%E6%9F%A5">编译报错速查</a></td>
+</tr>
+<tr>
+<td>想直接运行完整程序？</td>
+<td><a href="#%E6%8C%89%E6%8F%90%E4%BA%A4%E8%AE%B0%E5%BD%95%E8%AE%A1%E7%AE%97%E7%BD%9A%E6%97%B6">按提交记录计算罚时</a></td>
+</tr>
+</tbody>
+</table>
+<h3 data-heading-level="2">建项目和运行</h3>
+<p>安装好支持 2024 Edition 的 Rust 工具链后，在终端执行下面几行。<code>cargo new</code> 会创建一个带有 <code>src/main.rs</code> 的项目。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">sh</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs">cargo new score --edition 2024
+cd score
+cargo run
+</code></pre></div></div>
+<p>把任意一段完整的 Rust 示例替换到 <code>src/main.rs</code> 中，再从含有 <code>Cargo.toml</code> 的项目根目录运行命令。</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cargo check</code></td>
+<td>快速检查类型和借用等编译错误</td>
+</tr>
+<tr>
+<td><code>cargo run</code></td>
+<td>构建并运行调试版本</td>
+</tr>
+<tr>
+<td><code>cargo build --release</code></td>
+<td>构建优化版本</td>
+</tr>
+<tr>
+<td><code>cargo test</code></td>
+<td>运行测试</td>
+</tr>
+<tr>
+<td><code>cargo fmt</code></td>
+<td>用 rustfmt 整理格式</td>
+</tr>
+<tr>
+<td><code>cargo clippy</code></td>
+<td>用 Clippy 检查常见问题</td>
+</tr>
+<tr>
+<td><code>rustc --edition 2024 main.rs</code></td>
+<td>单独编译一个只依赖标准库的源文件</td>
+</tr>
+</tbody>
+</table>
+<p><code>Cargo.toml</code> 里写包名、版本、Edition 和依赖。<code>use std::collections::BTreeMap;</code> 把标准库里的类型名引入当前作用域，后面可以直接写 <code>BTreeMap</code>。<code>fmt</code> 和 <code>clippy</code> 需要工具链中有相应组件。</p>
+<h3 data-heading-level="2">变量、类型和表达式</h3>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">rust</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</span><pre><code class="hljs">fn cost(minute: u32, wrong: u32) -&gt; u32 {
+    minute + 20 * wrong
+}
+
+fn main() {
+    let minute = &quot;35&quot;;
+    let minute: u32 = minute.parse().expect(&quot;分钟数应为整数&quot;);
+    let mut wrong = 0;
+    wrong += 1;
+
+    let total = cost(minute, wrong);
+    let status = if total &lt;= 60 { &quot;一小时内&quot; } else { &quot;超过一小时&quot; };
+    println!(&quot;{total} 分钟，{status}&quot;); // 55 分钟，一小时内
+}
+</code></pre></div></div>
+<p>同名的第二个 <code>let minute</code> 创建了新绑定，可以把类型从 <code>&amp;str</code> 换成 <code>u32</code>，这叫遮蔽。<code>wrong += 1</code> 修改已有变量，因此声明时要写 <code>mut</code>。<code>cost</code> 最后一行的表达式就是返回值，末尾加上分号会丢弃这个值，函数体得到 <code>()</code>，和要求的 <code>u32</code> 对不上。</p>
+<table>
+<thead>
+<tr>
+<th>想表达什么</th>
+<th>C++</th>
+<th>Rust</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>推导类型，之后能改</td>
+<td><code>auto n = 3;</code></td>
+<td><code>let mut n = 3;</code></td>
+</tr>
+<tr>
+<td>只读的局部整数</td>
+<td><code>const int n = 3;</code></td>
+<td><code>let n = 3;</code></td>
+</tr>
+<tr>
+<td>编译期常量</td>
+<td><code>constexpr int WA = 20;</code></td>
+<td><code>const WA: i32 = 20;</code></td>
+</tr>
+<tr>
+<td>有符号、无符号 32 位整数</td>
+<td><code>std::int32_t</code>、<code>std::uint32_t</code></td>
+<td><code>i32</code>、<code>u32</code></td>
+</tr>
+<tr>
+<td>长度和下标</td>
+<td><code>std::size_t</code></td>
+<td><code>usize</code></td>
+</tr>
+<tr>
+<td>双精度浮点数</td>
+<td><code>double</code></td>
+<td><code>f64</code></td>
+</tr>
+<tr>
+<td>长度为 3 的数组</td>
+<td><code>std::array&lt;int, 3&gt; a{};</code></td>
+<td><code>let a = [0_i32; 3];</code></td>
+</tr>
+<tr>
+<td>解构一对值</td>
+<td><code>auto [x, y] = pair;</code></td>
+<td><code>let (x, y) = pair;</code></td>
+</tr>
+<tr>
+<td>按条件取值</td>
+<td><code>ok ? 1 : 0</code></td>
+<td><code>if ok { 1 } else { 0 }</code></td>
+</tr>
+<tr>
+<td>提前返回</td>
+<td><code>return 0;</code></td>
+<td><code>return 0;</code></td>
+</tr>
+</tbody>
+</table>
+<p>两边的整数除法都向零截断，<code>-7 / 3</code> 得到 <code>-2</code>。Rust 要求 <code>if</code> 的条件是 <code>bool</code>，常见的 <code>if (n)</code> 要改成 <code>if n != 0</code>。<code>println!</code> 是宏，<code>{}</code> 用于普通显示，<code>{:?}</code> 方便查看数组、元组等值。</p>
+<h3 data-heading-level="2">复制与移动的区别</h3>
+<h4 data-heading-level="3">哪些值赋给别人后还能用</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">rust</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10</span><pre><code class="hljs">fn main() {
+    let x = 35;
+    let y = x;
+    println!(&quot;{x} {y}&quot;); // 35 35
+
+    let a = String::from(&quot;A&quot;);
+    let mut b = a.clone();
+    b.push_str(&quot; AC&quot;);
+    println!(&quot;{a} / {b}&quot;); // A / A AC
+}
+</code></pre></div></div>
+<p><code>i32</code> 等实现了 <code>Copy</code> 的类型按值传递时会复制，原变量仍可用。<code>String</code> 和 <code>Vec&lt;T&gt;</code> 没有实现 <code>Copy</code>。对它们按值赋值、传参或返回时，要留意所有权去了哪里。<code>clone()</code> 在这里复制了字符串内容，长字符串要付出相应的时间和空间。</p>
+<p>C++ 也能移动一个容器。下面的 <code>std::move(a)</code> 把表达式转换为右值，接下来构造 <code>b</code> 时才选中了移动构造函数。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10</span><pre><code class="hljs"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;utility&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    std::vector&lt;<span class="hljs-type">int</span>&gt; a{<span class="hljs-number">10</span>, <span class="hljs-number">25</span>};
+    <span class="hljs-keyword">auto</span> b = std::<span class="hljs-built_in">move</span>(a);
+    a = {<span class="hljs-number">70</span>};
+    std::cout &lt;&lt; a.<span class="hljs-built_in">front</span>() &lt;&lt; <span class="hljs-string">&#x27; &#x27;</span> &lt;&lt; b.<span class="hljs-built_in">size</span>() &lt;&lt; <span class="hljs-string">&#x27;\n&#x27;</span>;  <span class="hljs-comment">// 70 2</span>
+}
+</code></pre></div></div>
+<p>移动后的 <code>std::vector</code> 仍是有效对象，不能依赖它恰好为空。上面先给 <code>a</code> 重新赋值，再访问首元素。Rust 中若原绑定可变，也能在移走后重新赋值，但重新赋值之前读取旧值就会触发开头的 E0382。两边都能在离开作用域时自动释放局部对象持有的资源。C++ 常用 RAII 描述这种管理方式，Rust 中需要自定义清理逻辑时可以实现 <code>Drop</code>。</p>
+<h4 data-heading-level="3">同一组数据的三种传法</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">rust</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22</span><pre><code class="hljs">fn earliest(times: &amp;[u32]) -&gt; Option&lt;u32&gt; {
+    times.iter().copied().min()
+}
+
+fn delay(times: &amp;mut [u32], delta: u32) {
+    for t in times {
+        *t += delta;
+    }
+}
+
+fn into_seconds(times: Vec&lt;u32&gt;) -&gt; Vec&lt;u32&gt; {
+    times.into_iter().map(|t| t * 60).collect()
+}
+
+fn main() {
+    let mut a = vec![10, 25];
+    println!(&quot;{:?}&quot;, earliest(&amp;a)); // Some(10)
+    delay(&amp;mut a, 5);
+    println!(&quot;{a:?}&quot;);              // [15, 30]
+    let seconds = into_seconds(a);
+    println!(&quot;{seconds:?}&quot;);        // [900, 1800]
+}
+</code></pre></div></div>
+<table>
+<thead>
+<tr>
+<th>函数想做什么</th>
+<th>C++ 常见参数</th>
+<th>Rust 常见参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读取一段元素</td>
+<td><code>const std::vector&lt;int&gt;&amp; a</code></td>
+<td><code>a: &amp;[i32]</code></td>
+</tr>
+<tr>
+<td>修改已有元素</td>
+<td><code>std::vector&lt;int&gt;&amp; a</code></td>
+<td><code>a: &amp;mut [i32]</code></td>
+</tr>
+<tr>
+<td>给容器追加元素</td>
+<td><code>std::vector&lt;int&gt;&amp; a</code></td>
+<td><code>a: &amp;mut Vec&lt;i32&gt;</code></td>
+</tr>
+<tr>
+<td>得到自己的容器</td>
+<td><code>std::vector&lt;int&gt; a</code></td>
+<td><code>a: Vec&lt;i32&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p>表格按用途对应。Rust 的切片只描述一段连续元素，数组、动态数组和它们的子区间都能借成切片。<code>delay(&amp;mut a[1..], 5)</code> 只改第二项及之后的元素。切片没有 <code>push</code>，因为改变容器长度需要访问容器本身。C++20 的 <code>std::span&lt;const int&gt;</code> 和 <code>std::span&lt;int&gt;</code> 更接近这两种切片。</p>
+<h4 data-heading-level="3">为什么拿着第一个元素时不能 push</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">rust</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6</span><pre><code class="hljs">fn main() {
+    let mut times = vec![10, 25];
+    let first = &amp;times[0];
+    times.push(35);        // E0502，这里需要可变借用
+    println!(&quot;{first}&quot;);   // 共享借用在这里还要用
+}
+</code></pre></div></div>
+<p><code>push</code> 可能触发扩容，原来的元素地址可能失效。C++ 的 <code>vector::push_back</code> 一旦引起重新分配，之前指向元素的引用和迭代器都会失效。Rust 在编译时就检查这里的借用是否冲突，即使预留了足够容量，这段写法也过不了。</p>
+<p>在 C++ 里，<code>const auto&amp; first = times[0];</code> 限制的是通过 <code>first</code> 进行的修改，仍然可以通过 <code>times</code> 给容器追加元素。此时程序员要自己判断 <code>first</code> 还能不能用。</p>
+<p>Rust 对同一块数据允许同时存在多个普通共享借用，可变借用则需要独占访问。关键在于引用还会不会被用到。把 <code>println!</code> 移到 <code>push</code> 之前，最后一次读取就提前结束了。如果确实要在追加后打印原来的分钟数，直接复制这个整数即可。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">rust</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6</span><pre><code class="hljs">fn main() {
+    let mut times = vec![10, 25];
+    let first = times[0];
+    times.push(35);
+    println!(&quot;{first} {times:?}&quot;); // 10 [10, 25, 35]
+}
+</code></pre></div></div>
+<h3 data-heading-level="2">循环和迭代器</h3>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">rust</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</span><pre><code class="hljs">fn main() {
+    let mut names = vec![String::from(&quot;A&quot;), String::from(&quot;B&quot;)];
+
+    for (i, name) in names.iter().enumerate() {
+        println!(&quot;{} {name}&quot;, i + 1);
+    }
+    for name in &amp;mut names {
+        name.push('!');
+    }
+    for name in names {
+        println!(&quot;{name}&quot;);
+    }
+}
+</code></pre></div></div>
+<table>
+<thead>
+<tr>
+<th>对 <code>Vec&lt;String&gt;</code> 的操作</th>
+<th>循环变量的类型</th>
+<th>循环后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>for s in &amp;names</code> 或 <code>names.iter()</code></td>
+<td><code>&amp;String</code></td>
+<td>可以继续使用容器</td>
+</tr>
+<tr>
+<td><code>for s in &amp;mut names</code> 或 <code>names.iter_mut()</code></td>
+<td><code>&amp;mut String</code></td>
+<td>容器保留修改</td>
+</tr>
+<tr>
+<td><code>for s in names</code> 或 <code>names.into_iter()</code></td>
+<td><code>String</code></td>
+<td>容器已被消耗</td>
+</tr>
+</tbody>
+</table>
+<p>C++ 的 <code>for (auto s : names)</code> 在这个例子里会逐个复制字符串，原容器还能用。Rust 的 <code>for s in names</code> 把字符串逐个移出来。要读原容器，C++ 常写 <code>for (const auto&amp; s : names)</code>，Rust 写 <code>for s in &amp;names</code>。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">rust</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</span><pre><code class="hljs">fn main() {
+    let times = [10, 25, 35, 70];
+    let early: Vec&lt;_&gt; = times.iter()
+        .copied()
+        .filter(|&amp;t| t &lt; 60)
+        .map(|t| t * 60)
+        .collect();
+    println!(&quot;{early:?}&quot;); // [600, 1500, 2100]
+
+    let sum: i32 = (1..=5).sum();
+    println!(&quot;{sum}&quot;); // 15
+}
+</code></pre></div></div>
+<p><code>1..5</code> 不含 5，<code>1..=5</code> 包含 5。上面 <code>iter()</code> 先产生整数引用，<code>copied()</code> 把整数复制出来。<code>filter</code> 要借用元素来判断是否保留，所以闭包参数写成 <code>|&amp;t|</code> 来解构引用。后面的 <code>map</code> 直接接收整数。<code>collect()</code> 按左边指定的类型收集结果，<code>Vec&lt;_&gt;</code> 让编译器推断元素类型。</p>
+<h3 data-heading-level="2">字符串切片和生命周期</h3>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">rust</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</span><pre><code class="hljs">fn first_word(line: &amp;str) -&gt; Option&lt;&amp;str&gt; {
+    line.split_whitespace().next()
+}
+
+fn longer&lt;'a&gt;(a: &amp;'a str, b: &amp;'a str) -&gt; &amp;'a str {
+    if a.len() &gt;= b.len() { a } else { b }
+}
+
+fn main() {
+    let line = String::from(&quot;杭州 AC&quot;);
+    let city = first_word(&amp;line).unwrap();
+    println!(&quot;{} {}&quot;, city.len(), city.chars().count()); // 6 2
+    println!(&quot;{:?}&quot;, city.get(..1));                     // None
+    println!(&quot;{}&quot;, longer(city, &quot;AC&quot;));                  // 杭州
+}
+</code></pre></div></div>
+<p><code>String</code> 自己持有可增长的 UTF-8 文本，<code>&amp;str</code> 借用一段有效的 UTF-8 文本。可以先类比 C++ 的 <code>std::string</code> 和 <code>std::string_view</code>，再记住两处差别。</p>
+<ul>
+<li><code>std::string</code> 可以装任意字节。Rust 的 <code>str</code> 要求有效 UTF-8。<code>len()</code> 统计字节，<code>chars().count()</code> 统计 Unicode 标量值。遇到组合字符或 emoji 时，后者也可能和肉眼看到的字数不同。</li>
+<li>Rust 会检查借用是否活得足够久。<code>first_word</code> 只有一个输入引用，返回值从哪里借来的可以省略。<code>longer</code> 可能返回两个输入中的任意一个，<code>'a</code> 把输入和返回值的有效范围关联起来。它不会让任何字符串多活一会儿。</li>
+</ul>
+<p><code>&quot;杭州&quot;</code> 的前 1 个字节截断了“杭”，<code>get(..1)</code> 返回 <code>None</code>，直接用 <code>&amp;city[..1]</code> 会触发 panic。要拿第一个 Unicode 标量值，可以写 <code>city.chars().next()</code>。</p>
+<p>如果文本在函数里临时拼出来，直接返回 <code>String</code>。下面这个函数试图返回指向局部变量的引用，函数一结束字符串就被释放了。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">rust</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6</span><pre><code class="hljs">fn label&lt;'a&gt;(p: &amp;str) -&gt; &amp;'a str {
+    let text = format!(&quot;题目 {p}&quot;);
+    &amp;text // E0515
+}
+
+fn main() {}
+</code></pre></div></div>
+<p>修正后可以写成 <code>fn label(p: &amp;str) -&gt; String { format!(&quot;题目 {p}&quot;) }</code>。调用方接手新字符串，自然就能继续使用它。</p>
+<h3 data-heading-level="2">常用容器与排序</h3>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>C++</th>
+<th>Rust</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>动态数组</td>
+<td><code>std::vector&lt;T&gt;</code></td>
+<td><code>Vec&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>双端队列</td>
+<td><code>std::deque&lt;T&gt;</code></td>
+<td><code>VecDeque&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>有序映射</td>
+<td><code>std::map&lt;K, V&gt;</code></td>
+<td><code>BTreeMap&lt;K, V&gt;</code></td>
+</tr>
+<tr>
+<td>哈希映射</td>
+<td><code>std::unordered_map&lt;K, V&gt;</code></td>
+<td><code>HashMap&lt;K, V&gt;</code></td>
+</tr>
+<tr>
+<td>去重</td>
+<td><code>std::set&lt;T&gt;</code>、<code>std::unordered_set&lt;T&gt;</code></td>
+<td><code>BTreeSet&lt;T&gt;</code>、<code>HashSet&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>默认取最大值的堆</td>
+<td><code>std::priority_queue&lt;T&gt;</code></td>
+<td><code>BinaryHeap&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>排序，不要求保留等值项顺序</td>
+<td><code>std::sort(a.begin(), a.end())</code></td>
+<td><code>a.sort_unstable()</code></td>
+</tr>
+<tr>
+<td>稳定排序</td>
+<td><code>std::stable_sort(a.begin(), a.end())</code></td>
+<td><code>a.sort()</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>Vec</code> 在预导入的类型里，表中其余 Rust 容器可以从 <code>std::collections</code> 引入。记录每道题出现的次数时，C++ 常写 <code>++counts[p]</code>。Rust 中对映射用下标读取一个不存在的键会 panic，想在缺键时插入初值可以用 <code>entry</code>。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">rust</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</span><pre><code class="hljs">use std::collections::BTreeMap;
+
+fn main() {
+    let mut counts = BTreeMap::new();
+    for p in [&quot;B&quot;, &quot;A&quot;, &quot;A&quot;] {
+        *counts.entry(p).or_insert(0) += 1;
+    }
+    println!(&quot;{:?}&quot;, counts.get(&quot;C&quot;)); // None
+    for (p, n) in &amp;counts {
+        println!(&quot;{p} {n}&quot;); // 先 A 2，再 B 1
+    }
+}
+</code></pre></div></div>
+<p><code>or_insert(0)</code> 返回指向计数的可变引用，前面的 <code>*</code> 让加法作用在计数上。<code>get</code> 只查询，不会创建 C 题。想按通过数降序、罚时升序排名，可以只反转第一个排序键。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">rust</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9</span><pre><code class="hljs">use std::cmp::Reverse;
+
+fn main() {
+    let mut scores = [(&quot;Lin&quot;, 2, 80), (&quot;Yu&quot;, 3, 120), (&quot;He&quot;, 2, 60)];
+    scores.sort_by_key(|row| (Reverse(row.1), row.2));
+    for (name, _, _) in scores {
+        println!(&quot;{name}&quot;); // Yu、He、Lin
+    }
+}
+</code></pre></div></div>
+<h3 data-heading-level="2">结构体、枚举和方法</h3>
+<p>C++ 里可以把成员函数写进 <code>struct</code>，Rust 把字段放在 <code>struct</code> 里，把方法放到 <code>impl</code> 里。<code>&amp;self</code> 借用当前对象，<code>&amp;mut self</code> 可以修改它，<code>self</code> 按值取得它。没有接收者的关联函数通过 <code>类型名::函数名</code> 调用。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">rust</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33</span><pre><code class="hljs">enum Verdict {
+    Wrong,
+    Accepted(u32),
+}
+
+#[derive(Default)]
+struct State {
+    wrong: u32,
+    accepted: Option&lt;u32&gt;,
+}
+
+impl State {
+    fn submit(&amp;mut self, verdict: Verdict) {
+        if self.accepted.is_some() {
+            return;
+        }
+        match verdict {
+            Verdict::Wrong =&gt; self.wrong += 1,
+            Verdict::Accepted(t) =&gt; self.accepted = Some(t),
+        }
+    }
+
+    fn cost(&amp;self) -&gt; Option&lt;u32&gt; {
+        self.accepted.map(|t| t + 20 * self.wrong)
+    }
+}
+
+fn main() {
+    let mut a = State::default();
+    a.submit(Verdict::Wrong);
+    a.submit(Verdict::Accepted(35));
+    println!(&quot;{:?}&quot;, a.cost()); // Some(55)
+}
+</code></pre></div></div>
+<p><code>Accepted(u32)</code> 直接携带通过时间。C++ 的 <code>enum class</code> 只表示枚举值，想让不同分支携带不同数据，可以考虑 <code>std::variant</code>。Rust 用 <code>match</code> 解开数据，编译器会检查分支有没有遗漏。</p>
+<p><code>#[derive(Default)]</code> 给这个结构体生成默认值，整数从 0 开始，<code>Option</code> 从 <code>None</code> 开始。<code>Default</code> 是一个 trait，约定类型怎样提供默认值。泛型参数也可以用 trait 限定，例如 <code>T: Ord</code> 表示这里需要能做全序比较的类型。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">rust</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8</span><pre><code class="hljs">fn best&lt;T: Ord&gt;(a: &amp;[T]) -&gt; Option&lt;&amp;T&gt; {
+    a.iter().min()
+}
+
+fn main() {
+    println!(&quot;{:?}&quot;, best(&amp;[35, 25, 70])); // Some(25)
+    println!(&quot;{:?}&quot;, best(&amp;[&quot;B&quot;, &quot;A&quot;]));   // Some(&quot;A&quot;)
+}
+</code></pre></div></div>
+<p>这个函数和 C++ 函数模板一样，可以让不同类型共用一份实现。返回引用就不用复制元素。若传入 <code>f64</code> 会遇到约束问题，因为浮点数有 NaN，<code>f64</code> 没有实现 <code>Ord</code>。</p>
+<h3 data-heading-level="2">Option、Result 和问号</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>类型</th>
+<th>可能的值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>这道题通过了吗</td>
+<td><code>Option&lt;u32&gt;</code></td>
+<td><code>Some(0)</code> 表示第 0 分钟通过，<code>None</code> 表示还没过</td>
+</tr>
+<tr>
+<td>这串文本能转成整数吗</td>
+<td><code>Result&lt;u32, ParseIntError&gt;</code></td>
+<td><code>Ok(35)</code> 或 <code>Err(错误信息对应的对象)</code></td>
+</tr>
+<tr>
+<td>切片里有第 4 个元素吗</td>
+<td><code>a.get(3)</code> 返回 <code>Option&lt;&amp;T&gt;</code></td>
+<td><code>Some(引用)</code> 或 <code>None</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>Option&lt;T&gt;</code> 可以和 C++17 的 <code>std::optional&lt;T&gt;</code> 对照。<code>Result&lt;T, E&gt;</code> 在 C++23 里有相近的 <code>std::expected&lt;T, E&gt;</code>。两种 Rust 类型都可以用 <code>match</code> 分情况处理。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">rust</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</span><pre><code class="hljs">use std::num::ParseIntError;
+
+fn seconds(raw: &amp;str) -&gt; Result&lt;u64, ParseIntError&gt; {
+    let minute = raw.parse::&lt;u32&gt;()?;
+    Ok(u64::from(minute) * 60)
+}
+
+fn main() {
+    for raw in [&quot;35&quot;, &quot;xx&quot;] {
+        match seconds(raw) {
+            Ok(n) =&gt; println!(&quot;{n} 秒&quot;),
+            Err(e) =&gt; println!(&quot;无法读取 {raw}，{e}&quot;),
+        }
+    }
+}
+</code></pre></div></div>
+<p><code>parse::&lt;u32&gt;()</code> 指定要解析的目标类型。这里的 <code>?</code> 遇到 <code>Ok</code> 就取出整数，遇到 <code>Err</code> 就提前把错误返回给调用者。<code>main</code> 处理完这一行的错误后仍可继续循环。<code>unwrap()</code> 和 <code>expect(&quot;说明&quot;)</code> 在 <code>Err</code> 或 <code>None</code> 上会 panic，处理外部输入时最好给出出错的行号和内容。</p>
+<h3 data-heading-level="2">编译报错速查</h3>
+<table>
+<thead>
+<tr>
+<th>错误码</th>
+<th>先看哪里</th>
+<th>常见改法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E0382</code></td>
+<td>哪次赋值或传参移走了值</td>
+<td>只读就传引用，确实需要独立副本再 <code>clone()</code></td>
+</tr>
+<tr>
+<td><code>E0596</code></td>
+<td>绑定或参数是否允许修改</td>
+<td>需要改变量时加 <code>mut</code>，要改借来的数据时看参数是否应为 <code>&amp;mut T</code></td>
+</tr>
+<tr>
+<td><code>E0502</code></td>
+<td>共享引用最后在哪一行使用</td>
+<td>调整读写顺序，或先取出需要的值</td>
+</tr>
+<tr>
+<td><code>E0515</code></td>
+<td>返回值是否指向局部变量</td>
+<td>返回拥有数据的值，或从调用者提供的数据中借用</td>
+</tr>
+<tr>
+<td><code>E0308</code></td>
+<td>报错里的 expected 和 found</td>
+<td>看末尾分号、整数类型，以及拿到的是 <code>T</code> 还是 <code>&amp;T</code></td>
+</tr>
+<tr>
+<td><code>E0282</code></td>
+<td>编译器在哪一步无法推断类型</td>
+<td>给变量加类型标注，或写 <code>collect::&lt;Vec&lt;_&gt;&gt;()</code></td>
+</tr>
+</tbody>
+</table>
+<p>例如运行 <code>rustc --explain E0502</code>，可以直接查看编译器给出的解释和例子。</p>
+<h3 data-heading-level="2">按提交记录计算罚时</h3>
+<p>在 <code>score</code> 项目根目录新建 UTF-8 编码的 <code>log.txt</code>，让它和 <code>Cargo.toml</code> 放在一起。每行按时间先后给出分钟数、题号和结果。分钟数是 0 到 300 的十进制整数，题号是单个大写英文字母，结果为 <code>WA</code> 或 <code>AC</code>。空行跳过。</p>
+<div class="code-block plain-text"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><pre><code class="hljs">10 A WA
+25 B AC
+35 A AC
+48 A WA
+60 C WA
+70 B AC
+</code></pre></div></div>
+<p>每题只算第一次 <code>AC</code> 的时间，加上此前每次 <code>WA</code> 的 20 分钟。已经通过的题跳过后续提交，始终没通过的题不计罚时。最后按题号输出。</p>
+<p>这里用 <code>BTreeMap</code> 保存每道题的状态，遍历时题号已经排好序。题号只占一个 ASCII 字符，直接用 <code>char</code> 作键。读取每行时借用原文，解析完成后，计分表里就只剩下它自己持有的数据。</p>
+<p>把 <code>src/main.rs</code> 的内容替换成下面的代码。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">rust</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93</span><pre><code class="hljs">use std::collections::BTreeMap;
+use std::fs;
+
+#[derive(Default)]
+struct State {
+    wrong: u64,
+    accepted: Option&lt;u64&gt;,
+}
+
+impl State {
+    fn cost(&amp;self) -&gt; Option&lt;u64&gt; {
+        self.accepted.map(|t| t + 20 * self.wrong)
+    }
+}
+
+fn parse_line(line: &amp;str) -&gt; Option&lt;(u64, char, &amp;str)&gt; {
+    let mut fields = line.split_whitespace();
+    let raw = fields.next()?;
+    let problem = fields.next()?;
+    let verdict = fields.next()?;
+    if fields.next().is_some() || !raw.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let minute = raw.parse::&lt;u64&gt;().ok()?;
+    let p = problem.chars().next()?;
+    if minute &gt; 300 || problem.len() != 1 || !p.is_ascii_uppercase() {
+        return None;
+    }
+    if !matches!(verdict, &quot;WA&quot; | &quot;AC&quot;) {
+        return None;
+    }
+    Some((minute, p, verdict))
+}
+
+fn score(text: &amp;str) -&gt; Result&lt;BTreeMap&lt;char, State&gt;, String&gt; {
+    let mut states = BTreeMap::&lt;char, State&gt;::new();
+    for (i, line) in text.lines().enumerate() {
+        if line.trim().is_empty() {
+            continue;
+        }
+        let (t, p, v) = parse_line(line)
+            .ok_or_else(|| format!(&quot;第 {} 行格式有误：{line}&quot;, i + 1))?;
+        let state = states.entry(p).or_default();
+        if state.accepted.is_some() {
+            continue;
+        }
+        if v == &quot;WA&quot; {
+            state.wrong += 1;
+        } else {
+            state.accepted = Some(t);
+        }
+    }
+    Ok(states)
+}
+
+fn main() -&gt; Result&lt;(), String&gt; {
+    let text = fs::read_to_string(&quot;log.txt&quot;)
+        .map_err(|e| format!(&quot;读取 log.txt 失败，{e}&quot;))?;
+    let states = score(&amp;text)?;
+    let mut solved = 0;
+    let mut total = 0;
+    for (p, state) in &amp;states {
+        match state.cost() {
+            Some(cost) =&gt; {
+                println!(&quot;{p} {cost}&quot;);
+                solved += 1;
+                total += cost;
+            }
+            None =&gt; println!(&quot;{p} 未通过&quot;),
+        }
+    }
+    println!(&quot;通过 {solved} 题，罚时 {total} 分钟&quot;);
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn accepted_at_zero() {
+        let states = score(&quot;0 A AC\n1 A WA&quot;).unwrap();
+        assert_eq!(states[&amp;'A'].cost(), Some(0));
+        assert_eq!(states[&amp;'A'].wrong, 0);
+    }
+
+    #[test]
+    fn never_accepted() {
+        let states = score(&quot;5 C WA\n6 C WA&quot;).unwrap();
+        assert_eq!(states[&amp;'C'].cost(), None);
+        assert_eq!(states[&amp;'C'].wrong, 2);
+    }
+}
+</code></pre></div></div>
+<p>在项目根目录运行 <code>cargo run</code>，输出如下。</p>
+<div class="code-block plain-text"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><pre><code class="hljs">A 55
+B 25
+C 未通过
+通过 2 题，罚时 80 分钟
+</code></pre></div></div>
+<p>顺着 A 题看一遍。第一次遇到 A，<code>or_default()</code> 插入初始状态并借出可变引用，错误数加到 1。第二次遇到 A，<code>accepted</code> 变成 <code>Some(35)</code>。第三次遇到 A，<code>continue</code> 跳过后续处理。最后 <code>cost()</code> 算出 <code>35 + 20 = 55</code>。</p>
+<p>这里两处 <code>?</code> 的作用可以对照着看。<code>parse_line</code> 里缺一列就返回 <code>None</code>，<code>score</code> 通过 <code>ok_or_else</code> 把 <code>None</code> 转成带行号的 <code>Err</code>，再由 <code>?</code> 返回。把第二行改成 <code>xx B AC</code>，就能看到具体是哪行格式有误。</p>
+<p>运行 <code>cargo test</code> 可以单独检查第 0 分钟通过和一直没通过这两种情况。再把原始样例最后一行换成 <code>70 C AC</code>，这时 C 的罚时为 <code>70 + 20 = 90</code>，总计通过 3 题、罚时 170 分钟。</p>
+<h3 data-heading-level="2">继续查阅</h3>
+<ul>
+<li><a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html" target="_blank" rel="noopener noreferrer">The Rust Programming Language · 引用与借用</a> 和 <a href="https://doc.rust-lang.org/book/ch08-01-vectors.html" target="_blank" rel="noopener noreferrer">Vec 的访问与扩容</a> 可以配合 E0502 的例子阅读。</li>
+<li><a href="https://doc.rust-lang.org/std/iter/trait.Iterator.html" target="_blank" rel="noopener noreferrer">Rust 标准库 · Iterator</a> 可以查每个适配器的参数类型和示例。</li>
+<li>cppreference 的 <a href="https://en.cppreference.com/w/cpp/utility/move.html" target="_blank" rel="noopener noreferrer">std::move</a> 与 <a href="https://en.cppreference.com/w/cpp/container/vector/push_back.html" target="_blank" rel="noopener noreferrer">vector::push_back</a> 分别说明移动后的对象状态和引用失效条件。</li>
+</ul>
+</article>
+    <section id="comments" aria-labelledby="comments-title" hidden>
+      <h2 id="comments-title">评论</h2>
+      <div class="giscus"></div>
+      <p role="status" hidden>评论暂时无法加载，请稍后刷新或前往 <a href="https://github.com/Le1sure7/Le1sure7.github.io/discussions" target="_blank" rel="noopener noreferrer">GitHub 讨论区</a>。</p>
+    </section>
+    <p class="visually-hidden" id="copy-status" role="status"></p>
+  </main>
+  <script type="application/json" id="post-data">[{"id":"rust-cpp-reference","title":"Rust 常用语法与 C++ 对照速查","date":"2026-12-25","category":"技术","tags":["AIGC","未审查"],"summary":"结合 C++ 对照学习 Rust 的所有权、借用、生命周期和常用语法。","minutes":15}]</script>
+
+  <footer><a class="github-profile" target="_blank" rel="noopener noreferrer" href="https://github.com/Le1sure7" aria-label="Le1sure7_7 的 GitHub 主页" title="Le1sure7_7 的 GitHub 主页"><svg class="github-mark" viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>Le1sure7_7</span></a></footer>
+</body></html>

@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta name="author" content="Le1SurE7_7">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Python 常用语法与标准库速查 · Le1SurE7_7's Blog</title>
+  <meta name="description" content="用比赛计分示例串起 Python 语法、容器和标准库。">
+  <link rel="canonical" href="https://le1sure7.github.io/python-reference.html">
+  <script src="theme.js?v=20261225-4"></script><link rel="stylesheet" href="style.css?v=20261225-4">
+  <link rel="stylesheet" href="vendor/katex.css?v=20261225-4">
+  <script defer src="music-player.js?v=20261225-4"></script>
+  <script defer src="article.js?v=20261225-4"></script>
+  <script defer src="app.js?v=20261225-4"></script>
+</head>
+<body>
+  <header class="cover article-cover" id="top">
+    <nav class="topbar" aria-label="站点导航">
+      <details class="menu"><summary aria-label="打开导航"><i aria-hidden="true">☰</i></summary><div class="menu-links"><a href="./index.html?v=20261225-4">首页</a><a href="./index.html?v=20261225-4#journal">我的博客</a><a href="#story">阅读本文</a><button type="button" data-auto-theme>跟随时间</button><button type="button" data-force-refresh>强制刷新网页</button></div></details>
+      <a class="back" href="./index.html?v=20261225-4#journal">返回博客</a>
+      <button class="theme-toggle" type="button" hidden data-toggle-theme aria-label="切换主题"><img class="emoji" alt="" width="21" height="21"></button>
+    </nav>
+    <div class="petals" aria-hidden="true"></div>
+    <div class="cover-copy"><h1 id="cover-title">Python 常用语法与标准库速查</h1>
+      <p class="cover-subtitle" id="post-title-en" lang="en" hidden></p>
+      <p class="cover-subtitle" id="post-meta">2026-12-25　·　约 11 分钟阅读</p>
+    </div>
+    <button class="shuffle-wallpaper" type="button" data-shuffle-wallpaper hidden title="随机切换当前主题的壁纸">换壁纸</button>
+    <a class="descend" href="#story">阅读正文<i aria-hidden="true"></i></a>
+  </header>
+
+  <main class="reader" id="story" tabindex="-1">
+    <a class="return" href="./index.html?v=20261225-4#journal">← 返回博客</a>
+    <div id="article-details" class="article-details" hidden></div>
+    <details class="article-contents" id="contents" open hidden>
+      <summary>文章目录</summary>
+      <nav aria-label="文章目录"><ol></ol></nav>
+    </details>
+    <article><blockquote>
+<p><strong>AIGC · 未审查</strong>：本文由 AI 生成，未经人工审查。</p>
+</blockquote>
+<p>把三道题的提交记录分成三行，给第一道题加一次错误提交。猜猜下面会打印什么？</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs">rows = [[]] * <span class="hljs-number">3</span>
+rows[<span class="hljs-number">0</span>].append(<span class="hljs-string">&quot;WA&quot;</span>)
+<span class="hljs-built_in">print</span>(rows)  <span class="hljs-comment"># [[&#x27;WA&#x27;], [&#x27;WA&#x27;], [&#x27;WA&#x27;]]</span>
+</code></pre></div></div>
+<p><code>[[]]</code> 里只创建了一个空列表，<code>* 3</code> 让三个位置都指向它。想给每道题各开一行，把创建列表的动作放进循环里。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs">rows = [[] <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">3</span>)]
+rows[<span class="hljs-number">0</span>].append(<span class="hljs-string">&quot;WA&quot;</span>)
+<span class="hljs-built_in">print</span>(rows)  <span class="hljs-comment"># [[&#x27;WA&#x27;], [], []]</span>
+</code></pre></div></div>
+<p>这篇笔记用 Python 3.10 及以上版本，代码只用标准库。<strong>前面每个 Python 代码块都可以单独运行，末尾有一份完整的比赛计分程序。</strong> 想对照 <a href="./rust-cpp-reference.html">Rust 篇</a>，可以直接拿同一份输入试一遍。</p>
+<table>
+<thead>
+<tr>
+<th>遇到的问题</th>
+<th>跳到哪一节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入里有连续空格，怎么拆成几列？</td>
+<td><a href="#%E5%85%88%E6%8A%8A%E4%B8%80%E8%A1%8C%E8%AE%B0%E5%BD%95%E8%AF%BB%E8%BF%9B%E6%9D%A5">先把一行记录读进来</a></td>
+</tr>
+<tr>
+<td>复制后怎么还会一起变？</td>
+<td><a href="#%E6%80%8E%E6%A0%B7%E5%A4%8D%E5%88%B6%E4%BA%8C%E7%BB%B4%E5%88%97%E8%A1%A8">怎样复制二维列表</a></td>
+</tr>
+<tr>
+<td>每道题有多条记录，怎么分组？</td>
+<td><a href="#%E7%94%A8%E5%AD%97%E5%85%B8%E5%92%8C%E9%9B%86%E5%90%88%E5%88%86%E7%BB%84%E8%AE%A1%E6%95%B0">用字典和集合分组计数</a></td>
+</tr>
+<tr>
+<td>两个排序条件的方向相反怎么办？</td>
+<td><a href="#%E6%8C%89%E5%A4%9A%E4%B8%AA%E6%9D%A1%E4%BB%B6%E6%8E%92%E5%BA%8F">按多个条件排序</a></td>
+</tr>
+<tr>
+<td>报错以后先查什么？</td>
+<td><a href="#%E5%B8%B8%E8%A7%81%E6%8A%A5%E9%94%99%E9%80%9F%E6%9F%A5">常见报错速查</a></td>
+</tr>
+<tr>
+<td>想直接运行完整程序？</td>
+<td><a href="#%E6%8C%89%E6%8F%90%E4%BA%A4%E8%AE%B0%E5%BD%95%E8%AE%A1%E7%AE%97%E7%BD%9A%E6%97%B6">按提交记录计算罚时</a></td>
+</tr>
+</tbody>
+</table>
+<h3 data-heading-level="2">先把一行记录读进来</h3>
+<p>把下面几行保存为 <code>main.py</code>。在文件所在目录打开终端，运行 <code>python main.py</code>。如果系统里 Python 3 的命令叫 <code>python3</code>，就用 <code>python3 main.py</code>。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5</span><pre><code class="hljs">line = <span class="hljs-string">&quot;  35   A   AC  &quot;</span>
+minute, problem, verdict = line.split()
+minute = <span class="hljs-built_in">int</span>(minute)
+<span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;第 <span class="hljs-subst">{minute:03d}</span> 分钟，<span class="hljs-subst">{problem}</span> 题的结果是 <span class="hljs-subst">{verdict}</span>&quot;</span>)
+<span class="hljs-comment"># 第 035 分钟，A 题的结果是 AC</span>
+</code></pre></div></div>
+<p><code>split()</code> 会合并连续空白，去掉两端空白。换成 <code>split(&quot; &quot;)</code> 就会在相邻空格之间留下空字符串。左边有三个名字，右边也得恰好有三项，数量对不上会抛出 <code>ValueError</code>。</p>
+<table>
+<thead>
+<tr>
+<th>想做什么</th>
+<th>写法</th>
+<th>结果或注意点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>从键盘读一行</td>
+<td><code>line = input()</code></td>
+<td>去掉行末换行符，保留其他空白</td>
+</tr>
+<tr>
+<td>读两个整数</td>
+<td><code>a, b = map(int, input().split())</code></td>
+<td>输入 <code>3 5</code> 得到整数 <code>3</code> 和 <code>5</code></td>
+</tr>
+<tr>
+<td>读一行整数</td>
+<td><code>nums = list(map(int, input().split()))</code></td>
+<td>保存成列表，后面能反复遍历</td>
+</tr>
+<tr>
+<td>检查前缀</td>
+<td><code>&quot;A01&quot;.startswith(&quot;A&quot;)</code></td>
+<td><code>True</code></td>
+</tr>
+<tr>
+<td>按指定字符切一次</td>
+<td><code>&quot;A:10:25&quot;.split(&quot;:&quot;, 1)</code></td>
+<td><code>['A', '10:25']</code></td>
+</tr>
+<tr>
+<td>拼接字符串</td>
+<td><code>&quot; / &quot;.join([&quot;WA&quot;, &quot;AC&quot;])</code></td>
+<td><code>'WA / AC'</code></td>
+</tr>
+<tr>
+<td>一行输出多个数</td>
+<td><code>print(*[3, 5, 8], sep=&quot;, &quot;)</code></td>
+<td><code>3, 5, 8</code></td>
+</tr>
+<tr>
+<td>保留两位小数</td>
+<td><code>f&quot;{2 / 3:.2f}&quot;</code></td>
+<td>字符串 <code>'0.67'</code></td>
+</tr>
+</tbody>
+</table>
+<p>如果题目给的是 <code>001</code> 这样的编号，通常应该保留字符串。<code>int(&quot;001&quot;)</code> 和 <code>int(&quot;1&quot;)</code> 都是 <code>1</code>，转换后就分不清原来的写法了。</p>
+<h3 data-heading-level="2">数字、比较和分支</h3>
+<table>
+<thead>
+<tr>
+<th>表达式</th>
+<th>值</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>7 / 3</code></td>
+<td><code>2.3333333333333335</code></td>
+<td>普通除法</td>
+</tr>
+<tr>
+<td><code>7 // 3</code></td>
+<td><code>2</code></td>
+<td>向下取整</td>
+</tr>
+<tr>
+<td><code>-7 // 3</code></td>
+<td><code>-3</code></td>
+<td>负数也向下取整</td>
+</tr>
+<tr>
+<td><code>divmod(-7, 3)</code></td>
+<td><code>(-3, 2)</code></td>
+<td>同时得到商和余数，<code>-7 == -3 * 3 + 2</code></td>
+</tr>
+<tr>
+<td><code>2 ** 5</code></td>
+<td><code>32</code></td>
+<td>乘方，<code>^</code> 是按位异或</td>
+</tr>
+<tr>
+<td><code>0 &lt;= 35 &lt; 300</code></td>
+<td><code>True</code></td>
+<td>连写两个比较</td>
+</tr>
+<tr>
+<td><code>&quot;AC&quot; in {&quot;AC&quot;, &quot;WA&quot;}</code></td>
+<td><code>True</code></td>
+<td>测试成员关系</td>
+</tr>
+<tr>
+<td><code>bool([])</code>、<code>bool(&quot;&quot;)</code>、<code>bool(0)</code></td>
+<td>都是 <code>False</code></td>
+<td>判断容器是否为空时很方便</td>
+</tr>
+</tbody>
+</table>
+<p>第 0 分钟通过也算通过。用 <code>None</code> 专门表示还没通过，判断时就能把它和 <code>0</code> 区分开。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7</span><pre><code class="hljs">accepted = <span class="hljs-number">0</span>
+<span class="hljs-keyword">if</span> accepted <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;未通过&quot;</span>)
+<span class="hljs-keyword">elif</span> accepted == <span class="hljs-number">0</span>:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;开场就过了&quot;</span>)
+<span class="hljs-keyword">else</span>:
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;用时 <span class="hljs-subst">{accepted}</span> 分钟&quot;</span>)
+</code></pre></div></div>
+<p>冒号后面属于同一层的语句要对齐，通常每层缩进四个空格。<code>==</code> 比较值，<code>is</code> 判断是不是同一个对象。判断 <code>None</code> 常用 <code>is None</code> 或 <code>is not None</code>。多个条件用 <code>and</code>、<code>or</code>、<code>not</code> 组合。</p>
+<h3 data-heading-level="2">列表、元组和切片</h3>
+<p>给定 <code>a = [10, 25, 35, 48, 70]</code>，下标从 0 开始。切片 <code>a[起点:终点:步长]</code> 取到终点之前。</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a[0]</code>、<code>a[-1]</code></td>
+<td><code>10</code>、<code>70</code></td>
+</tr>
+<tr>
+<td><code>a[1:3]</code></td>
+<td><code>[25, 35]</code></td>
+</tr>
+<tr>
+<td><code>a[:2]</code>、<code>a[3:]</code></td>
+<td><code>[10, 25]</code>、<code>[48, 70]</code></td>
+</tr>
+<tr>
+<td><code>a[::2]</code></td>
+<td><code>[10, 35, 70]</code></td>
+</tr>
+<tr>
+<td><code>a[::-1]</code></td>
+<td><code>[70, 48, 35, 25, 10]</code></td>
+</tr>
+<tr>
+<td><code>a[4:99]</code></td>
+<td><code>[70]</code>，切片终点可以超出长度</td>
+</tr>
+<tr>
+<td><code>len(a)</code>、<code>sum(a)</code>、<code>max(a)</code></td>
+<td><code>5</code>、<code>188</code>、<code>70</code></td>
+</tr>
+</tbody>
+</table>
+<p>字符串也能切片。<code>&quot;第35分钟&quot;[1:3]</code> 得到 <code>&quot;35&quot;</code>。单独取 <code>a[99]</code> 会报 <code>IndexError</code>。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9</span><pre><code class="hljs">a = [<span class="hljs-number">10</span>, <span class="hljs-number">25</span>]
+a.append(<span class="hljs-number">35</span>)         <span class="hljs-comment"># 末尾添加一个元素</span>
+a.extend([<span class="hljs-number">48</span>, <span class="hljs-number">70</span>])   <span class="hljs-comment"># 逐个添加</span>
+last = a.pop()       <span class="hljs-comment"># 删除并返回末尾的 70</span>
+<span class="hljs-built_in">print</span>(last, a)       <span class="hljs-comment"># 70 [10, 25, 35, 48]</span>
+
+record = (<span class="hljs-number">35</span>, <span class="hljs-string">&quot;A&quot;</span>, <span class="hljs-string">&quot;AC&quot;</span>)
+minute, problem, verdict = record
+<span class="hljs-built_in">print</span>(problem, minute)  <span class="hljs-comment"># A 35</span>
+</code></pre></div></div>
+<p>元组适合把一条记录的几个字段放在一起，创建后不能替换其中某个位置。单元素元组要保留逗号，写成 <code>(35,)</code>。交换变量也可以直接写 <code>a, b = b, a</code>。</p>
+<h4 data-heading-level="3">怎样复制二维列表</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10</span><pre><code class="hljs">a = [[<span class="hljs-string">&quot;WA&quot;</span>], []]
+b = a
+c = a.copy()
+d = [row.copy() <span class="hljs-keyword">for</span> row <span class="hljs-keyword">in</span> a]
+
+a[<span class="hljs-number">0</span>].append(<span class="hljs-string">&quot;AC&quot;</span>)
+a[<span class="hljs-number">1</span>] = [<span class="hljs-string">&quot;WA&quot;</span>]
+<span class="hljs-built_in">print</span>(b)  <span class="hljs-comment"># [[&#x27;WA&#x27;, &#x27;AC&#x27;], [&#x27;WA&#x27;]]</span>
+<span class="hljs-built_in">print</span>(c)  <span class="hljs-comment"># [[&#x27;WA&#x27;, &#x27;AC&#x27;], []]</span>
+<span class="hljs-built_in">print</span>(d)  <span class="hljs-comment"># [[&#x27;WA&#x27;], []]</span>
+</code></pre></div></div>
+<p>第一步修改内层列表，<code>c[0]</code> 也看到了变化。第二步替换外层列表里的一个位置，<code>c</code> 有自己的外层列表，所以 <code>c[1]</code> 仍然为空。对这种只有两层、元素是字符串的表格，逐行复制就够了。开头的例子也可以用 <code>rows[0] is rows[1]</code> 验证。</p>
+<h3 data-heading-level="2">循环、推导式和生成器</h3>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</span><pre><code class="hljs">problems = [<span class="hljs-string">&quot;A&quot;</span>, <span class="hljs-string">&quot;B&quot;</span>, <span class="hljs-string">&quot;A&quot;</span>, <span class="hljs-string">&quot;C&quot;</span>]
+results = [<span class="hljs-string">&quot;WA&quot;</span>, <span class="hljs-string">&quot;AC&quot;</span>, <span class="hljs-string">&quot;AC&quot;</span>, <span class="hljs-string">&quot;WA&quot;</span>]
+
+<span class="hljs-keyword">for</span> i, (p, result) <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(<span class="hljs-built_in">zip</span>(problems, results, strict=<span class="hljs-literal">True</span>), start=<span class="hljs-number">1</span>):
+    <span class="hljs-keyword">if</span> result != <span class="hljs-string">&quot;AC&quot;</span>:
+        <span class="hljs-keyword">continue</span>
+    <span class="hljs-built_in">print</span>(i, p)  <span class="hljs-comment"># 分两行输出 2 B 和 3 A</span>
+
+passed = {p <span class="hljs-keyword">for</span> p, v <span class="hljs-keyword">in</span> <span class="hljs-built_in">zip</span>(problems, results) <span class="hljs-keyword">if</span> v == <span class="hljs-string">&quot;AC&quot;</span>}
+<span class="hljs-built_in">print</span>(<span class="hljs-built_in">sorted</span>(passed))                   <span class="hljs-comment"># [&#x27;A&#x27;, &#x27;B&#x27;]</span>
+<span class="hljs-built_in">print</span>([i * i <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, <span class="hljs-number">5</span>)])    <span class="hljs-comment"># [1, 4, 9, 16]</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-built_in">sum</span>(v == <span class="hljs-string">&quot;AC&quot;</span> <span class="hljs-keyword">for</span> v <span class="hljs-keyword">in</span> results))  <span class="hljs-comment"># 2</span>
+</code></pre></div></div>
+<table>
+<thead>
+<tr>
+<th>常用写法</th>
+<th>什么时候用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>range(n)</code></td>
+<td>从 <code>0</code> 到 <code>n - 1</code></td>
+</tr>
+<tr>
+<td><code>range(5, 0, -2)</code></td>
+<td>倒着取 <code>5, 3, 1</code></td>
+</tr>
+<tr>
+<td><code>for item in items:</code></td>
+<td>只需要元素</td>
+</tr>
+<tr>
+<td><code>enumerate(items, start=1)</code></td>
+<td>还需要从 1 开始的行号</td>
+</tr>
+<tr>
+<td><code>zip(a, b)</code></td>
+<td>成对处理，默认跟着较短的序列结束</td>
+</tr>
+<tr>
+<td><code>zip(a, b, strict=True)</code></td>
+<td>要求等长，遍历时发现长度不同会报错</td>
+</tr>
+<tr>
+<td><code>while queue:</code></td>
+<td>队列非空就继续</td>
+</tr>
+<tr>
+<td><code>continue</code>、<code>break</code></td>
+<td>跳过本轮、退出最近一层循环</td>
+</tr>
+</tbody>
+</table>
+<p>上面的 <code>sum</code> 对布尔值计数，<code>True</code> 贡献 1，<code>False</code> 贡献 0。只需要总数时，可以把生成器表达式直接传进去。生成器一旦耗尽，再遍历就没有元素了。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs">times = (<span class="hljs-built_in">int</span>(s) <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> <span class="hljs-string">&quot;10 25 35&quot;</span>.split())
+<span class="hljs-built_in">print</span>(<span class="hljs-built_in">sum</span>(times))   <span class="hljs-comment"># 70</span>
+<span class="hljs-built_in">print</span>(<span class="hljs-built_in">list</span>(times))  <span class="hljs-comment"># []</span>
+</code></pre></div></div>
+<h3 data-heading-level="2">用字典和集合分组计数</h3>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>选哪个</th>
+<th>典型写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>题号对应首次通过时间</td>
+<td><code>dict</code></td>
+<td><code>first = {&quot;B&quot;: 25, &quot;A&quot;: 35}</code></td>
+</tr>
+<tr>
+<td>判断某题是否通过</td>
+<td><code>set</code></td>
+<td><code>solved = {&quot;A&quot;, &quot;B&quot;}</code></td>
+</tr>
+<tr>
+<td>统计每题提交次数</td>
+<td><code>Counter</code></td>
+<td><code>Counter([&quot;A&quot;, &quot;B&quot;, &quot;A&quot;])</code></td>
+</tr>
+<tr>
+<td>按题号保存多条记录</td>
+<td><code>defaultdict(list)</code></td>
+<td><code>groups[p].append(t)</code></td>
+</tr>
+<tr>
+<td>从队头取最早的记录</td>
+<td><code>deque</code></td>
+<td><code>queue.popleft()</code></td>
+</tr>
+</tbody>
+</table>
+<p>空字典写 <code>{}</code>，空集合写 <code>set()</code>。对字典做 <code>p in first</code> 查的是键。<code>first[p]</code> 在缺键时抛出 <code>KeyError</code>，<code>first.get(p)</code> 默认返回 <code>None</code>。给 <code>get</code> 传默认值也不会把键写回字典。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</span><pre><code class="hljs"><span class="hljs-keyword">from</span> collections <span class="hljs-keyword">import</span> Counter, defaultdict, deque
+
+events = [(<span class="hljs-string">&quot;A&quot;</span>, <span class="hljs-number">10</span>), (<span class="hljs-string">&quot;B&quot;</span>, <span class="hljs-number">25</span>), (<span class="hljs-string">&quot;A&quot;</span>, <span class="hljs-number">35</span>)]
+counts = Counter(p <span class="hljs-keyword">for</span> p, t <span class="hljs-keyword">in</span> events)
+<span class="hljs-built_in">print</span>(counts[<span class="hljs-string">&quot;A&quot;</span>], counts[<span class="hljs-string">&quot;C&quot;</span>])  <span class="hljs-comment"># 2 0</span>
+
+groups = defaultdict(<span class="hljs-built_in">list</span>)
+<span class="hljs-keyword">for</span> p, t <span class="hljs-keyword">in</span> events:
+    groups[p].append(t)
+<span class="hljs-built_in">print</span>(groups[<span class="hljs-string">&quot;A&quot;</span>])  <span class="hljs-comment"># [10, 35]</span>
+
+todo = {<span class="hljs-string">&quot;A&quot;</span>, <span class="hljs-string">&quot;B&quot;</span>, <span class="hljs-string">&quot;C&quot;</span>} - {<span class="hljs-string">&quot;A&quot;</span>, <span class="hljs-string">&quot;B&quot;</span>}
+<span class="hljs-built_in">print</span>(<span class="hljs-built_in">sorted</span>(todo))  <span class="hljs-comment"># [&#x27;C&#x27;]</span>
+
+queue = deque(events)
+<span class="hljs-built_in">print</span>(queue.popleft())  <span class="hljs-comment"># (&#x27;A&#x27;, 10)</span>
+</code></pre></div></div>
+<p><code>defaultdict(list)</code> 每次遇到新的键并用方括号访问时，会调用一次 <code>list()</code>。如果改成 <code>dict.fromkeys([&quot;A&quot;, &quot;B&quot;], [])</code>，两道题又会共享同一个列表，和开头的问题一样。</p>
+<h3 data-heading-level="2">按多个条件排序</h3>
+<p>一行成绩存成 <code>(名字, 通过数, 罚时)</code>。通过数多的排前面，通过数相同再按罚时从小到大排，两项都相同则保持输入顺序。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4</span><pre><code class="hljs">scores = [(<span class="hljs-string">&quot;Lin&quot;</span>, <span class="hljs-number">2</span>, <span class="hljs-number">80</span>), (<span class="hljs-string">&quot;Yu&quot;</span>, <span class="hljs-number">3</span>, <span class="hljs-number">120</span>), (<span class="hljs-string">&quot;He&quot;</span>, <span class="hljs-number">2</span>, <span class="hljs-number">60</span>), (<span class="hljs-string">&quot;An&quot;</span>, <span class="hljs-number">2</span>, <span class="hljs-number">60</span>)]
+ranked = <span class="hljs-built_in">sorted</span>(scores, key=<span class="hljs-keyword">lambda</span> row: (-row[<span class="hljs-number">1</span>], row[<span class="hljs-number">2</span>]))
+<span class="hljs-keyword">for</span> name, solved, penalty <span class="hljs-keyword">in</span> ranked:
+    <span class="hljs-built_in">print</span>(name, solved, penalty)
+</code></pre></div></div>
+<div class="code-block plain-text"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><pre><code class="hljs">Yu 3 120
+He 2 60
+An 2 60
+Lin 2 80
+</code></pre></div></div>
+<p><code>key</code> 指定每行拿什么来比较。元组从左往右比，给通过数加负号，<code>-3</code> 就会排在 <code>-2</code> 前面。若直接给整个排序加 <code>reverse=True</code>，罚时的方向也会一起反转。He 仍排在 An 前面，体现了排序的稳定性。</p>
+<p><code>sorted(scores)</code> 生成新列表，<code>scores.sort()</code> 直接调整原列表并返回 <code>None</code>。写成 <code>scores = scores.sort()</code>，下一行就取不到原来的列表了。</p>
+<h3 data-heading-level="2">函数、类型标注和异常</h3>
+<p>把“一道题怎么算罚时”写成函数。参数里的 <code>int | None</code> 表示调用方可以传入整数或者 <code>None</code>。类型标注便于阅读和静态检查，运行时不会自动把 <code>&quot;35&quot;</code> 转成整数。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8</span><pre><code class="hljs"><span class="hljs-keyword">def</span> <span class="hljs-title function_">penalty</span>(<span class="hljs-params">accepted: <span class="hljs-built_in">int</span> | <span class="hljs-literal">None</span>, wrong: <span class="hljs-built_in">int</span> = <span class="hljs-number">0</span></span>) -&gt; <span class="hljs-built_in">int</span>:
+    <span class="hljs-keyword">if</span> accepted <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>:
+        <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>
+    <span class="hljs-keyword">return</span> accepted + <span class="hljs-number">20</span> * wrong
+
+<span class="hljs-built_in">print</span>(penalty(<span class="hljs-number">35</span>, wrong=<span class="hljs-number">1</span>))  <span class="hljs-comment"># 55</span>
+<span class="hljs-built_in">print</span>(penalty(<span class="hljs-number">25</span>))           <span class="hljs-comment"># 25</span>
+<span class="hljs-built_in">print</span>(penalty(<span class="hljs-literal">None</span>, <span class="hljs-number">3</span>))      <span class="hljs-comment"># 0</span>
+</code></pre></div></div>
+<p>默认参数在定义函数时求值。如果需要每次调用都有一份新列表，可以这样写。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8</span><pre><code class="hljs"><span class="hljs-keyword">def</span> <span class="hljs-title function_">add_record</span>(<span class="hljs-params">value: <span class="hljs-built_in">str</span>, rows: <span class="hljs-built_in">list</span>[<span class="hljs-built_in">str</span>] | <span class="hljs-literal">None</span> = <span class="hljs-literal">None</span></span>) -&gt; <span class="hljs-built_in">list</span>[<span class="hljs-built_in">str</span>]:
+    <span class="hljs-keyword">if</span> rows <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>:
+        rows = []
+    rows.append(value)
+    <span class="hljs-keyword">return</span> rows
+
+<span class="hljs-built_in">print</span>(add_record(<span class="hljs-string">&quot;WA&quot;</span>))  <span class="hljs-comment"># [&#x27;WA&#x27;]</span>
+<span class="hljs-built_in">print</span>(add_record(<span class="hljs-string">&quot;AC&quot;</span>))  <span class="hljs-comment"># [&#x27;AC&#x27;]</span>
+</code></pre></div></div>
+<p>读取文件时，用 <code>with</code> 管理打开的文件。行号从 1 开始，哪怕中间跳过了空行，也能对上编辑器里的位置。下面用 <code>StringIO</code> 模拟一个已经打开的文本文件。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</span><pre><code class="hljs"><span class="hljs-keyword">from</span> io <span class="hljs-keyword">import</span> StringIO
+
+<span class="hljs-keyword">with</span> StringIO(<span class="hljs-string">&quot;10 A WA\n\nxx B AC\n&quot;</span>) <span class="hljs-keyword">as</span> f:
+    <span class="hljs-keyword">for</span> i, line <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(f, <span class="hljs-number">1</span>):
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> line.strip():
+            <span class="hljs-keyword">continue</span>
+        <span class="hljs-keyword">try</span>:
+            t, p, v = line.split()
+            minute = <span class="hljs-built_in">int</span>(t)
+        <span class="hljs-keyword">except</span> ValueError:
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;第 <span class="hljs-subst">{i}</span> 行格式有误&quot;</span>)  <span class="hljs-comment"># 第 3 行格式有误</span>
+            <span class="hljs-keyword">continue</span>
+        <span class="hljs-built_in">print</span>(minute, p, v)  <span class="hljs-comment"># 10 A WA</span>
+</code></pre></div></div>
+<p>读真实文件时，把 <code>with</code> 那行换成 <code>with open(&quot;log.txt&quot;, encoding=&quot;utf-8&quot;) as f:</code>。相对路径从运行命令时的工作目录算起。想固定读取脚本旁边的文件，可以用 <code>from pathlib import Path</code> 和 <code>Path(__file__).with_name(&quot;log.txt&quot;)</code>。</p>
+<h3 data-heading-level="2">常见报错速查</h3>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>先检查什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IndentationError</code></td>
+<td>冒号后有没有缩进，同一层是否对齐</td>
+</tr>
+<tr>
+<td><code>TypeError</code> 提示 <code>str</code> 和 <code>int</code></td>
+<td><code>input()</code> 读进来的是字符串，算术前先转换</td>
+</tr>
+<tr>
+<td><code>ValueError: too many values to unpack</code></td>
+<td>先打印 <code>line.split()</code>，数一数有几列</td>
+</tr>
+<tr>
+<td><code>IndexError</code></td>
+<td>长度为 <code>n</code> 的列表，最后一个非负下标是 <code>n - 1</code></td>
+</tr>
+<tr>
+<td><code>KeyError</code></td>
+<td>键是否存在，题号 <code>&quot;1&quot;</code> 和整数 <code>1</code> 是否混用了</td>
+</tr>
+<tr>
+<td><code>AttributeError</code> 提到 <code>NoneType</code></td>
+<td>上一步是否把 <code>append()</code> 或 <code>sort()</code> 的返回值赋给了变量</td>
+</tr>
+<tr>
+<td><code>FileNotFoundError</code></td>
+<td>用 <code>Path.cwd()</code> 看实际工作目录，核对文件名和扩展名</td>
+</tr>
+</tbody>
+</table>
+<h3 data-heading-level="2">按提交记录计算罚时</h3>
+<p>给一名选手计分。输入按时间先后排列，每行依次是分钟数、题号、提交结果。分钟数取 0 到 300 的十进制整数，题号用单个大写英文字母，结果只有 <code>WA</code> 和 <code>AC</code>。空行跳过。</p>
+<ul>
+<li>每题只记首次 <code>AC</code> 的分钟数，之前每次 <code>WA</code> 加 20 分钟。</li>
+<li>首次通过后的记录忽略。一直没通过的题不计罚时。</li>
+<li>按题号输出有提交的题目，最后输出通过数和总罚时。</li>
+</ul>
+<p>把下面几行存成 UTF-8 编码的 <code>log.txt</code>。</p>
+<div class="code-block plain-text"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><pre><code class="hljs">10 A WA
+25 B AC
+35 A AC
+48 A WA
+60 C WA
+70 B AC
+</code></pre></div></div>
+<p>A 在 35 分钟通过，之前错过一次，计 55 分钟。B 在 25 分钟就通过了，最后一条记录不用算。C 仍未通过。手算总罚时是 <code>55 + 25 = 80</code>。</p>
+<p>把下面的代码保存为 <code>score.py</code>，放在 <code>log.txt</code> 旁边。<code>@dataclass</code> 会根据字段生成初始化方法，<code>State()</code> 就得到一道题的初始状态。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56</span><pre><code class="hljs"><span class="hljs-keyword">from</span> dataclasses <span class="hljs-keyword">import</span> dataclass
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+
+<span class="hljs-meta">@dataclass</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">State</span>:
+    wrong: <span class="hljs-built_in">int</span> = <span class="hljs-number">0</span>
+    accepted: <span class="hljs-built_in">int</span> | <span class="hljs-literal">None</span> = <span class="hljs-literal">None</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">score</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">dict</span>[<span class="hljs-built_in">str</span>, State]:
+    states: <span class="hljs-built_in">dict</span>[<span class="hljs-built_in">str</span>, State] = {}
+    <span class="hljs-keyword">for</span> i, line <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(text.splitlines(), <span class="hljs-number">1</span>):
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> line.strip():
+            <span class="hljs-keyword">continue</span>
+        <span class="hljs-keyword">try</span>:
+            raw, p, v = line.split()
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> (raw.isascii() <span class="hljs-keyword">and</span> raw.isdecimal()):
+                <span class="hljs-keyword">raise</span> ValueError
+            t = <span class="hljs-built_in">int</span>(raw)
+            <span class="hljs-keyword">if</span> t &gt; <span class="hljs-number">300</span> <span class="hljs-keyword">or</span> <span class="hljs-built_in">len</span>(p) != <span class="hljs-number">1</span> <span class="hljs-keyword">or</span> <span class="hljs-keyword">not</span> (<span class="hljs-string">&quot;A&quot;</span> &lt;= p &lt;= <span class="hljs-string">&quot;Z&quot;</span>):
+                <span class="hljs-keyword">raise</span> ValueError
+            <span class="hljs-keyword">if</span> v <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> {<span class="hljs-string">&quot;AC&quot;</span>, <span class="hljs-string">&quot;WA&quot;</span>}:
+                <span class="hljs-keyword">raise</span> ValueError
+        <span class="hljs-keyword">except</span> ValueError <span class="hljs-keyword">as</span> exc:
+            <span class="hljs-keyword">raise</span> ValueError(<span class="hljs-string">f&quot;第 <span class="hljs-subst">{i}</span> 行格式有误：<span class="hljs-subst">{line}</span>&quot;</span>) <span class="hljs-keyword">from</span> exc
+
+        <span class="hljs-keyword">if</span> p <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> states:
+            states[p] = State()
+        state = states[p]
+        <span class="hljs-keyword">if</span> state.accepted <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>:
+            <span class="hljs-keyword">continue</span>
+        <span class="hljs-keyword">if</span> v == <span class="hljs-string">&quot;WA&quot;</span>:
+            state.wrong += <span class="hljs-number">1</span>
+        <span class="hljs-keyword">else</span>:
+            state.accepted = t
+    <span class="hljs-keyword">return</span> states
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; <span class="hljs-literal">None</span>:
+    path = Path(__file__).with_name(<span class="hljs-string">&quot;log.txt&quot;</span>)
+    states = score(path.read_text(encoding=<span class="hljs-string">&quot;utf-8&quot;</span>))
+    solved = total = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">for</span> p, state <span class="hljs-keyword">in</span> <span class="hljs-built_in">sorted</span>(states.items()):
+        <span class="hljs-keyword">if</span> state.accepted <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>:
+            <span class="hljs-built_in">print</span>(p, <span class="hljs-string">&quot;未通过&quot;</span>)
+            <span class="hljs-keyword">continue</span>
+        cost = state.accepted + <span class="hljs-number">20</span> * state.wrong
+        <span class="hljs-built_in">print</span>(p, cost)
+        solved += <span class="hljs-number">1</span>
+        total += cost
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;通过 <span class="hljs-subst">{solved}</span> 题，罚时 <span class="hljs-subst">{total}</span> 分钟&quot;</span>)
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre></div></div>
+<p>运行 <code>python score.py</code>，会得到下面的结果。</p>
+<div class="code-block plain-text"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><pre><code class="hljs">A 55
+B 25
+C 未通过
+通过 2 题，罚时 80 分钟
+</code></pre></div></div>
+<p><code>state = states[p]</code> 和开头的 <code>b = a</code> 是同一件事。这里正好需要共享对象，修改 <code>state.wrong</code> 就能更新字典里的那道题。<code>if __name__ == &quot;__main__&quot;</code> 让脚本被其他文件导入时跳过读文件和打印的步骤。</p>
+<h4 data-heading-level="3">留两个边界条件做测试</h4>
+<p>在同一目录新建 <code>test_score.py</code>，运行 <code>python test_score.py</code>。两条断言都成立时，程序会安静地结束。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4</span><pre><code class="hljs"><span class="hljs-keyword">from</span> score <span class="hljs-keyword">import</span> State, score
+
+<span class="hljs-keyword">assert</span> score(<span class="hljs-string">&quot;0 A AC\n1 A WA&quot;</span>) == {<span class="hljs-string">&quot;A&quot;</span>: State(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>)}
+<span class="hljs-keyword">assert</span> score(<span class="hljs-string">&quot;5 C WA\n6 C WA&quot;</span>) == {<span class="hljs-string">&quot;C&quot;</span>: State(<span class="hljs-number">2</span>, <span class="hljs-literal">None</span>)}
+</code></pre></div></div>
+<p>再试试把 <code>log.txt</code> 最后一行改成 <code>70 C AC</code>。C 会多出 90 分钟，新的结果应为通过 3 题、罚时 170 分钟。</p>
+<h3 data-heading-level="2">继续查阅</h3>
+<ul>
+<li><a href="https://docs.python.org/zh-cn/3/tutorial/datastructures.html" target="_blank" rel="noopener noreferrer">Python 教程 · 数据结构</a> 收录列表方法、推导式和字典遍历。</li>
+<li><a href="https://docs.python.org/zh-cn/3/faq/programming.html#how-do-i-create-a-multidimensional-list" target="_blank" rel="noopener noreferrer">Python 编程常见问题</a> 解释多维列表里共享引用的原因。</li>
+<li><a href="https://docs.python.org/zh-cn/3/howto/sorting.html" target="_blank" rel="noopener noreferrer">排序指南</a> 介绍多关键字排序和稳定性。</li>
+</ul>
+</article>
+    <section id="comments" aria-labelledby="comments-title" hidden>
+      <h2 id="comments-title">评论</h2>
+      <div class="giscus"></div>
+      <p role="status" hidden>评论暂时无法加载，请稍后刷新或前往 <a href="https://github.com/Le1sure7/Le1sure7.github.io/discussions" target="_blank" rel="noopener noreferrer">GitHub 讨论区</a>。</p>
+    </section>
+    <p class="visually-hidden" id="copy-status" role="status"></p>
+  </main>
+  <script type="application/json" id="post-data">[{"id":"python-reference","title":"Python 常用语法与标准库速查","date":"2026-12-25","category":"技术","tags":["AIGC","未审查"],"summary":"用比赛计分示例串起 Python 语法、容器和标准库。","minutes":11}]</script>
+
+  <footer><a class="github-profile" target="_blank" rel="noopener noreferrer" href="https://github.com/Le1sure7" aria-label="Le1sure7_7 的 GitHub 主页" title="Le1sure7_7 的 GitHub 主页"><svg class="github-mark" viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>Le1sure7_7</span></a></footer>
+</body></html>

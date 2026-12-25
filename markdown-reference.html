@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta name="author" content="Le1SurE7_7">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Markdown 学习与速查手册 · Le1SurE7_7's Blog</title>
+  <meta name="description" content="用一道数学题练习 Markdown、公式和 Obsidian 写法。">
+  <link rel="canonical" href="https://le1sure7.github.io/markdown-reference.html">
+  <script src="theme.js?v=20261225-4"></script><link rel="stylesheet" href="style.css?v=20261225-4">
+  <link rel="stylesheet" href="vendor/katex.css?v=20261225-4">
+  <script defer src="music-player.js?v=20261225-4"></script>
+  <script defer src="article.js?v=20261225-4"></script>
+  <script defer src="app.js?v=20261225-4"></script>
+</head>
+<body>
+  <header class="cover article-cover" id="top">
+    <nav class="topbar" aria-label="站点导航">
+      <details class="menu"><summary aria-label="打开导航"><i aria-hidden="true">☰</i></summary><div class="menu-links"><a href="./index.html?v=20261225-4">首页</a><a href="./index.html?v=20261225-4#journal">我的博客</a><a href="#story">阅读本文</a><button type="button" data-auto-theme>跟随时间</button><button type="button" data-force-refresh>强制刷新网页</button></div></details>
+      <a class="back" href="./index.html?v=20261225-4#journal">返回博客</a>
+      <button class="theme-toggle" type="button" hidden data-toggle-theme aria-label="切换主题"><img class="emoji" alt="" width="21" height="21"></button>
+    </nav>
+    <div class="petals" aria-hidden="true"></div>
+    <div class="cover-copy"><h1 id="cover-title">Markdown 学习与速查手册</h1>
+      <p class="cover-subtitle" id="post-title-en" lang="en" hidden></p>
+      <p class="cover-subtitle" id="post-meta">2026-12-25　·　约 15 分钟阅读</p>
+    </div>
+    <button class="shuffle-wallpaper" type="button" data-shuffle-wallpaper hidden title="随机切换当前主题的壁纸">换壁纸</button>
+    <a class="descend" href="#story">阅读正文<i aria-hidden="true"></i></a>
+  </header>
+
+  <main class="reader" id="story" tabindex="-1">
+    <a class="return" href="./index.html?v=20261225-4#journal">← 返回博客</a>
+    <div id="article-details" class="article-details" hidden></div>
+    <details class="article-contents" id="contents" open hidden>
+      <summary>文章目录</summary>
+      <nav aria-label="文章目录"><ol></ol></nav>
+    </details>
+    <article><blockquote>
+<p><strong>AIGC · 未审查</strong>：本文由 AI 生成，未经人工审查。</p>
+</blockquote>
+<p>用一根 20 厘米长的细绳围成一个长方形，怎样围才能让面积最大？</p>
+<p>先试几组边长，把结果排成表格。再写出面积公式，用配方法证明猜想。最后把证明折叠起来，下次复习时只看题目，自己重做一遍。这篇手册就用这一道题，演示如何把草稿整理成一篇可以反复使用的数学笔记。</p>
+<p>第一次学，从<a href="#%E7%AC%AC%E4%B8%80%E7%AF%87%E7%AC%94%E8%AE%B0">第一篇笔记</a>开始。已经会写 Markdown，可以直接看 <a href="#heading-obsidian-%E4%B8%93%E7%94%A8%E5%86%99%E6%B3%95">Obsidian 专用写法</a>，或复制文末的<a href="#%E5%AE%8C%E6%95%B4%E7%A4%BA%E4%BE%8B">完整示例</a>。</p>
+<h3 data-heading-level="2">语法索引</h3>
+<table>
+<thead>
+<tr>
+<th>想做什么</th>
+<th>常用写法</th>
+<th>查阅</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>划分章节</td>
+<td><code>## 解法</code></td>
+<td><a href="#%E6%A0%87%E9%A2%98%E4%B8%8E%E5%88%86%E9%9A%94%E7%BA%BF">标题与分隔线</a></td>
+</tr>
+<tr>
+<td>另起一段</td>
+<td>中间留一个空行</td>
+<td><a href="#%E6%AE%B5%E8%90%BD%E4%B8%8E%E6%8D%A2%E8%A1%8C">段落与换行</a></td>
+</tr>
+<tr>
+<td>突出条件</td>
+<td><code>**周长固定**</code></td>
+<td><a href="#%E5%BC%BA%E8%B0%83%E4%B8%8E%E5%88%A0%E9%99%A4%E7%BA%BF">强调与删除线</a></td>
+</tr>
+<tr>
+<td>展示公式源码</td>
+<td><code>`$x^2$`</code></td>
+<td><a href="#%E8%A1%8C%E5%86%85%E4%BB%A3%E7%A0%81%E4%B8%8E%E8%BD%AC%E4%B9%89">行内代码与转义</a></td>
+</tr>
+<tr>
+<td>原样保留多行文字</td>
+<td><code>```text</code></td>
+<td><a href="#%E4%BB%A3%E7%A0%81%E5%9D%97">代码块</a></td>
+</tr>
+<tr>
+<td>列出步骤</td>
+<td><code>1. 设未知数</code></td>
+<td><a href="#%E5%88%97%E8%A1%A8%E4%B8%8E%E7%BC%A9%E8%BF%9B">列表与缩进</a></td>
+</tr>
+<tr>
+<td>列待办</td>
+<td><code>- [ ] 验算</code></td>
+<td><a href="#%E4%BB%BB%E5%8A%A1%E5%88%97%E8%A1%A8">任务列表</a></td>
+</tr>
+<tr>
+<td>引用题目</td>
+<td><code>&gt; 已知周长为 20 厘米。</code></td>
+<td><a href="#%E5%BC%95%E7%94%A8">引用</a></td>
+</tr>
+<tr>
+<td>插入网址或图片</td>
+<td><code>[文字](地址)</code>、<code>![说明](路径)</code></td>
+<td><a href="#%E9%93%BE%E6%8E%A5%E4%B8%8E%E5%9B%BE%E7%89%87">链接与图片</a></td>
+</tr>
+<tr>
+<td>比较几组数据</td>
+<td><code>| 边长 | 面积 |</code></td>
+<td><a href="#%E8%A1%A8%E6%A0%BC">表格</a></td>
+</tr>
+<tr>
+<td>写分数和根式</td>
+<td><code>$\frac{1}{2}$</code>、<code>$\sqrt{2}$</code></td>
+<td><a href="#%E6%95%B0%E5%AD%A6%E5%85%AC%E5%BC%8F">数学公式</a></td>
+</tr>
+<tr>
+<td>链接到某一节</td>
+<td><code>[[#表格]]</code></td>
+<td><a href="#%E5%8F%8C%E9%93%BE%E4%B8%8E%E5%9D%97%E5%BC%95%E7%94%A8">双链与块引用</a></td>
+</tr>
+<tr>
+<td>插入手写草稿</td>
+<td><code>![[草稿.png|400]]</code></td>
+<td><a href="#%E5%B5%8C%E5%85%A5%E4%B8%8E%E9%99%84%E4%BB%B6">嵌入与附件</a></td>
+</tr>
+<tr>
+<td>折叠答案</td>
+<td><code>&gt; [!success]- 解答</code></td>
+<td><a href="#%E6%8A%98%E5%8F%A0%E6%8F%90%E7%A4%BA%E4%B8%8E%E7%AD%94%E6%A1%88">折叠提示与答案</a></td>
+</tr>
+<tr>
+<td>标记易错点</td>
+<td><code>==半周长==</code></td>
+<td><a href="#%E9%AB%98%E4%BA%AE%E4%B8%8E%E6%89%B9%E6%B3%A8">高亮与批注</a></td>
+</tr>
+<tr>
+<td>整理错题</td>
+<td><code>#数学/最值</code></td>
+<td><a href="#%E5%B1%9E%E6%80%A7%E4%B8%8E%E6%A0%87%E7%AD%BE">属性与标签</a></td>
+</tr>
+<tr>
+<td>重用笔记格式</td>
+<td><code>{{title}}</code></td>
+<td><a href="#%E9%94%99%E9%A2%98%E6%A8%A1%E6%9D%BF">错题模板</a></td>
+</tr>
+<tr>
+<td>核对博客兼容性</td>
+<td>发布前逐项检查</td>
+<td><a href="#%E4%BB%8E%E7%AC%94%E8%AE%B0%E5%88%B0%E5%8D%9A%E5%AE%A2">从笔记到博客</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>适用范围</strong>　基础语法以 <a href="https://spec.commonmark.org/0.31.2/" target="_blank" rel="noopener noreferrer">CommonMark</a> 为准。表格、任务列表和删除线属于 <a href="https://github.github.com/gfm/" target="_blank" rel="noopener noreferrer">GitHub Flavored Markdown</a>（GFM）扩展。公式、双链、提示框等功能取决于阅读软件。示例中的标点用英文半角，尤其注意 <code>#</code>、<code>&gt;</code>、<code>[ ]</code> 和 <code>( )</code>。</p>
+<h3 data-heading-level="2">第一篇笔记</h3>
+<p>在 Obsidian 里新建笔记，命名为“长方形面积最值”。输入下面几行，再切到阅读视图，看看哪些符号消失了。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8</span><pre><code class="hljs">### 哪一种围法更好？
+
+已知长方形的**周长为 20 厘米**。
+
+- 一边长 3 厘米，另一边长 7 厘米，面积为 21 平方厘米。
+- 一边长 4 厘米，另一边长 6 厘米，面积为 24 平方厘米。
+
+&gt; 两条邻边的长度越接近，面积就越大吗？
+</code></pre></div></div>
+<p><strong>预览</strong></p>
+<h4 data-heading-level="3">哪一种围法更好？</h4>
+<p>已知长方形的<strong>周长为 20 厘米</strong>。</p>
+<ul>
+<li>一边长 3 厘米，另一边长 7 厘米，面积为 21 平方厘米。</li>
+<li>一边长 4 厘米，另一边长 6 厘米，面积为 24 平方厘米。</li>
+</ul>
+<blockquote>
+<p>两条邻边的长度越接近，面积就越大吗？</p>
+</blockquote>
+<hr>
+<p>试着删掉 <code>###</code> 后的空格，标题会变回普通文字。再把 <code>**</code> 移到“20 厘米”两边，观察加粗范围的变化。</p>
+<p>前一个实验改动了整行的结构，这类写法叫<strong>块级语法</strong>，包括标题、段落、列表和引用。后一个实验只改动一句话里的几个字，这类写法叫<strong>行内语法</strong>，包括强调、行内代码和链接。</p>
+<h3 data-heading-level="2">标题与分隔线</h3>
+<p><strong>语法</strong>　行首写一到六个 <code>#</code>，加一个空格，再写标题。<code>#</code> 的数量表示层级。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5</span><pre><code class="hljs"># 长方形面积最值
+## 探索
+### 列表观察
+### 提出猜想
+## 证明
+</code></pre></div></div>
+<p>“列表观察”和“提出猜想”都属于“探索”。在 Obsidian 的大纲中折叠“探索”，就能一起收起两个小节。独立文章可以把一级标题留给篇名。</p>
+<p><strong>另一种写法</strong>　在文字下一行写 <code>===</code> 或 <code>---</code>，分别得到一级或二级标题。下面两个“解答”只差一个空行。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6</span><pre><code class="hljs">解答
+---
+
+解答
+
+---
+</code></pre></div></div>
+<p>第一个“解答”是二级标题。第二个是普通段落，下面有一条分隔线。想稳定地插入分隔线，就在 <code>---</code> 前后各留一个空行。文件开头的 <code>---</code> 还有一种用法，见<a href="#%E5%B1%9E%E6%80%A7%E4%B8%8E%E6%A0%87%E7%AD%BE">属性与标签</a>。</p>
+<h3 data-heading-level="2">段落与换行</h3>
+<p><strong>语法</strong>　另起一段，留一个空行。同一段内需要明确换行，可以在上一行末尾写一个反斜杠 <code>\</code>，然后回车。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4</span><pre><code class="hljs">已知周长为 20 厘米。\
+求面积的最大值。
+
+先求两条邻边的长度之和。
+</code></pre></div></div>
+<p><strong>效果</strong></p>
+<p>已知周长为 20 厘米。<br>
+求面积的最大值。</p>
+<p>先求两条邻边的长度之和。</p>
+<p><strong>只按一次回车会怎样？</strong> 普通回车在 CommonMark 里叫软换行，预览时两行可能连在一起。Obsidian 的“设置 → 编辑器 → 严格换行”会影响阅读视图的显示。开启后，想在段内明确换行，也可以在行尾留两个空格再回车。这个博客开启了 <code>breaks</code>，段内按一次回车就能换行。</p>
+<h3 data-heading-level="2">强调与删除线</h3>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>效果</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*猜想*</code></td>
+<td><em>猜想</em></td>
+<td>轻微强调</td>
+</tr>
+<tr>
+<td><code>**周长固定**</code></td>
+<td><strong>周长固定</strong></td>
+<td>突出条件</td>
+</tr>
+<tr>
+<td><code>***等号何时成立？***</code></td>
+<td><em><strong>等号何时成立？</strong></em></td>
+<td>加粗并倾斜</td>
+</tr>
+<tr>
+<td><code>~~邻边之和为 20~~</code></td>
+<td><s>邻边之和为 20</s></td>
+<td>保留订正痕迹</td>
+</tr>
+</tbody>
+</table>
+<p><strong>易错点</strong>　<code>** 重点 **</code> 的星号内侧多了空格，改成 <code>**重点**</code>。中文句子里紧贴汉字做强调时，优先用星号。</p>
+<h3 data-heading-level="2">行内代码与转义</h3>
+<p><strong>语法</strong>　用一对反引号包围需要原样展示的短文本。反引号是 <code>`</code>，与英文单引号 <code>'</code> 不同。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">输入 `$x^2$`，就能得到 $x^2$。
+</code></pre></div></div>
+<p><strong>效果</strong>　输入 <code>$x^2$</code>，就能得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">x^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>。</p>
+<p>同样的五个字符，左边展示写法，右边展示排版结果。要让读者看见反引号本身，可以在外层用两个反引号，两端各垫一个空格。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">写成 `` `x` ``，读者就能看见包住 x 的反引号。
+</code></pre></div></div>
+<p><strong>效果</strong>　写成 <code>`x`</code>，读者就能看见包住 x 的反引号。</p>
+<p>只想取消单个符号的语法含义，可以在它前面加反斜杠。例如 <code>\*猜想\*</code> 显示为 *猜想*。</p>
+<h3 data-heading-level="2">代码块</h3>
+<p><strong>语法</strong>　开头和结尾各用一行至少三个反引号。开头可以附上 <code>text</code> 表示纯文本，或写 <code>markdown</code> 展示笔记源码。用它排一张草稿表，空格会保留下来。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5</span><pre><code class="hljs">```text
+3 × 7 = 21
+4 × 6 = 24
+5 × 5 = 25
+```
+</code></pre></div></div>
+<p><strong>效果</strong></p>
+<div class="code-block plain-text"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><pre><code class="hljs">3 × 7 = 21
+4 × 6 = 24
+5 × 5 = 25
+</code></pre></div></div>
+<p><strong>怎样展示代码块本身？</strong> 外层用四个反引号，或者换用三个波浪号 <code>~~~</code>。结束围栏要与开头使用同一种字符，数量至少和开头一样多。后半篇笔记突然全变成等宽字体时，先回头找最近的代码块。</p>
+<h3 data-heading-level="2">列表与缩进</h3>
+<p><strong>语法</strong>　无序列表用 <code>- </code>，有序列表用 <code>1. </code>。嵌套时，让子项标记对齐父项正文的第一个字。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6</span><pre><code class="hljs">1. 整理条件
+   - 周长为 20 厘米。
+   - 两条邻边的长度之和为 10 厘米。
+2. 写出结论
+   - 最大面积是多少？
+   - 哪一种围法能达到它？
+</code></pre></div></div>
+<p><strong>效果</strong></p>
+<ol>
+<li>整理条件
+<ul>
+<li>周长为 20 厘米。</li>
+<li>两条邻边的长度之和为 10 厘米。</li>
+</ul>
+</li>
+<li>写出结论
+<ul>
+<li>最大面积是多少？</li>
+<li>哪一种围法能达到它？</li>
+</ul>
+</li>
+</ol>
+<p><strong>为什么有时缩进两个空格，有时三个？</strong> <code>- </code> 占两列，<code>1. </code> 占三列，<code>10. </code> 占四列。把下一行推到正文开始的那一列，就能把子列表或新段落放回对应的列表项。</p>
+<h3 data-heading-level="2">任务列表</h3>
+<p><strong>GFM 扩展</strong>　在列表标记后面加 <code>[ ]</code> 表示未完成，<code>[x]</code> 表示已完成。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs">- [x] 算出三组面积
+- [ ] 证明其他围法的面积都不超过 25 平方厘米
+- [ ] 写出等号成立的条件
+</code></pre></div></div>
+<ul>
+<li>[x] 算出三组面积</li>
+<li>[ ] 证明其他围法的面积都不超过 25 平方厘米</li>
+<li>[ ] 写出等号成立的条件</li>
+</ul>
+<p>在 Obsidian 里勾选上方的任务，再看源码，方括号里的空格会变成 <code>x</code>。要留作练习，可以再点一次取消勾选。</p>
+<h3 data-heading-level="2">引用</h3>
+<p><strong>语法</strong>　行首用 <code>&gt; </code> 开始引用。引用内部可以继续写列表、强调和另一层引用。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4</span><pre><code class="hljs">&gt; 已经试过所有整数边长，为什么还需要证明？
+&gt;
+&gt; 题目没有限制边长必须为整数。
+&gt; **4.9 厘米也是允许的。**
+</code></pre></div></div>
+<p><strong>效果</strong></p>
+<blockquote>
+<p>已经试过所有整数边长，为什么还需要证明？</p>
+<p>题目没有限制边长必须为整数。<br>
+<strong>4.9 厘米也是允许的。</strong></p>
+</blockquote>
+<p>中间单独的 <code>&gt;</code> 保留了引用内的空行。写完引用后留一个真正的空行，再接自己的正文。</p>
+<h3 data-heading-level="2">链接与图片</h3>
+<p><strong>语法</strong>　方括号里写读者看到的文字，圆括号里写地址。最前面加一个 <code>!</code> 就变成图片，方括号里的内容用作替代文本。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs">[回到语法索引](#语法索引)
+[博客写作说明](../README.md)
+![长方形的两条邻边分别为 4 和 6 厘米](&lt;images/rectangle 01.png&gt;)
+</code></pre></div></div>
+<p>第一行可以<a href="#%E8%AF%AD%E6%B3%95%E7%B4%A2%E5%BC%95">回到语法索引</a>，第二行打开<a href="./README.md" target="_blank" rel="noopener noreferrer">博客写作说明</a>。在 Obsidian 的 <code>Essays/</code> 原稿里，<code>../</code> 表示先回到上一级。第三行假定你把示意图放在当前笔记旁的 <code>images</code> 文件夹中，文件名含空格时用尖括号包住整个路径。</p>
+<p><strong>重复引用同一网址</strong>　给网址取一个短名字，把地址集中放在段落外。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs">复习 [表格][syntax]，再查 [公式][syntax]。
+
+[syntax]: https://help.obsidian.md/advanced-syntax
+</code></pre></div></div>
+<h3 data-heading-level="2">表格</h3>
+<p><strong>GFM 扩展</strong>　第一行写列名，第二行用短横线分隔表头和数据。冒号放左边、两边或右边，分别表示左对齐、居中和右对齐。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6</span><pre><code class="hljs">| 一边（厘米） | 邻边（厘米） | 面积（平方厘米） |
+| :--- | :---: | ---: |
+| 3 | 7 | 21 |
+| 4 | 6 | 24 |
+| 4.9 | 5.1 | 24.99 |
+| 5 | 5 | **25** |
+</code></pre></div></div>
+<p><strong>效果</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">一边（厘米）</th>
+<th style="text-align:center">邻边（厘米）</th>
+<th style="text-align:right">面积（平方厘米）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">3</td>
+<td style="text-align:center">7</td>
+<td style="text-align:right">21</td>
+</tr>
+<tr>
+<td style="text-align:left">4</td>
+<td style="text-align:center">6</td>
+<td style="text-align:right">24</td>
+</tr>
+<tr>
+<td style="text-align:left">4.9</td>
+<td style="text-align:center">5.1</td>
+<td style="text-align:right">24.99</td>
+</tr>
+<tr>
+<td style="text-align:left">5</td>
+<td style="text-align:center">5</td>
+<td style="text-align:right"><strong>25</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>单元格里的竖线</strong>　表格用 <code>|</code> 分列。如果内容本身有竖线，把它写成 <code>\|</code>。例如，Obsidian 的双链在表格内要写成 <code>[[长方形面积最值\|例题]]</code>。公式中的绝对值也可以用 <code>$\lvert x-5\rvert$</code>，直接避开分列符号。</p>
+<h3 data-heading-level="2">数学公式</h3>
+<p><strong>语法</strong>　行内公式用一对 <code>$</code>，独立公式用两对 <code>$$</code>。Obsidian 使用 MathJax，这个博客使用 KaTeX。以下写法两边都能用。</p>
+<table>
+<thead>
+<tr>
+<th>想写什么</th>
+<th>源码</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>平方</td>
+<td><code>$x^2$</code></td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">x^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>多字符下标</td>
+<td><code>$S_{max}$</code></td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub></mrow><annotation encoding="application/x-tex">S_{max}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">ma</span><span class="mord mathnormal mtight">x</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>分数</td>
+<td><code>$\frac{20}{2}$</code></td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>20</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac{20}{2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>根号</td>
+<td><code>$\sqrt{25}$</code></td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>25</mn></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{25}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">25</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>乘号</td>
+<td><code>$5\times 5$</code></td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">5\times 5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span></td>
+</tr>
+<tr>
+<td>不等号</td>
+<td><code>$S\leq 25$</code></td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>≤</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">S\leq 25</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8193em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">25</span></span></span></span></td>
+</tr>
+<tr>
+<td>单位</td>
+<td><code>$25\,\mathrm{cm}^2$</code></td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>25</mn><mtext> </mtext><msup><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">m</mi></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">25\,\mathrm{cm}^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">25</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord"><span class="mord mathrm">cm</span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>推导如何对齐？</strong> 设一条边长为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 厘米，另一条边长为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>−</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">10-x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> 厘米，其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>x</mi><mo>&lt;</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">0&lt;x&lt;10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span>。用 <code>aligned</code> 把面积的几种写法排在一起。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8</span><pre><code class="hljs">$$
+\begin{aligned}
+S &amp;= x(10-x) \\
+  &amp;= 10x-x^2 \\
+  &amp;= 25-(x-5)^2 \\
+  &amp;\leq 25
+\end{aligned}
+$$
+</code></pre></div></div>
+<p><strong>效果</strong></p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>S</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>x</mi><mo stretchy="false">(</mo><mn>10</mn><mo>−</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>10</mn><mi>x</mi><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>25</mn><mo>−</mo><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mn>5</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>≤</mo><mn>25</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+S &amp;= x(10-x) \\
+  &amp;= 10x-x^2 \\
+  &amp;= 25-(x-5)^2 \\
+  &amp;\leq 25
+\end{aligned}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:5.7482em;vertical-align:-2.6241em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.1241em;"><span style="top:-5.2841em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span></span></span><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"></span></span><span style="top:-2.2359em;"><span class="pstrut" style="height:3em;"></span><span class="mord"></span></span><span style="top:-0.7359em;"><span class="pstrut" style="height:3em;"></span><span class="mord"></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2.6241em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.1241em;"><span style="top:-5.2841em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">x</span><span class="mopen">(</span><span class="mord">10</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">10</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span><span style="top:-2.2359em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">5</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span><span style="top:-0.7359em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">25</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2.6241em;"><span></span></span></span></span></span></span></span></span></span></span></span></p>
+<p><code>&amp;</code> 标出对齐位置，<code>\\</code> 结束一行。最后一行可以省去换行符。因为平方项永远非负，减去它以后面积最多为 25 平方厘米。只有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">x=5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span> 时平方项为零，此时两条邻边都长 5 厘米。</p>
+<p>回看表格，为什么 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.9</mn><mo>×</mo><mn>5.1</mn></mrow><annotation encoding="application/x-tex">4.9\times5.1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4.9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">5.1</span></span></span></span> 恰好比 25 少了 0.01？配方以后，少掉的面积就是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>4.9</mn><mo>−</mo><mn>5</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">(4.9-5)^2=0.01</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">4.9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">5</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.01</span></span></span></span>。</p>
+<p>更多符号可以查同目录的 <a href="./latex-reference.html">LaTeX 常用指令与排版速查</a>。</p>
+<h3 data-heading-level="2">Obsidian 专用写法</h3>
+<p>学习语法时，先用<strong>源码模式</strong>核对符号，再用<strong>实时预览</strong>边写边看，最后切到<strong>阅读视图</strong>试一试跳转和折叠。下面的操作只用 Obsidian 自带功能。</p>
+<h4 data-heading-level="3">双链与块引用</h4>
+<p><strong>按引用范围选择写法。</strong> 要链接一篇笔记，输入 <code>[[</code> 并从候选里选文件。选好文件后，继续输入 <code>#</code> 可以选标题，输入 <code>#^</code> 可以选段落。加上 <code>|</code> 可以给这一次链接换个显示名称。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4</span><pre><code class="hljs">[[长方形面积最值]]
+[[长方形面积最值#证明]]
+[[长方形面积最值#证明|回顾配方法]]
+[[#数学公式]]
+</code></pre></div></div>
+<p>前三行假设你已经有一篇叫“长方形面积最值”的笔记，其中包含“证明”小节。第四行只在当前笔记里找标题。可以直接试试这条链接，<a href="#heading-%E6%95%B0%E5%AD%A6%E5%85%AC%E5%BC%8F">回看刚才的推导</a>。</p>
+<p><strong>只引用一句结论。</strong> 在“长方形面积最值”中，把下面这行作为单独一段写入。句末先留一个空格，再写 <code>^</code> 和标识符。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">周长固定的长方形中，正方形的面积最大。 ^max-area
+</code></pre></div></div>
+<p>然后在另一篇笔记中分别输入下面两行，比较阅读视图里的区别。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs">[[长方形面积最值#^max-area|查看结论]]
+
+![[长方形面积最值#^max-area]]
+</code></pre></div></div>
+<p>第一行是可以点击的链接，第二行会直接显示原段落。试着修改原句，回到第二篇笔记就能看到更新。块标识符可用英文字母、数字和短横线。同一篇笔记内要保持唯一。为整个列表、表格或引用块命名时，把 <code>^max-area</code> 单独写在块下方，前后各留一个空行。</p>
+<p>还可以打开原笔记的“反向链接”，查看哪些笔记引用了它。这样整理错题时，能从一条结论反查用到它的例题。详见 <a href="https://help.obsidian.md/links" target="_blank" rel="noopener noreferrer">Obsidian 内部链接</a>。</p>
+<h4 data-heading-level="3">嵌入与附件</h4>
+<p><strong>记法</strong>　在双链前加 <code>!</code>，可以把目标内容放到当前笔记里。当前笔记库把新附件放在 <code>media/attachments/</code>，新链接按库根目录记录路径。下面的文件名是示例，实际操作时可以直接把图片或 PDF 拖进笔记。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5</span><pre><code class="hljs">![[长方形面积最值#证明]]
+
+![[media/attachments/长方形草稿.png|400]]
+
+![[media/attachments/练习册.pdf#page=3]]
+</code></pre></div></div>
+<p>依次嵌入“证明”小节、宽度为 400 像素的草稿图和从第 3 页打开的 PDF。图片名后的 <code>|400</code> 指定宽度，普通双链后的 <code>|回顾配方法</code> 则指定显示文字。两者可以对照着记。更多写法见 <a href="https://help.obsidian.md/embeds" target="_blank" rel="noopener noreferrer">Obsidian 嵌入文件</a>。</p>
+<h4 data-heading-level="3">折叠提示与答案</h4>
+<p><strong>语法</strong>　引用的第一行写 <code>&gt; [!类型] 标题</code>。紧跟在右方括号后的 <code>-</code> 表示初始折叠，<code>+</code> 表示初始展开且可折叠。省略符号时，内容一直显示。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9</span><pre><code class="hljs">&gt; [!question] 练习
+&gt; 周长改成 24 厘米，最大面积是多少？
+
+&gt; [!hint]- 只看提示
+&gt; 两条邻边的长度之和为 12 厘米。
+
+&gt; [!success]- 核对答案
+&gt; $S=x(12-x)=36-(x-6)^2$。
+&gt; 两边都长 6 厘米时，最大面积为 36 平方厘米。
+</code></pre></div></div>
+<p><strong>在 Obsidian 中试一下</strong>　先心算，再按需展开下面的提示或答案。</p>
+<blockquote>
+<p>[!question] 练习<br>
+周长改成 24 厘米，最大面积是多少？</p>
+</blockquote>
+<blockquote>
+<p>[!hint]- 只看提示<br>
+两条邻边的长度之和为 12 厘米。</p>
+</blockquote>
+<blockquote>
+<p>[!success]- 核对答案<br>
+<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mi>x</mi><mo stretchy="false">(</mo><mn>12</mn><mo>−</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mn>36</mn><mo>−</mo><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mn>6</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">S=x(12-x)=36-(x-6)^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">x</span><span class="mopen">(</span><span class="mord">12</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">36</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">6</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>。<br>
+两边都长 6 厘米时，最大面积为 36 平方厘米。</p>
+</blockquote>
+<p>每一行内容都要留在引用内。提示框内部要分段时，中间单独写一个 <code>&gt;</code>。相邻两个提示框之间则要留一个真正的空行。更多类型见 <a href="https://help.obsidian.md/callouts" target="_blank" rel="noopener noreferrer">Obsidian 提示框</a>。</p>
+<h4 data-heading-level="3">高亮与批注</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7</span><pre><code class="hljs">已知周长，要先求==半周长==。
+
+%% 上次把另一条边误写成了 20-x。 %%
+
+等号何时成立？[^equal]
+
+[^equal]: 当两条邻边相等时成立。
+</code></pre></div></div>
+<ul>
+<li><code>==文字==</code> 适合标出读题时容易漏掉的条件。</li>
+<li><code>%%文字%%</code> 在阅读视图中隐藏，切到源码模式仍能看见。分享原文件时，批注也会随文件一起发出。</li>
+<li><code>[^equal]</code> 是脚注标记。下方的 <code>[^equal]:</code> 定义脚注内容，两处名称必须相同。</li>
+</ul>
+<p>如果只想自己复习时暂时看不到答案，用可折叠提示框更方便。批注更适合留给下次编辑时的自己。详见 <a href="https://help.obsidian.md/syntax" target="_blank" rel="noopener noreferrer">Obsidian 基础语法</a>。</p>
+<h4 data-heading-level="3">属性与标签</h4>
+<p><strong>给整篇笔记做标记。</strong> 把下面的 YAML 属性放在文件最开头，第一行就是 <code>---</code>。若已经有属性区，直接往里面添加字段。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">yaml</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9</span><pre><code class="hljs">---
+aliases:
+  - 定周长求最大面积
+tags:
+  - 数学/几何
+  - 错题
+方法: 配方法
+复习状态: 待复习
+---
+</code></pre></div></div>
+<p><code>aliases</code> 为整篇笔记添加别名，输入双链时可以用“定周长求最大面积”查找它。<code>tags</code> 里的标签不带 <code>#</code>，直接写在正文里则用 <code>#数学/几何</code>。在 Obsidian 搜索框输入 <code>tag:#错题</code>，便能集中查看带有这个标签的笔记。</p>
+<p>如果顶部显示的是一组可编辑的属性，而看不到两行 <code>---</code>，可以切到源码模式检查。详见 <a href="https://help.obsidian.md/properties" target="_blank" rel="noopener noreferrer">Obsidian 属性</a>。</p>
+<h4 data-heading-level="3">错题模板</h4>
+<p>当前库已经启用核心插件“模板”。想让每道题都有相同的复习结构，可以按下面三步设置。</p>
+<ol>
+<li>在库里建一个模板文件夹，在“设置 → 模板”中把模板文件夹位置指向它。</li>
+<li>在该文件夹中新建“数学错题模板”，把下方代码块里的内容复制进去。</li>
+<li>新建一道题的笔记，先取好文件名，再打开命令面板，搜索“插入模板”，选择“数学错题模板”。</li>
+</ol>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23</span><pre><code class="hljs"># {{title}}
+
+记录日期 {{date:YYYY-MM-DD}}　#错题
+
+## 题目
+
+待填写
+
+## 第一次卡在哪里
+
+待填写
+
+&gt; [!hint]- 提示
+&gt; 待填写
+
+&gt; [!success]- 解答
+&gt; 待填写
+
+## 复习
+
+- [ ] 不看提示重做一遍
+- [ ] 写出原来出错的原因
+- [ ] 改一个条件再做一遍
+</code></pre></div></div>
+<p><code>{{title}}</code> 和 <code>{{date:YYYY-MM-DD}}</code> 会在执行“插入模板”时替换成当前笔记名和日期。直接把这段文字粘贴进普通笔记，花括号会原样保留。详见 <a href="https://help.obsidian.md/plugins/templates" target="_blank" rel="noopener noreferrer">Obsidian 模板</a>。</p>
+<h3 data-heading-level="2">完整示例</h3>
+<p>把下方代码块里的内容复制到一篇空白笔记，命名为“长方形面积最值”。如果开头已经建过同名笔记，也可以把这份示例另存为新笔记。文中的 <code>[[#证明]]</code> 只在当前笔记里跳转。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">markdown</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47</span><pre><code class="hljs">---
+tags:
+  - 数学/最值
+方法: 配方法
+---
+
+# 长方形面积最值
+
+&gt; [!question] 题目
+&gt; 用 20 厘米长的细绳围成一个长方形，怎样围才能让面积最大？
+
+## 观察
+
+| 一边（厘米） | 邻边（厘米） | 面积（平方厘米） |
+| ---: | ---: | ---: |
+| 3 | 7 | 21 |
+| 4 | 6 | 24 |
+| 5 | 5 | 25 |
+
+猜想是正方形的面积最大。[[#证明|跳到证明]]
+
+&gt; [!hint]- 提示
+&gt; 周长的一半才是两条邻边的长度之和。
+
+## 证明
+
+&gt; [!success]- 展开推导
+&gt; 设一条边长为 $x$ 厘米，则另一条边长为 $10-x$ 厘米，且 $0&lt;x&lt;10$。
+&gt;
+&gt; $$
+&gt; \begin{aligned}
+&gt; S &amp;= x(10-x) \\
+&gt;   &amp;= 25-(x-5)^2 \\
+&gt;   &amp;\leq 25
+&gt; \end{aligned}
+&gt; $$
+&gt;
+&gt; 等号在 $x=5$ 时成立，最大面积为 $25\,\mathrm{cm}^2$。
+
+## 结论
+
+周长固定的长方形中，正方形的面积最大。 ^max-area
+
+## 再练一次
+
+- [ ] 如果周长是 32 厘米，最大面积是多少？
+- [ ] 如果周长是 $P$，能否写出最大面积的通式？
+</code></pre></div></div>
+<blockquote>
+<p>[!success]- 核对两道练习<br>
+周长是 32 厘米时，正方形边长为 8 厘米，最大面积为 64 平方厘米。</p>
+<p>一般地，设周长为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P&gt;0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>，一条边长为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>，其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>x</mi><mo>&lt;</mo><mi>P</mi><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">0&lt;x&lt;P/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mord">/2</span></span></span></span>。</p>
+<p class='katex-block'><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>S</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>x</mi><mrow><mo fence="true">(</mo><mfrac><mi>P</mi><mn>2</mn></mfrac><mo>−</mo><mi>x</mi><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><msup><mi>P</mi><mn>2</mn></msup><mn>16</mn></mfrac><mo>−</mo><msup><mrow><mo fence="true">(</mo><mi>x</mi><mo>−</mo><mfrac><mi>P</mi><mn>4</mn></mfrac><mo fence="true">)</mo></mrow><mn>2</mn></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+S &amp;= x\left(\frac{P}{2}-x\right) \\
+  &amp;= \frac{P^2}{16}-\left(x-\frac{P}{4}\right)^2
+\end{aligned}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:5.3041em;vertical-align:-2.402em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.902em;"><span style="top:-5.106em;"><span class="pstrut" style="height:3.654em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span></span></span><span style="top:-2.202em;"><span class="pstrut" style="height:3.654em;"></span><span class="mord"></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2.402em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.902em;"><span style="top:-5.106em;"><span class="pstrut" style="height:3.654em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">x</span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span></span></span><span style="top:-2.202em;"><span class="pstrut" style="height:3.654em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4911em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">16</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="minner"><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">4</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:1.654em;"><span style="top:-3.9029em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2.402em;"><span></span></span></span></span></span></span></span></span></span></span></span></p>
+<p>当 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>P</mi><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">x=P/4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mord">/4</span></span></span></span> 时，最大面积为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mn>2</mn></msup><mi mathvariant="normal">/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">P^2/16</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/16</span></span></span></span>。</p>
+</blockquote>
+<h3 data-heading-level="2">从笔记到博客</h3>
+<p>同一个 <code>.md</code> 文件在不同阅读器里可能显示得不一样。下面按本项目当前的 Markdown 渲染方式整理，方便以后把笔记改成文章。</p>
+<table>
+<thead>
+<tr>
+<th>Obsidian 写法</th>
+<th>在这个博客里怎么处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>标题、列表、引用、表格</td>
+<td>可以沿用。段内换行按一次回车，段落间留一个空行</td>
+</tr>
+<tr>
+<td><code>$…$</code> 和 <code>$$…$$</code></td>
+<td>常用公式可以沿用。复杂命令要用 KaTeX 预览核对</td>
+</tr>
+<tr>
+<td><code>[[#证明]]</code></td>
+<td>可直接跳到本文同名小节</td>
+</tr>
+<tr>
+<td><code>[[笔记名#标题]]</code></td>
+<td>跨文章目标要换成已登记的文章标题或 ID</td>
+</tr>
+<tr>
+<td><code>![[笔记名#证明]]</code>、<code>#^max-area</code></td>
+<td>把需要的段落写进正文，或改成小节链接</td>
+</tr>
+<tr>
+<td><code>![[media/attachments/草稿.png|400]]</code></td>
+<td>可沿用，核对实际文件名、大小写和路径</td>
+</tr>
+<tr>
+<td><code>![[练习册.pdf#page=3]]</code></td>
+<td>改用完整的站内 PDF 路径，另在正文注明页码</td>
+</tr>
+<tr>
+<td><code>[!hint]-</code> 等提示框</td>
+<td>改成普通引用或小标题，折叠效果不会保留</td>
+</tr>
+<tr>
+<td><code>==高亮==</code>、<code>%%批注%%</code></td>
+<td>高亮可换成加粗。发布前删掉不希望公开的批注</td>
+</tr>
+<tr>
+<td>任务列表、脚注</td>
+<td>任务框会保留方括号。脚注可改成正文括注或文末说明</td>
+</tr>
+<tr>
+<td>YAML 属性</td>
+<td>按<a href="./README.md#%E5%86%99%E5%8D%9A%E5%AE%A2" target="_blank" rel="noopener noreferrer">项目写作说明</a>整理文章信息，复习状态等私人字段可移除</td>
+</tr>
+</tbody>
+</table>
+<h3 data-heading-level="2">常见问题</h3>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>先检查什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>##标题</code> 原样显示</td>
+<td>在 <code>##</code> 后补一个半角空格</td>
+</tr>
+<tr>
+<td>两行文字连在一起</td>
+<td>检查“严格换行”设置，确认是要换行还是分段</td>
+</tr>
+<tr>
+<td>文字突然变成大标题</td>
+<td>看下一行有没有紧贴文字的 <code>---</code></td>
+</tr>
+<tr>
+<td>子列表跑到了外面</td>
+<td>子项标记是否对齐父项正文</td>
+</tr>
+<tr>
+<td>后半篇全是等宽字体</td>
+<td>结束围栏的符号和长度是否匹配</td>
+</tr>
+<tr>
+<td>表格多出一列</td>
+<td>双链别名里的竖线是否写成 <code>|</code></td>
+</tr>
+<tr>
+<td>公式显示为美元符号</td>
+<td>去掉外层反引号，检查成对的 <code>$</code> 和花括号</td>
+</tr>
+<tr>
+<td>提示框不能折叠</td>
+<td><code>-</code> 要紧贴 <code>]</code>，并在 Obsidian 阅读视图中查看</td>
+</tr>
+<tr>
+<td>双链打开了新笔记</td>
+<td>检查文件名，用 <code>[[</code> 从现有候选中重新选择</td>
+</tr>
+<tr>
+<td>模板仍显示花括号</td>
+<td>使用“插入模板”命令，让插件替换变量</td>
+</tr>
+</tbody>
+</table>
+<p><a href="#%E8%AF%AD%E6%B3%95%E7%B4%A2%E5%BC%95">回到语法索引</a> · <a href="https://help.obsidian.md/advanced-syntax" target="_blank" rel="noopener noreferrer">查看 Obsidian 进阶语法</a></p>
+</article>
+    <section id="comments" aria-labelledby="comments-title" hidden>
+      <h2 id="comments-title">评论</h2>
+      <div class="giscus"></div>
+      <p role="status" hidden>评论暂时无法加载，请稍后刷新或前往 <a href="https://github.com/Le1sure7/Le1sure7.github.io/discussions" target="_blank" rel="noopener noreferrer">GitHub 讨论区</a>。</p>
+    </section>
+    <p class="visually-hidden" id="copy-status" role="status"></p>
+  </main>
+  <script type="application/json" id="post-data">[{"id":"markdown-reference","title":"Markdown 学习与速查手册","date":"2026-12-25","category":"技术","tags":["AIGC","未审查"],"summary":"用一道数学题练习 Markdown、公式和 Obsidian 写法。","minutes":15}]</script>
+
+  <footer><a class="github-profile" target="_blank" rel="noopener noreferrer" href="https://github.com/Le1sure7" aria-label="Le1sure7_7 的 GitHub 主页" title="Le1sure7_7 的 GitHub 主页"><svg class="github-mark" viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>Le1sure7_7</span></a></footer>
+</body></html>

@@ -10,7 +10,8 @@
   <script src="theme.js?v={{ site.Params.version }}"></script><link rel="stylesheet" href="style.css?v={{ site.Params.version }}">
   {{ if not .IsHome -}}<link rel="stylesheet" href="vendor/katex.css?v={{ site.Params.version }}">
   <script defer src="music-player.js?v={{ site.Params.version }}"></script>
-  {{ if .Params.haspdf }}<script defer src="pdf-viewer.js?v={{ site.Params.version }}"></script>{{ end }}
+{{- if .Params.haspdf }}
+  <script defer src="pdf-viewer.js?v={{ site.Params.version }}"></script>{{ end }}
   {{ end -}}
   <script defer src="article.js?v={{ site.Params.version }}"></script>
   <script defer src="app.js?v={{ site.Params.version }}"></script>

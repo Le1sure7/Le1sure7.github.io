@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta name="author" content="Le1SurE7_7">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CUDA Reference：常用函数与核函数实现 · Le1SurE7_7's Blog</title>
+  <meta name="description" content="按用途查阅 CUDA 函数、显存、同步与核函数示例。">
+  <link rel="canonical" href="https://le1sure7.github.io/cuda-reference.html">
+  <script src="theme.js?v=20261225-4"></script><link rel="stylesheet" href="style.css?v=20261225-4">
+  <link rel="stylesheet" href="vendor/katex.css?v=20261225-4">
+  <script defer src="music-player.js?v=20261225-4"></script>
+  <script defer src="article.js?v=20261225-4"></script>
+  <script defer src="app.js?v=20261225-4"></script>
+</head>
+<body>
+  <header class="cover article-cover" id="top">
+    <nav class="topbar" aria-label="站点导航">
+      <details class="menu"><summary aria-label="打开导航"><i aria-hidden="true">☰</i></summary><div class="menu-links"><a href="./index.html?v=20261225-4">首页</a><a href="./index.html?v=20261225-4#journal">我的博客</a><a href="#story">阅读本文</a><button type="button" data-auto-theme>跟随时间</button><button type="button" data-force-refresh>强制刷新网页</button></div></details>
+      <a class="back" href="./index.html?v=20261225-4#journal">返回博客</a>
+      <button class="theme-toggle" type="button" hidden data-toggle-theme aria-label="切换主题"><img class="emoji" alt="" width="21" height="21"></button>
+    </nav>
+    <div class="petals" aria-hidden="true"></div>
+    <div class="cover-copy"><h1 id="cover-title">CUDA Reference：常用函数与核函数实现</h1>
+      <p class="cover-subtitle" id="post-title-en" lang="en" hidden></p>
+      <p class="cover-subtitle" id="post-meta">2026-12-25　·　约 12 分钟阅读</p>
+    </div>
+    <button class="shuffle-wallpaper" type="button" data-shuffle-wallpaper hidden title="随机切换当前主题的壁纸">换壁纸</button>
+    <a class="descend" href="#story">阅读正文<i aria-hidden="true"></i></a>
+  </header>
+
+  <main class="reader" id="story" tabindex="-1">
+    <a class="return" href="./index.html?v=20261225-4#journal">← 返回博客</a>
+    <div id="article-details" class="article-details" hidden></div>
+    <details class="article-contents" id="contents" open hidden>
+      <summary>文章目录</summary>
+      <nav aria-label="文章目录"><ol></ol></nav>
+    </details>
+    <article><blockquote>
+<p><strong>AIGC · 未审查</strong>：本文由 AI 生成，未经人工审查。</p>
+</blockquote>
+<p>配套教程是 <a href="./cuda-intro.html">CUDA 入门</a>。这篇按用途查阅。要解决具体问题，可以在编辑器里按 <code>Ctrl + F</code> 搜索表中的函数名，或从 Obsidian 大纲跳到对应条目。</p>
+<table>
+<thead>
+<tr>
+<th>我想做什么</th>
+<th>查找</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>看有几张卡、每块能开多少线程</td>
+<td><code>cudaGetDeviceCount</code>、<code>cudaGetDeviceProperties</code></td>
+</tr>
+<tr>
+<td>申请显存、初始化、释放</td>
+<td><code>cudaMalloc</code>、<code>cudaMemset</code>、<code>cudaFree</code></td>
+</tr>
+<tr>
+<td>在 CPU 和 GPU 之间传数据</td>
+<td><code>cudaMemcpy</code>、<code>cudaMemcpyAsync</code></td>
+</tr>
+<tr>
+<td>确认哪一步出错</td>
+<td><code>cudaGetLastError</code>、<code>cudaPeekAtLastError</code>、<code>cudaGetErrorString</code></td>
+</tr>
+<tr>
+<td>等待计算完成</td>
+<td><code>cudaDeviceSynchronize</code>、<code>cudaStreamSynchronize</code></td>
+</tr>
+<tr>
+<td>让主机传输与计算有机会重叠</td>
+<td><code>cudaMallocHost</code>、<code>cudaStreamCreate</code></td>
+</tr>
+<tr>
+<td>测量核函数耗时</td>
+<td><code>cudaEventRecord</code>、<code>cudaEventElapsedTime</code></td>
+</tr>
+<tr>
+<td>在不同线程之间协作</td>
+<td><code>__syncthreads</code>、<code>atomicAdd</code></td>
+</tr>
+<tr>
+<td>直接读代码</td>
+<td><code>saxpyStride</code>、<code>transpose</code>、<code>sumAtomic</code>、<code>sumBlocks</code></td>
+</tr>
+</tbody>
+</table>
+<h3 data-heading-level="2">读签名之前</h3>
+<p>以下以 CUDA C++ 的 <code>#include &lt;cuda_runtime.h&gt;</code> 为入口。签名为便于查阅的常用形式，省略调用约定、部分限定符和其他重载。返回 <code>cudaError_t</code> 的函数以 <code>cudaSuccess</code> 表示成功。文中的 <code>CUDA_CHECK</code> 来自入门篇，设备代码不调用这个主机宏。</p>
+<ul>
+<li><strong>主机端示例</strong>沿用入门篇的 <code>n</code>、<code>bytes</code>、<code>x</code>、<code>y</code>、<code>d_x</code>、<code>d_y</code>。各条目可以独立阅读，不能把所有示例依次粘贴进同一个作用域。</li>
+<li><strong>设备端示例</strong>给出可放在 <code>main</code> 之前的函数定义。<code>__global__</code> 函数通过 <code>&lt;&lt;&lt;...&gt;&gt;&gt;</code> 启动，返回类型为 <code>void</code>。<code>__device__</code> 函数由设备代码直接调用，可以返回值。</li>
+<li><strong>实现范围</strong>包括自己能写的核函数和主机调用代码。<code>cudaMalloc</code> 等运行时接口按公开语义讲解，底层驱动如何分配内存由具体实现决定。</li>
+</ul>
+<h3 data-heading-level="2">1. 设备与内存</h3>
+<h4 data-heading-level="3">cudaGetDeviceCount / cudaGetDevice / cudaGetDeviceProperties</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs"><span class="hljs-function">cudaError_t <span class="hljs-title">cudaGetDeviceCount</span><span class="hljs-params">(<span class="hljs-type">int</span>* count)</span></span>;
+<span class="hljs-function">cudaError_t <span class="hljs-title">cudaGetDevice</span><span class="hljs-params">(<span class="hljs-type">int</span>* device)</span></span>;
+<span class="hljs-function">cudaError_t <span class="hljs-title">cudaGetDeviceProperties</span><span class="hljs-params">(cudaDeviceProp* prop, <span class="hljs-type">int</span> device)</span></span>;
+</code></pre></div></div>
+<p><strong>参数和结果</strong>　前两个函数通过指针分别写回可用设备数和当前设备编号。第三个把编号对应的属性写入 <code>*prop</code>。设备编号从 0 开始。查询数目失败时先检查错误码，不要继续使用未写入的值。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9</span><pre><code class="hljs"><span class="hljs-type">int</span> count = <span class="hljs-number">0</span>, id = <span class="hljs-number">0</span>;
+cudaDeviceProp prop{};
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaGetDeviceCount</span>(&amp;count));
+<span class="hljs-keyword">if</span> (count == <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> EXIT_FAILURE;
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaGetDevice</span>(&amp;id));
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaGetDeviceProperties</span>(&amp;prop, id));
+std::<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%s, SMs=%d, warp=%d, max threads/block=%d\n&quot;</span>,
+            prop.name, prop.multiProcessorCount,
+            prop.warpSize, prop.maxThreadsPerBlock);
+</code></pre></div></div>
+<p><code>maxThreadsPerBlock</code> 是设备上限。具体核函数还受寄存器、共享内存及各维度上限约束。二维块 <code>dim3(16, 16)</code> 共 256 个线程。</p>
+<p><a href="https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__DEVICE.html" target="_blank" rel="noopener noreferrer">官方参考 · Device Management</a></p>
+<h4 data-heading-level="3">cudaMalloc / cudaFree</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2</span><pre><code class="hljs"><span class="hljs-function">cudaError_t <span class="hljs-title">cudaMalloc</span><span class="hljs-params">(<span class="hljs-type">void</span>** devPtr, <span class="hljs-type">size_t</span> size)</span></span>;
+<span class="hljs-function">cudaError_t <span class="hljs-title">cudaFree</span><span class="hljs-params">(<span class="hljs-type">void</span>* devPtr)</span></span>;
+</code></pre></div></div>
+<p><strong>参数和结果</strong>　<code>size</code> 以字节计。分配成功后，函数把显存地址写入 <code>*devPtr</code>，内容尚未初始化。C++ 的类型化重载允许下例直接传 <code>float**</code>。释放时传回原始设备指针。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5</span><pre><code class="hljs"><span class="hljs-type">float</span>* p = <span class="hljs-literal">nullptr</span>;
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaMalloc</span>(&amp;p, <span class="hljs-number">256</span> * <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">float</span>)));
+<span class="hljs-comment">// 在这里使用 p</span>
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaFree</span>(p));
+p = <span class="hljs-literal">nullptr</span>;
+</code></pre></div></div>
+<p><strong>为什么多一个星号？</strong> 调用者手里有变量 <code>p</code>，函数要修改它，就要拿到 <code>&amp;p</code>。如果已经有 <code>p</code>，只是要修改显存内容，传 <code>p</code> 即可。不要对 <code>p + 1</code> 调用 <code>cudaFree</code>，也不要混用 <code>delete[]</code>。</p>
+<h4 data-heading-level="3">cudaMemset</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs"><span class="hljs-function">cudaError_t <span class="hljs-title">cudaMemset</span><span class="hljs-params">(<span class="hljs-type">void</span>* devPtr, <span class="hljs-type">int</span> value, <span class="hljs-type">size_t</span> count)</span></span>;
+</code></pre></div></div>
+<p><strong>效果</strong>　把从 <code>devPtr</code> 开始的 <code>count</code> 个字节逐字节填为 <code>value</code> 的低 8 位。它适合把本例的浮点数组清零。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs"><span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaMemset</span>(d_y, <span class="hljs-number">0</span>, n * <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">float</span>)));
+</code></pre></div></div>
+<p><strong>易错点</strong>　把 0 改为 1，每个 32 位元素会得到位模式 <code>0x01010101</code>。单精度的 <code>1.0f</code> 是 <code>0x3f800000</code>。想填一整列 1，可以上传已初始化的主机数组，或写一个逐元素赋值的核函数。</p>
+<h4 data-heading-level="3">cudaMemcpy / cudaMemcpyAsync</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4</span><pre><code class="hljs"><span class="hljs-function">cudaError_t <span class="hljs-title">cudaMemcpy</span><span class="hljs-params">(<span class="hljs-type">void</span>* dst, <span class="hljs-type">const</span> <span class="hljs-type">void</span>* src, <span class="hljs-type">size_t</span> count,
+                       cudaMemcpyKind kind)</span></span>;
+<span class="hljs-function">cudaError_t <span class="hljs-title">cudaMemcpyAsync</span><span class="hljs-params">(<span class="hljs-type">void</span>* dst, <span class="hljs-type">const</span> <span class="hljs-type">void</span>* src, <span class="hljs-type">size_t</span> count,
+                            cudaMemcpyKind kind, cudaStream_t stream = <span class="hljs-number">0</span>)</span></span>;
+</code></pre></div></div>
+<p><strong>参数</strong>　<code>dst</code> 是目标，<code>src</code> 是来源，<code>count</code> 是字节数。两段内存不能重叠。<code>kind</code> 要与指针的实际位置一致。</p>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>kind</th>
+<th>前两个实参示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主机 → 设备</td>
+<td><code>cudaMemcpyHostToDevice</code></td>
+<td><code>d_x, x.data()</code></td>
+</tr>
+<tr>
+<td>设备 → 主机</td>
+<td><code>cudaMemcpyDeviceToHost</code></td>
+<td><code>y.data(), d_y</code></td>
+</tr>
+<tr>
+<td>设备 → 设备</td>
+<td><code>cudaMemcpyDeviceToDevice</code></td>
+<td><code>d_y, d_x</code></td>
+</tr>
+</tbody>
+</table>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs"><span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaMemcpy</span>(d_x, x.<span class="hljs-built_in">data</span>(), bytes, cudaMemcpyHostToDevice));
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaMemcpy</span>(d_y, d_x, bytes, cudaMemcpyDeviceToDevice));
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaMemcpy</span>(y.<span class="hljs-built_in">data</span>(), d_y, bytes, cudaMemcpyDeviceToHost));
+</code></pre></div></div>
+<p><strong>完成条件</strong>　这里最后一次复制返回后，CPU 可以读取 <code>y</code>。异步版本把工作提交到指定流，返回成功时复制可能仍在进行。主机缓冲区的生命周期要覆盖整个传输过程。普通可分页内存可能触发暂存或阻塞，不能仅凭函数名推断主机何时返回。</p>
+<p><a href="https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__MEMORY.html" target="_blank" rel="noopener noreferrer">官方参考 · Memory Management</a> · <a href="https://docs.nvidia.com/cuda/cuda-runtime-api/api-sync-behavior.html" target="_blank" rel="noopener noreferrer">各方向的同步语义</a></p>
+<h3 data-heading-level="2">2. 错误与执行顺序</h3>
+<h4 data-heading-level="3">cudaGetLastError / cudaPeekAtLastError / cudaGetErrorString</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs"><span class="hljs-function">cudaError_t <span class="hljs-title">cudaGetLastError</span><span class="hljs-params">()</span></span>;
+<span class="hljs-function">cudaError_t <span class="hljs-title">cudaPeekAtLastError</span><span class="hljs-params">()</span></span>;
+<span class="hljs-function"><span class="hljs-type">const</span> <span class="hljs-type">char</span>* <span class="hljs-title">cudaGetErrorString</span><span class="hljs-params">(cudaError_t error)</span></span>;
+</code></pre></div></div>
+<p><strong>返回值</strong>　前两个读取当前主机线程在相应运行时实例中的最近错误。<code>Get</code> 读取后将记录重置为 <code>cudaSuccess</code>，<code>Peek</code> 保留记录。<code>cudaGetErrorString</code> 返回描述该错误的字符串，无需手动释放。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs">saxpy&lt;&lt;&lt;blocks, threads&gt;&gt;&gt;(a, d_x, d_y, n);
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaGetLastError</span>());
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaDeviceSynchronize</span>());
+</code></pre></div></div>
+<p><strong>诊断</strong>　启动配置无效常能在第一处检查发现，执行时的非法地址可能到第二处才暴露。异步错误也可能在后续接口返回。逐次检查每个 API 的返回值，才能缩小排查范围。清空错误记录不会修复越界访问。</p>
+<p><a href="https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__ERROR.html" target="_blank" rel="noopener noreferrer">官方参考 · Error Handling</a></p>
+<h4 data-heading-level="3">cudaDeviceSynchronize / cudaStreamSynchronize</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2</span><pre><code class="hljs"><span class="hljs-function">cudaError_t <span class="hljs-title">cudaDeviceSynchronize</span><span class="hljs-params">()</span></span>;
+<span class="hljs-function">cudaError_t <span class="hljs-title">cudaStreamSynchronize</span><span class="hljs-params">(cudaStream_t stream)</span></span>;
+</code></pre></div></div>
+<p><strong>等待范围</strong>　前者让主机等待当前设备此前提交的工作，后者只要求指定流中此前提交的工作完成。两者都应检查返回值。</p>
+<p>同一条流中先提交 A 再提交 B，B 可以使用 A 的计算结果。若 A 和 B 在不同的独立流里，需要显式建立依赖，例如在 A 后记录一个事件，再让 B 所在的流通过 <code>cudaStreamWaitEvent</code> 等待它。</p>
+<h4 data-heading-level="3">cudaMallocHost / cudaFreeHost / cudaStreamCreate / cudaStreamDestroy</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4</span><pre><code class="hljs"><span class="hljs-function">cudaError_t <span class="hljs-title">cudaMallocHost</span><span class="hljs-params">(<span class="hljs-type">void</span>** ptr, <span class="hljs-type">size_t</span> size)</span></span>;
+<span class="hljs-function">cudaError_t <span class="hljs-title">cudaFreeHost</span><span class="hljs-params">(<span class="hljs-type">void</span>* ptr)</span></span>;
+<span class="hljs-function">cudaError_t <span class="hljs-title">cudaStreamCreate</span><span class="hljs-params">(cudaStream_t* stream)</span></span>;
+<span class="hljs-function">cudaError_t <span class="hljs-title">cudaStreamDestroy</span><span class="hljs-params">(cudaStream_t stream)</span></span>;
+</code></pre></div></div>
+<p><strong>用途</strong>　前两个管理页锁定主机内存，后两个管理流。页锁定内存适合反复用于异步传输，申请成本和系统资源占用都要考虑。</p>
+<p><strong>示例</strong>　用这一段替换入门篇从两次上传到结果下载的部分，保留 <code>d_x</code> 和 <code>d_y</code> 的分配与释放。<code>h</code> 由页锁定内存分配，先存输入 <code>y</code>，最后接收结果。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</span><pre><code class="hljs">cudaStream_t s;
+<span class="hljs-type">float</span>* h = <span class="hljs-literal">nullptr</span>;
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaStreamCreate</span>(&amp;s));
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaMallocHost</span>(&amp;h, bytes));
+<span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; ++i) h[i] = y[i];
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaMemcpyAsync</span>(d_x, x.<span class="hljs-built_in">data</span>(), bytes, cudaMemcpyHostToDevice, s));
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaMemcpyAsync</span>(d_y, h, bytes, cudaMemcpyHostToDevice, s));
+saxpy&lt;&lt;&lt;(n + <span class="hljs-number">255</span>) / <span class="hljs-number">256</span>, <span class="hljs-number">256</span>, <span class="hljs-number">0</span>, s&gt;&gt;&gt;(a, d_x, d_y, n);
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaGetLastError</span>());
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaMemcpyAsync</span>(h, d_y, bytes, cudaMemcpyDeviceToHost, s));
+<span class="hljs-comment">// CPU 可以在这里处理与这些缓冲区无关的任务</span>
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaStreamSynchronize</span>(s));
+<span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; ++i) y[i] = h[i];
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaFreeHost</span>(h));
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaStreamDestroy</span>(s));
+</code></pre></div></div>
+<p><code>&lt;&lt;&lt;网格, 块, 动态共享内存字节数, 流&gt;&gt;&gt;</code> 中的 0 表示不额外申请动态共享内存。这里 <code>x.data()</code> 仍来自普通 <code>vector</code>，第一次上传可能阻塞主机。单流例子演示的是顺序和生命周期。想让不同批次的传输和计算重叠，需要独立缓冲区、合适的流和支持并发的设备，再用性能工具确认。</p>
+<p><a href="https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__STREAM.html" target="_blank" rel="noopener noreferrer">官方参考 · Stream Management</a> · <a href="https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/asynchronous-execution.html" target="_blank" rel="noopener noreferrer">异步执行</a></p>
+<h3 data-heading-level="2">3. 计时</h3>
+<h4 data-heading-level="3">cudaEventRecord / cudaEventElapsedTime</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5</span><pre><code class="hljs"><span class="hljs-function">cudaError_t <span class="hljs-title">cudaEventCreate</span><span class="hljs-params">(cudaEvent_t* event)</span></span>;
+<span class="hljs-function">cudaError_t <span class="hljs-title">cudaEventRecord</span><span class="hljs-params">(cudaEvent_t event, cudaStream_t stream = <span class="hljs-number">0</span>)</span></span>;
+<span class="hljs-function">cudaError_t <span class="hljs-title">cudaEventSynchronize</span><span class="hljs-params">(cudaEvent_t event)</span></span>;
+<span class="hljs-function">cudaError_t <span class="hljs-title">cudaEventElapsedTime</span><span class="hljs-params">(<span class="hljs-type">float</span>* ms, cudaEvent_t start, cudaEvent_t end)</span></span>;
+<span class="hljs-function">cudaError_t <span class="hljs-title">cudaEventDestroy</span><span class="hljs-params">(cudaEvent_t event)</span></span>;
+</code></pre></div></div>
+<p><strong>参数与单位</strong>　<code>cudaEventCreate</code> 写回事件句柄，<code>cudaEventRecord</code> 将记录事件的操作放进流，CPU 调用它的时刻与 GPU 实际记录的时刻有差别。<code>cudaEventSynchronize</code> 等待这个事件完成。用完后调用 <code>cudaEventDestroy</code> 释放资源。</p>
+<p><code>cudaEventElapsedTime</code> 的返回值是错误码，毫秒数写入 <code>*ms</code>。两个事件都要启用计时且已完成。</p>
+<p><strong>示例</strong>　在入门篇完成结果下载后、释放显存前插入。主机上的 <code>y</code> 保留首次计算结果。后面的重复计算会改变设备上的 <code>d_y</code>，不要再用它验证单次运算。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</span><pre><code class="hljs"><span class="hljs-keyword">constexpr</span> <span class="hljs-type">int</span> repeats = <span class="hljs-number">100</span>;
+cudaEvent_t start, stop;
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaEventCreate</span>(&amp;start));
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaEventCreate</span>(&amp;stop));
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaEventRecord</span>(start));
+<span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> k = <span class="hljs-number">0</span>; k &lt; repeats; ++k) {
+    saxpy&lt;&lt;&lt;blocks, threads&gt;&gt;&gt;(a, d_x, d_y, n);
+    <span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaGetLastError</span>());
+}
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaEventRecord</span>(stop));
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaEventSynchronize</span>(stop));
+<span class="hljs-type">float</span> ms = <span class="hljs-number">0</span>;
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaEventElapsedTime</span>(&amp;ms, start, stop));
+std::<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;mean = %.6f ms\n&quot;</span>, ms / repeats);
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaEventDestroy</span>(stop));
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaEventDestroy</span>(start));
+</code></pre></div></div>
+<p>这段测量覆盖两个事件之间的 GPU 时间。很短的核函数可能受到主机提交间隙或其他流的干扰。可增大数组，重复多组并记录中位数。</p>
+<p><a href="https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__EVENT.html" target="_blank" rel="noopener noreferrer">官方参考 · Event Management</a></p>
+<h3 data-heading-level="2">4. 核函数实现</h3>
+<h4 data-heading-level="3">saxpyStride：让一个线程处理多项</h4>
+<p><strong>输入输出</strong>　<code>x</code> 和 <code>y</code> 是互不重叠的设备数组，均有 <code>n</code> 项。每个线程从自己的全局编号出发，每轮向后跳过整个网格的线程数。这里也把单个元素的运算拆成了一个 <code>__device__</code> 函数。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</span><pre><code class="hljs"><span class="hljs-function">__device__ <span class="hljs-type">float</span> <span class="hljs-title">axpyValue</span><span class="hljs-params">(<span class="hljs-type">float</span> a, <span class="hljs-type">float</span> x, <span class="hljs-type">float</span> y)</span> </span>{
+    <span class="hljs-keyword">return</span> a * x + y;
+}
+
+<span class="hljs-function">__global__ <span class="hljs-type">void</span> <span class="hljs-title">saxpyStride</span><span class="hljs-params">(<span class="hljs-type">float</span> a, <span class="hljs-type">const</span> <span class="hljs-type">float</span>* x, <span class="hljs-type">float</span>* y, <span class="hljs-type">size_t</span> n)</span> </span>{
+    <span class="hljs-type">size_t</span> first = <span class="hljs-built_in">size_t</span>(blockIdx.x) * blockDim.x + threadIdx.x;
+    <span class="hljs-type">size_t</span> stride = <span class="hljs-built_in">size_t</span>(gridDim.x) * blockDim.x;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">size_t</span> i = first; i &lt; n; i += stride) {
+        y[i] = <span class="hljs-built_in">axpyValue</span>(a, x[i], y[i]);
+    }
+}
+</code></pre></div></div>
+<p><strong>调用</strong>　把入门篇的启动语句换成 <code>saxpyStride&lt;&lt;&lt;2, 256&gt;&gt;&gt;(a, d_x, d_y, n);</code>，保留后面的错误检查。此时步长为 512，线程 0 处理 0 和 512，线程 490 处理 490 和 1002，线程 491 只处理 491。</p>
+<p><strong>为什么没有重复？</strong> 每个下标除以 512 的余数唯一，这个余数就是负责它的线程编号。每一轮里相邻线程仍然访问相邻地址，有利于合并访存。</p>
+<h4 data-heading-level="3">transpose：二维矩阵转置</h4>
+<p><strong>输入输出</strong>　输入是连续、按行存储的 <code>rows × cols</code> 矩阵。输出尺寸为 <code>cols × rows</code>，必须另分配同样大小的缓冲区。输入坐标 <code>(r, c)</code> 对应输出坐标 <code>(c, r)</code>。行跨度也从 <code>cols</code> 变成了 <code>rows</code>。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7</span><pre><code class="hljs"><span class="hljs-function">__global__ <span class="hljs-type">void</span> <span class="hljs-title">transpose</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">float</span>* src, <span class="hljs-type">float</span>* dst, <span class="hljs-type">int</span> rows, <span class="hljs-type">int</span> cols)</span> </span>{
+    <span class="hljs-type">int</span> c = blockIdx.x * blockDim.x + threadIdx.x;
+    <span class="hljs-type">int</span> r = blockIdx.y * blockDim.y + threadIdx.y;
+    <span class="hljs-keyword">if</span> (r &lt; rows &amp;&amp; c &lt; cols) {
+        dst[<span class="hljs-built_in">size_t</span>(c) * rows + r] = src[<span class="hljs-built_in">size_t</span>(r) * cols + c];
+    }
+}
+</code></pre></div></div>
+<p><strong>调用</strong>　假设 <code>d_src</code> 已上传，<code>d_dst</code> 已分配，两个维度均为正。网格的 x 维覆盖列，y 维覆盖行。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5</span><pre><code class="hljs"><span class="hljs-function">dim3 <span class="hljs-title">block</span><span class="hljs-params">(<span class="hljs-number">16</span>, <span class="hljs-number">16</span>)</span></span>;
+<span class="hljs-function">dim3 <span class="hljs-title">grid</span><span class="hljs-params">((cols + <span class="hljs-number">15</span>) / <span class="hljs-number">16</span>, (rows + <span class="hljs-number">15</span>) / <span class="hljs-number">16</span>)</span></span>;
+transpose&lt;&lt;&lt;grid, block&gt;&gt;&gt;(d_src, d_dst, rows, cols);
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaGetLastError</span>());
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaDeviceSynchronize</span>());
+</code></pre></div></div>
+<p><strong>验算</strong>　用 2 行 3 列的数组，检查输出的连续存储顺序是否为 <code>1, 4, 2, 5, 3, 6</code>。只测方阵，写错行跨度也可能通过。</p>
+<div class="code-block plain-text"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><pre><code class="hljs">1 2 3       1 4
+4 5 6  →    2 5
+            3 6
+</code></pre></div></div>
+<p><strong>代价</strong>　每个元素读一次、写一次，额外使用一个输出矩阵。相邻线程连续读，但跨行写。优化练习可以让线程块先把一个小矩形读入共享内存，同步后换一组坐标写回。</p>
+<h4 data-heading-level="3">atomicAdd / sumAtomic：更新同一个结果</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs"><span class="hljs-function">__device__ <span class="hljs-type">float</span> <span class="hljs-title">atomicAdd</span><span class="hljs-params">(<span class="hljs-type">float</span>* address, <span class="hljs-type">float</span> val)</span></span>;
+</code></pre></div></div>
+<p><strong>语义</strong>　对同一个地址以原子方式完成读取、加法、写回，返回加之前的值。例如旧值为 5，加 3 后内存里是 8，函数返回 5。此处使用 <code>float</code> 重载，地址指向设备全局内存中的一个数。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4</span><pre><code class="hljs"><span class="hljs-function">__global__ <span class="hljs-type">void</span> <span class="hljs-title">sumAtomic</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">float</span>* x, <span class="hljs-type">float</span>* total, <span class="hljs-type">int</span> n)</span> </span>{
+    <span class="hljs-type">int</span> i = blockIdx.x * blockDim.x + threadIdx.x;
+    <span class="hljs-keyword">if</span> (i &lt; n) <span class="hljs-built_in">atomicAdd</span>(total, x[i]);
+}
+</code></pre></div></div>
+<p><strong>调用</strong>　放在入门篇的 SAXPY 完成之后、释放 <code>d_y</code> 之前。每次独立求和都要把累加器重置为 0。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8</span><pre><code class="hljs"><span class="hljs-type">float</span> *d_total = <span class="hljs-literal">nullptr</span>, total = <span class="hljs-number">0.0f</span>;
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaMalloc</span>(&amp;d_total, <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">float</span>)));
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaMemset</span>(d_total, <span class="hljs-number">0</span>, <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">float</span>)));
+sumAtomic&lt;&lt;&lt;blocks, threads&gt;&gt;&gt;(d_y, d_total, n);
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaGetLastError</span>());
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaMemcpy</span>(&amp;total, d_total, <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">float</span>), cudaMemcpyDeviceToHost));
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaFree</span>(d_total));
+std::<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;sum = %.0f\n&quot;</span>, total);
+</code></pre></div></div>
+<p><strong>限制</strong>　多个线程对同一地址的原子加不会丢掉某一次加法，但线程的先后顺序不固定。普通浮点数据因舍入可能出现末位差异。原子加也不能替代整个块的同步。</p>
+<h4 data-heading-level="3">__syncthreads / sumBlocks：共享内存归约</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs">__device__ <span class="hljs-type">void</span> __syncthreads();
+</code></pre></div></div>
+<p><strong>语义</strong>　同一个线程块里的线程在这里会合。屏障前的共享内存和全局内存访问对块内其他线程可见。它不能让不同块彼此等待。最稳妥的写法是让块内所有线程沿同样的控制流到达每一次屏障。</p>
+<p><strong>约定</strong>　下例固定用一维块 <code>&lt;&lt;&lt;..., 256&gt;&gt;&gt;</code>。共享数组有 256 个槽位，折半算法要求线程数是 2 的幂。<code>partial</code> 至少要能存下每块一个结果，不能与输入重叠。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</span><pre><code class="hljs"><span class="hljs-function">__global__ <span class="hljs-type">void</span> <span class="hljs-title">sumBlocks</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">float</span>* x, <span class="hljs-type">float</span>* partial, <span class="hljs-type">int</span> n)</span> </span>{
+    __shared__ <span class="hljs-type">float</span> buf[<span class="hljs-number">256</span>];
+    <span class="hljs-type">int</span> t = threadIdx.x;
+    <span class="hljs-type">int</span> i = blockIdx.x * blockDim.x + t;
+    buf[t] = (i &lt; n) ? x[i] : <span class="hljs-number">0.0f</span>;
+    __syncthreads();
+
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> step = <span class="hljs-number">128</span>; step &gt; <span class="hljs-number">0</span>; step /= <span class="hljs-number">2</span>) {
+        <span class="hljs-keyword">if</span> (t &lt; step) buf[t] += buf[t + step];
+        __syncthreads();
+    }
+    <span class="hljs-keyword">if</span> (t == <span class="hljs-number">0</span>) partial[blockIdx.x] = buf[<span class="hljs-number">0</span>];
+}
+</code></pre></div></div>
+<p>第一次屏障保证 <code>buf[128]</code> 已写好，线程 0 才能在第一轮读取它。第一轮之后的屏障保证线程 64 已算好 <code>buf[64]</code>，线程 0 才能在第二轮使用它。<code>if (t &lt; step)</code> 只包住加法，屏障留在外面。</p>
+<p><strong>两次启动算完整个数组</strong>　以下代码可以直接插到入门篇第一次 <code>cudaDeviceSynchronize()</code> 之后。适用于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><msup><mn>256</mn><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">1\le n\le 256^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">25</span><span class="mord"><span class="mord">6</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>。超过这个范围时，第二轮的一个块读不完所有部分和，需要继续分轮并交替使用两块缓冲区。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</span><pre><code class="hljs"><span class="hljs-keyword">static_assert</span>(n &gt; <span class="hljs-number">0</span> &amp;&amp; n &lt;= <span class="hljs-number">256</span> * <span class="hljs-number">256</span>, <span class="hljs-string">&quot;two passes only&quot;</span>);
+<span class="hljs-type">const</span> <span class="hljs-type">int</span> groups = (n + <span class="hljs-number">255</span>) / <span class="hljs-number">256</span>;
+<span class="hljs-type">float</span> *d_part = <span class="hljs-literal">nullptr</span>, *d_answer = <span class="hljs-literal">nullptr</span>;
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaMalloc</span>(&amp;d_part, groups * <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">float</span>)));
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaMalloc</span>(&amp;d_answer, <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">float</span>)));
+
+sumBlocks&lt;&lt;&lt;groups, <span class="hljs-number">256</span>&gt;&gt;&gt;(d_y, d_part, n);
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaGetLastError</span>());
+sumBlocks&lt;&lt;&lt;<span class="hljs-number">1</span>, <span class="hljs-number">256</span>&gt;&gt;&gt;(d_part, d_answer, groups);
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaGetLastError</span>());
+
+<span class="hljs-type">float</span> answer = <span class="hljs-number">0</span>;
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaMemcpy</span>(&amp;answer, d_answer, <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">float</span>), cudaMemcpyDeviceToHost));
+std::<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;sum = %.0f\n&quot;</span>, answer);
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaFree</span>(d_answer));
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaFree</span>(d_part));
+</code></pre></div></div>
+<p>同一条流会让第二次启动在第一次完成后执行。每块只负责输出自己的一个槽位，<code>d_part</code> 和 <code>d_answer</code> 都会被直接赋值，所以这里不用 <code>cudaMemset</code>。第二次调用的长度一定是 <code>groups</code>，传回原来的 <code>n</code> 会读取越界。</p>
+<p><strong>手算对照</strong>　入门篇的输出是 <code>1, 3, 5, …, 2005</code>。下标区间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>l</mi><mo separator="true">,</mo><mi>r</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[l,r)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">)</span></span></span></span> 内的和等于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>r</mi><mn>2</mn></msup><mo>−</mo><msup><mi>l</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">r^2-l^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>。</p>
+<table>
+<thead>
+<tr>
+<th>块编号</th>
+<th>输入下标（含两端）</th>
+<th style="text-align:right">有效项数</th>
+<th style="text-align:right">部分和</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0–255</td>
+<td style="text-align:right">256</td>
+<td style="text-align:right">65,536</td>
+</tr>
+<tr>
+<td>1</td>
+<td>256–511</td>
+<td style="text-align:right">256</td>
+<td style="text-align:right">196,608</td>
+</tr>
+<tr>
+<td>2</td>
+<td>512–767</td>
+<td style="text-align:right">256</td>
+<td style="text-align:right">327,680</td>
+</tr>
+<tr>
+<td>3</td>
+<td>768–1002</td>
+<td style="text-align:right">235</td>
+<td style="text-align:right">416,185</td>
+</tr>
+</tbody>
+</table>
+<p>第二轮的前 4 个线程读到这些数，剩下的 252 个线程写入 0，最终输出 <code>sum = 1006009</code>。可以在两次启动之间插入以下代码查看中间结果。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4</span><pre><code class="hljs"><span class="hljs-function">std::vector&lt;<span class="hljs-type">float</span>&gt; <span class="hljs-title">part</span><span class="hljs-params">(groups)</span></span>;
+<span class="hljs-built_in">CUDA_CHECK</span>(<span class="hljs-built_in">cudaMemcpy</span>(part.<span class="hljs-built_in">data</span>(), d_part, groups * <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">float</span>),
+                      cudaMemcpyDeviceToHost));
+<span class="hljs-keyword">for</span> (<span class="hljs-type">float</span> v : part) std::<span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%.0f\n&quot;</span>, v);
+</code></pre></div></div>
+<p><strong>如何选实现？</strong> <code>sumAtomic</code> 只有一次启动，每个输入元素都要更新同一个地址。<code>sumBlocks</code> 多了一次启动和部分和缓冲区，块内每轮只有一半线程做加法，最后由一个线程写出结果。可以用相同的输入和计时范围比较两版，把原子版的清零与分块版的第二次启动都计入，显存分配放在计时区间外。</p>
+<p>设备内建函数和内存模型可查 <a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html#synchronization-functions" target="_blank" rel="noopener noreferrer">CUDA C++ Programming Guide 的同步函数</a>、<a href="https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html#atomic-functions" target="_blank" rel="noopener noreferrer">原子函数</a> 和 <a href="https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html" target="_blank" rel="noopener noreferrer">Writing SIMT Kernels</a>。</p>
+</article>
+    <section id="comments" aria-labelledby="comments-title" hidden>
+      <h2 id="comments-title">评论</h2>
+      <div class="giscus"></div>
+      <p role="status" hidden>评论暂时无法加载，请稍后刷新或前往 <a href="https://github.com/Le1sure7/Le1sure7.github.io/discussions" target="_blank" rel="noopener noreferrer">GitHub 讨论区</a>。</p>
+    </section>
+    <p class="visually-hidden" id="copy-status" role="status"></p>
+  </main>
+  <script type="application/json" id="post-data">[{"id":"cuda-reference","title":"CUDA Reference：常用函数与核函数实现","date":"2026-12-25","category":"技术","tags":["AIGC","未审查"],"summary":"按用途查阅 CUDA 函数、显存、同步与核函数示例。","minutes":12}]</script>
+
+  <footer><a class="github-profile" target="_blank" rel="noopener noreferrer" href="https://github.com/Le1sure7" aria-label="Le1sure7_7 的 GitHub 主页" title="Le1sure7_7 的 GitHub 主页"><svg class="github-mark" viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>Le1sure7_7</span></a></footer>
+</body></html>

@@ -1,6 +1,12 @@
 // Author: Le1SurE7_7
 // 文章对应 library/<id>.md，从上到下为首页显示顺序。
 const libraryFiles = [
+  'markdown-reference',
+  'latex-reference',
+  'cuda-intro',
+  'cuda-reference',
+  'python-reference',
+  'rust-cpp-reference',
   'final-mock',
   'campus-zerotier-ssh',
   'music-2026-12-17',
