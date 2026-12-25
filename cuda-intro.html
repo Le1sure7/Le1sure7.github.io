@@ -6,17 +6,17 @@
   <title>CUDA 入门：把一行 C&#43;&#43; 循环交给 1,024 个线程 · Le1SurE7_7's Blog</title>
   <meta name="description" content="从 SAXPY 入门，学习线程索引、显存管理和并行归约。">
   <link rel="canonical" href="https://le1sure7.github.io/cuda-intro.html">
-  <script src="theme.js?v=20261225-4"></script><link rel="stylesheet" href="style.css?v=20261225-4">
-  <link rel="stylesheet" href="vendor/katex.css?v=20261225-4">
-  <script defer src="music-player.js?v=20261225-4"></script>
-  <script defer src="article.js?v=20261225-4"></script>
-  <script defer src="app.js?v=20261225-4"></script>
+  <script src="theme.js?v=20261225-5"></script><link rel="stylesheet" href="style.css?v=20261225-5">
+  <link rel="stylesheet" href="vendor/katex.css?v=20261225-5">
+  <script defer src="music-player.js?v=20261225-5"></script>
+  <script defer src="article.js?v=20261225-5"></script>
+  <script defer src="app.js?v=20261225-5"></script>
 </head>
 <body>
   <header class="cover article-cover" id="top">
     <nav class="topbar" aria-label="站点导航">
-      <details class="menu"><summary aria-label="打开导航"><i aria-hidden="true">☰</i></summary><div class="menu-links"><a href="./index.html?v=20261225-4">首页</a><a href="./index.html?v=20261225-4#journal">我的博客</a><a href="#story">阅读本文</a><button type="button" data-auto-theme>跟随时间</button><button type="button" data-force-refresh>强制刷新网页</button></div></details>
-      <a class="back" href="./index.html?v=20261225-4#journal">返回博客</a>
+      <details class="menu"><summary aria-label="打开导航"><i aria-hidden="true">☰</i></summary><div class="menu-links"><a href="./index.html?v=20261225-5">首页</a><a href="./index.html?v=20261225-5#journal">我的博客</a><a href="#story">阅读本文</a><button type="button" data-auto-theme>跟随时间</button><button type="button" data-force-refresh>强制刷新网页</button></div></details>
+      <a class="back" href="./index.html?v=20261225-5#journal">返回博客</a>
       <button class="theme-toggle" type="button" hidden data-toggle-theme aria-label="切换主题"><img class="emoji" alt="" width="21" height="21"></button>
     </nav>
     <div class="petals" aria-hidden="true"></div>
@@ -29,14 +29,14 @@
   </header>
 
   <main class="reader" id="story" tabindex="-1">
-    <a class="return" href="./index.html?v=20261225-4#journal">← 返回博客</a>
+    <a class="return" href="./index.html?v=20261225-5#journal">← 返回博客</a>
     <div id="article-details" class="article-details" hidden></div>
     <details class="article-contents" id="contents" open hidden>
       <summary>文章目录</summary>
       <nav aria-label="文章目录"><ol></ol></nav>
     </details>
     <article><blockquote>
-<p><strong>AIGC · 未审查</strong>：本文由 AI 生成，未经人工审查。</p>
+<p><strong>AIGC 提醒｜未审查</strong>：本文由 AI 生成，未经人工审查。</p>
 </blockquote>
 <p>有两个长度为 1,003 的向量，想把 <code>x</code> 的两倍加到 <code>y</code> 上。用 C++ 写，最重要的只有一行。</p>
 <div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">C++</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs"><span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; ++i) y[i] = <span class="hljs-number">2.0f</span> * x[i] + y[i];

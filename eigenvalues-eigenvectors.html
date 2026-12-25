@@ -6,17 +6,17 @@
   <title>从特征值和特征向量获得矩阵变化空间的性质 · Le1SurE7_7's Blog</title>
   <meta name="description" content="从实特征值的方向缩放出发，结合不变子空间理解矩阵对角化，以及共轭复特征值对应的平面旋转与缩放。">
   <link rel="canonical" href="https://le1sure7.github.io/eigenvalues-eigenvectors.html">
-  <script src="theme.js?v=20261225-4"></script><link rel="stylesheet" href="style.css?v=20261225-4">
-  <link rel="stylesheet" href="vendor/katex.css?v=20261225-4">
-  <script defer src="music-player.js?v=20261225-4"></script>
-  <script defer src="article.js?v=20261225-4"></script>
-  <script defer src="app.js?v=20261225-4"></script>
+  <script src="theme.js?v=20261225-5"></script><link rel="stylesheet" href="style.css?v=20261225-5">
+  <link rel="stylesheet" href="vendor/katex.css?v=20261225-5">
+  <script defer src="music-player.js?v=20261225-5"></script>
+  <script defer src="article.js?v=20261225-5"></script>
+  <script defer src="app.js?v=20261225-5"></script>
 </head>
 <body>
   <header class="cover article-cover" id="top">
     <nav class="topbar" aria-label="站点导航">
-      <details class="menu"><summary aria-label="打开导航"><i aria-hidden="true">☰</i></summary><div class="menu-links"><a href="./index.html?v=20261225-4">首页</a><a href="./index.html?v=20261225-4#journal">我的博客</a><a href="#story">阅读本文</a><button type="button" data-auto-theme>跟随时间</button><button type="button" data-force-refresh>强制刷新网页</button></div></details>
-      <a class="back" href="./index.html?v=20261225-4#journal">返回博客</a>
+      <details class="menu"><summary aria-label="打开导航"><i aria-hidden="true">☰</i></summary><div class="menu-links"><a href="./index.html?v=20261225-5">首页</a><a href="./index.html?v=20261225-5#journal">我的博客</a><a href="#story">阅读本文</a><button type="button" data-auto-theme>跟随时间</button><button type="button" data-force-refresh>强制刷新网页</button></div></details>
+      <a class="back" href="./index.html?v=20261225-5#journal">返回博客</a>
       <button class="theme-toggle" type="button" hidden data-toggle-theme aria-label="切换主题"><img class="emoji" alt="" width="21" height="21"></button>
     </nav>
     <div class="petals" aria-hidden="true"></div>
@@ -29,13 +29,16 @@
   </header>
 
   <main class="reader" id="story" tabindex="-1">
-    <a class="return" href="./index.html?v=20261225-4#journal">← 返回博客</a>
+    <a class="return" href="./index.html?v=20261225-5#journal">← 返回博客</a>
     <div id="article-details" class="article-details" hidden></div>
     <details class="article-contents" id="contents" open hidden>
       <summary>文章目录</summary>
       <nav aria-label="文章目录"><ol></ol></nav>
     </details>
-    <article><p>学习 <em>Section 5.1 - 5.3</em> 的时候一直在思考特征值和特征向量有什么意义，<strong>尤其是<em>PCA和特征值是有联系的话，特征值在空间中到底有什么意义</em></strong>。今天写作业的时候，有点顿悟了，写下这篇Blog来强化自己同时做一个记录、分享。希望对读者有所帮助吧。（*＾-＾*）</p>
+    <article><blockquote>
+<p><strong>AIGC 提醒</strong>：本文含 AI 生成内容，具体段落以正文中的 AIGC 标注为准。</p>
+</blockquote>
+<p>学习 <em>Section 5.1 - 5.3</em> 的时候一直在思考特征值和特征向量有什么意义，<strong>尤其是<em>PCA和特征值是有联系的话，特征值在空间中到底有什么意义</em></strong>。今天写作业的时候，有点顿悟了，写下这篇Blog来强化自己同时做一个记录、分享。希望对读者有所帮助吧。（*＾-＾*）</p>
 <ul>
 <li>写的时候已经大半夜（1点）了，为了防止睡觉后遗忘，熬夜写下这篇，若有错误，请指正。同时，中文术语不是很懂，如果有术语不准确也请谅解。 (●'◡'●)</li>
 </ul>
