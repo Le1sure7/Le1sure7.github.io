@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta name="author" content="Le1SurE7_7">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Git 使用指南与大厂协作规范 · Le1SurE7_7's Blog</title>
+  <meta name="description" content="从修复站内搜索的一个小问题开始，练习分支、提交、评审和回滚，对照腾讯、阿里云、Google、微软与 GitHub 的公开实践。">
+  <link rel="canonical" href="https://le1sure7.github.io/git-reference.html">
+  <script src="theme.js?v=20261226-2"></script><link rel="stylesheet" href="style.css?v=20261226-2">
+  <link rel="stylesheet" href="vendor/katex.css?v=20261226-2">
+  <script defer src="music-player.js?v=20261226-2"></script>
+  <script defer src="article.js?v=20261226-2"></script>
+  <script defer src="app.js?v=20261226-2"></script>
+</head>
+<body>
+  <header class="cover article-cover" id="top">
+    <nav class="topbar" aria-label="站点导航">
+      <details class="menu"><summary aria-label="打开导航"><i aria-hidden="true">☰</i></summary><div class="menu-links"><a href="./index.html?v=20261226-2">首页</a><a href="./index.html?v=20261226-2#journal">我的博客</a><a href="#story">阅读本文</a><button type="button" data-auto-theme>跟随时间</button><button type="button" data-force-refresh>强制刷新网页</button></div></details>
+      <a class="back" href="./index.html?v=20261226-2#journal">返回博客</a>
+      <button class="theme-toggle" type="button" hidden data-toggle-theme aria-label="切换主题"><img class="emoji" alt="" width="21" height="21"></button>
+    </nav>
+    <div class="petals" aria-hidden="true"></div>
+    <div class="cover-copy"><h1 id="cover-title">Git 使用指南与大厂协作规范</h1>
+      <p class="cover-subtitle" id="post-title-en" lang="en" hidden></p>
+      <p class="cover-subtitle" id="post-meta">2026-12-26　·　约 15 分钟阅读</p>
+    </div>
+    <button class="shuffle-wallpaper" type="button" data-shuffle-wallpaper hidden title="随机切换当前主题的壁纸">换壁纸</button>
+    <a class="descend" href="#story">阅读正文<i aria-hidden="true"></i></a>
+  </header>
+
+  <main class="reader" id="story" tabindex="-1">
+    <aside class="aigc-notice" aria-label="AIGC 提醒">
+      <p><strong>AIGC 提醒｜未审查</strong>：本文由 AI 生成，未经人工审查。</p>
+    </aside>
+    <a class="return" href="./index.html?v=20261226-2#journal">← 返回博客</a>
+    <div id="article-details" class="article-details" hidden></div>
+    <details class="article-contents" id="contents" open hidden>
+      <summary>文章目录</summary>
+      <nav aria-label="文章目录"><ol></ol></nav>
+    </details>
+    <article><p>假设你在做一个博客。读者在搜索框里敲了三个空格，结果页却列出了所有文章。你改了搜索逻辑，顺手又调了导航栏颜色。临近上线，同伴说：「搜索修复今天发，配色下周再看。」</p>
+<p>两处改动在同一个文件里。怎么只提交其中一处？如果搜索修复上线后出了问题，怎么撤回它，同时保留后来合入的文章？</p>
+<p>可以先在空目录里跟着做一遍。赶时间的话，直接查 <a href="#heading-%E6%92%A4%E9%94%80%E4%B8%8E%E6%89%BE%E5%9B%9E">撤销与找回</a>、<a href="#heading-%E5%A4%A7%E5%8E%82%E5%85%AC%E5%BC%80%E8%A7%84%E8%8C%83%E6%80%8E%E4%B9%88%E7%94%A8">大厂公开规范怎么用</a> 或 <a href="#heading-%E5%8F%AF%E4%BB%A5%E6%94%BE%E8%BF%9B%E4%BB%93%E5%BA%93%E7%9A%84%E5%8D%8F%E4%BD%9C%E7%BA%A6%E5%AE%9A">可以放进仓库的协作约定</a>。</p>
+<h3 data-heading-level="2">先看改动存在哪里</h3>
+<p>Git 记录的是一系列项目快照。一次普通的 <code>git commit</code> 会把<strong>暂存区里的版本</strong>记为新提交。理解这一点，就能解释为什么刚改完的文件有时没进提交。</p>
+<table>
+<thead>
+<tr>
+<th>想知道什么</th>
+<th>命令</th>
+<th>比较对象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>我在哪个分支，哪些文件变了？</td>
+<td><code>git status -sb</code></td>
+<td>分支和文件状态</td>
+</tr>
+<tr>
+<td>还有什么没暂存？</td>
+<td><code>git diff</code></td>
+<td>工作区与暂存区</td>
+</tr>
+<tr>
+<td>现在提交会包含什么？</td>
+<td><code>git diff --staged</code></td>
+<td>暂存区与当前提交</td>
+</tr>
+<tr>
+<td>相对上次提交一共改了什么？</td>
+<td><code>git diff HEAD</code></td>
+<td>工作区与当前提交</td>
+</tr>
+<tr>
+<td>最近提交了什么？</td>
+<td><code>git log -5 --oneline --decorate</code></td>
+<td>当前分支可达的最近五条提交</td>
+</tr>
+</tbody>
+</table>
+<p>这里的 <code>HEAD</code> 通常指向当前分支的最新提交。要看作者和具体改动，可以用 <code>git log -p -- search.js</code>。新建但尚未跟踪的文件会在状态中显示为 <code>??</code>，普通 <a href="https://git-scm.com/docs/git-diff" target="_blank" rel="noopener noreferrer">git diff</a> 看不到它的内容。</p>
+<p>试着读一下这段 <a href="https://git-scm.com/docs/git-status#_short_format" target="_blank" rel="noopener noreferrer">Git 短格式状态</a>。</p>
+<div class="code-block plain-text"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><pre><code class="hljs">## fix/42-blank-search
+MM search.js
+ M style.css
+?? notes.txt
+</code></pre></div></div>
+<p>在没有冲突时，左列表示已暂存的变化，右列表示尚未暂存的变化。<code>MM</code> 说明你暂存过 <code>search.js</code>，随后又改了它。此时直接提交，Git 只会收录暂存时的版本。想把新改动一起交上去，就需要再次执行 <code>git add</code>。</p>
+<h3 data-heading-level="2">十分钟做一次本地练习</h3>
+<h4 data-heading-level="3">建立可以重现问题的起点</h4>
+<p>下面用 Git 2.28 或更高版本和 Node.js 18 或更高版本，在一个新的练习目录里操作。不需要 GitHub 账号。命令可以在 PowerShell 或 Git Bash 里逐行执行。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">sh</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7</span><pre><code class="hljs">git --version
+node --version
+mkdir git-search-lab
+cd git-search-lab
+git init -b main
+git config user.name &quot;Git Learner&quot;
+git config user.email &quot;learner@example.com&quot;
+</code></pre></div></div>
+<p>这两项配置只对当前仓库生效。正式项目里换成你希望公开的署名和邮箱。若要参与已有项目，通常从 <code>git clone 仓库地址</code> 开始，进入克隆出的目录后不用再运行 <code>git init</code>。</p>
+<p>新建 <code>search.js</code>，把下面的代码存进去。这里约定，没有有效关键词时，搜索建议区应该留空。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">JavaScript</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6</span><pre><code class="hljs"><span class="hljs-keyword">function</span> <span class="hljs-title function_">search</span>(<span class="hljs-params">titles, input</span>) {
+  <span class="hljs-keyword">const</span> query = input.<span class="hljs-title function_">trim</span>();
+  <span class="hljs-keyword">return</span> titles.<span class="hljs-title function_">filter</span>(<span class="hljs-function"><span class="hljs-params">title</span> =&gt;</span> title.<span class="hljs-title function_">includes</span>(query));
+}
+
+<span class="hljs-variable language_">module</span>.<span class="hljs-property">exports</span> = search;
+</code></pre></div></div>
+<p>先保存原始版本，再开修复分支。分支是指向提交的可移动指针，在新分支提交时，原来的 <code>main</code> 仍停在起点。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">sh</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs">git add search.js
+git commit -m &quot;feat(search): 按标题查找文章&quot;
+git switch -c fix/42-blank-search
+</code></pre></div></div>
+<h4 data-heading-level="3">先让测试失败</h4>
+<p>新建 <code>search.test.js</code>。第二个断言很重要，否则一个无条件返回空数组的错误实现也能通过测试。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">JavaScript</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8</span><pre><code class="hljs"><span class="hljs-keyword">const</span> assert = <span class="hljs-built_in">require</span>(<span class="hljs-string">&#x27;node:assert/strict&#x27;</span>);
+<span class="hljs-keyword">const</span> search = <span class="hljs-built_in">require</span>(<span class="hljs-string">&#x27;./search&#x27;</span>);
+<span class="hljs-keyword">const</span> titles = [<span class="hljs-string">&#x27;Git 入门&#x27;</span>, <span class="hljs-string">&#x27;CSS 布局&#x27;</span>];
+
+assert.<span class="hljs-title function_">deepEqual</span>(<span class="hljs-title function_">search</span>(titles, <span class="hljs-string">&#x27;   &#x27;</span>), []);
+assert.<span class="hljs-title function_">deepEqual</span>(<span class="hljs-title function_">search</span>(titles, <span class="hljs-string">&#x27; Git &#x27;</span>), [<span class="hljs-string">&#x27;Git 入门&#x27;</span>]);
+assert.<span class="hljs-title function_">deepEqual</span>(<span class="hljs-title function_">search</span>(titles, <span class="hljs-string">&#x27;Rust&#x27;</span>), []);
+<span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&#x27;3 tests passed&#x27;</span>);
+</code></pre></div></div>
+<p>运行 <code>node search.test.js</code>。第一个断言会失败，因为三个空格经过 <code>trim()</code> 变成空字符串，而任意标题的 <code>includes('')</code> 都为真。在 <code>const query = input.trim();</code> 后补一行。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">JavaScript</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1</span><pre><code class="hljs"><span class="hljs-keyword">if</span> (!query) <span class="hljs-keyword">return</span> [];
+</code></pre></div></div>
+<p>再运行以下命令。看到 <code>3 tests passed</code> 后检查差异，确认修复和测试都在里面。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">sh</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7</span><pre><code class="hljs">node search.test.js
+git diff -- search.js
+git add search.js search.test.js
+git diff --staged
+git diff --staged --check
+git commit -m &quot;fix(search): 空白关键词不再返回全部文章&quot;
+git status -sb
+</code></pre></div></div>
+<p><code>--check</code> 会检查引入的空白错误和冲突标记，逻辑是否正确仍要靠测试判断。提交后如果状态只剩分支名，说明工作区和暂存区都干净了。</p>
+<h4 data-heading-level="3">一个文件里混了两件事怎么办</h4>
+<p>回到开头的情形。假设真实项目把导航配色和搜索逻辑都写在 <code>app.js</code>，还没有暂存任何一处改动。这时用 <a href="https://git-scm.com/docs/git-add#_interactive_mode" target="_blank" rel="noopener noreferrer">git add 的交互模式</a> 逐块选择。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">sh</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs">git add -p -- app.js
+git diff --staged
+git diff
+</code></pre></div></div>
+<p>看到搜索修复按 <code>y</code>，看到配色按 <code>n</code>。两处挤在一起时，按 <code>s</code> 尝试拆分。拆不开就按 <code>q</code> 退出，先把配色改动另存，再整理文件。选错了可以用 <code>git restore --staged -- app.js</code> 取消这个文件的暂存，工作区内容会保留。</p>
+<p><strong>容易漏掉的细节</strong>是测试运行在工作区里，可能顺带用上了没暂存的代码。只提交一部分时，可以在提交后用<a href="https://git-scm.com/docs/git-worktree" target="_blank" rel="noopener noreferrer">独立工作树</a>复测。下面仍以包含 <code>search.test.js</code> 的练习仓库为例，目录名应当尚未使用。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">sh</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs">git worktree add --detach ../search-check HEAD
+node ../search-check/search.test.js
+git worktree remove ../search-check
+</code></pre></div></div>
+<p>如果项目需要安装依赖，在新工作树中按项目说明操作。不要强行清理里面尚未保存的修改。</p>
+<h4 data-heading-level="3">在本地合并并验证</h4>
+<p>练习仓库里只有你一个人，主分支也没有其他提交。可以直接让 <code>main</code> 前进到修复分支所在的位置。真实团队若要求评审，跳过这组命令，走下一节的流程。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">sh</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5</span><pre><code class="hljs">git switch main
+git merge --ff-only fix/42-blank-search
+node search.test.js
+git log --oneline --graph --decorate -5
+git branch -d fix/42-blank-search
+</code></pre></div></div>
+<p>此时能看到两条提交。删除的是已经合并的分支名，修复仍在 <code>main</code> 的历史里。如果两条分支已经分叉，<code>--ff-only</code> 会拒绝合并，留给你检查原因。</p>
+<h3 data-heading-level="2">从远端仓库到合并请求</h3>
+<p>下面切换到多人维护的项目。假设仓库已克隆，远端叫 <code>origin</code>，默认分支叫 <code>main</code>，你有推送个人分支的权限。实际操作前看一下项目的 <code>CONTRIBUTING.md</code>，有些仓库要求从 <code>develop</code> 建分支。</p>
+<h4 data-heading-level="3">同步主分支</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">sh</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5</span><pre><code class="hljs">git status -sb
+git remote -v
+git switch main
+git pull --ff-only origin main
+git switch -c fix/42-blank-search
+</code></pre></div></div>
+<p>工作区有未完成的改动时先保存它们。<code>git fetch origin</code> 更新本地记录的远端分支，例如 <code>origin/main</code>，不会把它合进当前分支。<a href="https://git-scm.com/docs/git-pull" target="_blank" rel="noopener noreferrer">git pull</a> 会先获取，再尝试整合到<strong>当前分支</strong>。这就是先切回 <code>main</code> 的原因。</p>
+<h4 data-heading-level="3">推送前先读一遍自己的 PR</h4>
+<p>完成修改、测试和提交后，在修复分支上执行下面的命令。前两条检查项目最新状态和你新增的提交，第三条从共同祖先开始展示本次变更。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">sh</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4</span><pre><code class="hljs">git fetch origin
+git log --oneline origin/main..HEAD
+git diff origin/main...HEAD
+git push -u origin fix/42-blank-search
+</code></pre></div></div>
+<p><code>-u</code> 建立跟踪关系，后续在同一分支上通常可以直接 <code>git push</code>。到托管平台发起 Pull Request（PR，合并请求），源分支选修复分支，目标分支选 <code>main</code>。GitLab 通常称它为 Merge Request（MR）。</p>
+<p>评审者要能复现问题、验证结果，也要知道改动边界。下面是一份可复制的示例，实际提交时只填写做过的验证。</p>
+<div class="code-block plain-text"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><pre><code class="hljs">标题：fix(search): 空白关键词不再返回全部文章
+关联：#42
+复现：搜索框输入三个空格，建议区列出所有标题。
+原因：去掉首尾空格后，空字符串匹配任意标题。
+改动：关键词为空时直接返回空列表，未修改导航配色。
+验证：node search.test.js，修复前首例失败，修复后三例通过。
+待验：手机上清空输入框，确认建议区收起且首页列表正常。
+回退：撤销本次修复，重新部署并复查正常关键词搜索。
+</code></pre></div></div>
+<h4 data-heading-level="3">选哪一种合并方式</h4>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>主分支会留下什么</th>
+<th>适合的情况</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Merge commit</td>
+<td>分支提交和一个合并节点</td>
+<td>需要保留分支结构和集成边界</td>
+</tr>
+<tr>
+<td>Squash merge</td>
+<td>将整组改动收成一个新提交</td>
+<td>一个 PR 解决一个问题，中间有多次试改</td>
+</tr>
+<tr>
+<td>Rebase and merge</td>
+<td>依次重放各提交，历史呈线性</td>
+<td>每个提交都能单独审阅和验证</td>
+</tr>
+</tbody>
+</table>
+<p>合并后切回 <code>main</code> 并更新。使用 Squash 时，原分支的提交与主分支的新提交编号不同，<code>git branch -d</code> 可能拒绝删除。先核对 PR 已合并、主分支有修复、原分支没有额外工作，再决定是否清理。</p>
+<h3 data-heading-level="2">冲突与推送被拒</h3>
+<p>假设同伴刚让搜索忽略大小写，而你修复了空白输入。双方都改了同几行。在干净的修复分支上合并最新主线，可以保留已推送的分支历史。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">sh</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2</span><pre><code class="hljs">git fetch origin
+git merge origin/main
+</code></pre></div></div>
+<p>如果 Git 报告冲突，先用 <code>git status</code> 找到文件。以这次 merge 为例，标记上半段来自当前分支，下半段来自合入的主线。</p>
+<div class="code-block plain-text"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><pre><code class="hljs">  &lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+    const query = input.trim();
+    if (!query) return [];
+    return titles.filter(title =&gt; title.includes(query));
+  =======
+    const query = input.trim().toLowerCase();
+    return titles.filter(title =&gt; title.toLowerCase().includes(query));
+  &gt;&gt;&gt;&gt;&gt;&gt;&gt; origin/main
+</code></pre></div></div>
+<p>直接选任意一边都会丢掉一个需求。把整个冲突区替换为下列代码，在测试文件里补上 <code>assert.deepEqual(search(titles, 'git'), ['Git 入门']);</code>，并相应更新测试计数。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">JavaScript</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs">  <span class="hljs-keyword">const</span> query = input.<span class="hljs-title function_">trim</span>().<span class="hljs-title function_">toLowerCase</span>();
+  <span class="hljs-keyword">if</span> (!query) <span class="hljs-keyword">return</span> [];
+  <span class="hljs-keyword">return</span> titles.<span class="hljs-title function_">filter</span>(<span class="hljs-function"><span class="hljs-params">title</span> =&gt;</span> title.<span class="hljs-title function_">toLowerCase</span>().<span class="hljs-title function_">includes</span>(query));
+</code></pre></div></div>
+<p>下面这组命令只在刚才的合并因冲突暂停时执行。检查所有冲突均已解决后再继续。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">sh</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6</span><pre><code class="hljs">node search.test.js
+git add search.js search.test.js
+git diff --staged --check
+git status
+git merge --continue
+git push
+</code></pre></div></div>
+<p>如果想放弃本次合并，用 <a href="https://git-scm.com/docs/git-merge" target="_blank" rel="noopener noreferrer">git merge --abort</a>。如果正在执行的是 <a href="https://git-scm.com/docs/git-rebase" target="_blank" rel="noopener noreferrer">git rebase</a>，解决并暂存后用 <code>git rebase --continue</code>，放弃则用 <code>git rebase --abort</code>。变基会重放提交，可能改变提交编号，优先用于只有自己使用的分支。</p>
+<p><strong>推送被拒时</strong>，先读报错。若提示 <code>non-fast-forward</code>，执行 <code>git fetch origin</code> 和 <code>git log --left-right --oneline HEAD...origin/fix/42-blank-search</code>。左侧是本地独有提交，右侧是远端独有提交。有人向同一分支推送过时，先整合对方的工作。若提示受保护分支，则按仓库要求提 PR。两种情况都不该用强推碰碰运气。</p>
+<h3 data-heading-level="2">撤销与找回</h3>
+<p>先问两个问题：改动有没有提交？别人有没有基于它继续工作？越多人共享的历史，越适合用新提交记录撤销过程。</p>
+<table>
+<thead>
+<tr>
+<th>当前情况</th>
+<th>操作</th>
+<th>结果与风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只想取消暂存</td>
+<td><code>git restore --staged -- search.js</code></td>
+<td>保留工作区修改</td>
+</tr>
+<tr>
+<td>确定不要未暂存的修改</td>
+<td><code>git restore -- search.js</code></td>
+<td>用暂存区版本覆盖工作区，未保存内容可能丢失</td>
+</tr>
+<tr>
+<td>本地最后一次提交漏了文件</td>
+<td>先暂存遗漏文件，再 <code>git commit --amend --no-edit</code></td>
+<td>生成替代提交，编号改变</td>
+</tr>
+<tr>
+<td>临时切换任务</td>
+<td><code>git stash push -u -m &quot;搜索改到一半&quot;</code></td>
+<td>连同未跟踪文件一起暂存到贮藏区，不含忽略文件</td>
+</tr>
+<tr>
+<td>找回贮藏内容</td>
+<td><code>git stash list</code> 后执行 <code>git stash apply &quot;stash@{0}&quot;</code></td>
+<td>应用最新一条并保留记录，确认无误再清理</td>
+</tr>
+<tr>
+<td>已共享的普通提交有误</td>
+<td><code>git revert 提交编号</code></td>
+<td>新增一条反向提交，保留原历史</td>
+</tr>
+</tbody>
+</table>
+<h4 data-heading-level="3">已上线的修复怎么撤回</h4>
+<p>假设搜索修复通过 Squash 合入，接着又发布了两篇文章。此时 <code>HEAD</code> 指向最新文章，直接 <code>git revert HEAD</code> 会撤错。先定位<strong>主分支上的修复提交</strong>，再开回退分支。下面的 <code>abc1234</code> 是示例，需替换为查到的编号。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">sh</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7</span><pre><code class="hljs">git switch main
+git pull --ff-only origin main
+git log --oneline -- search.js
+git show abc1234
+git switch -c revert/42-blank-search
+git revert abc1234
+git push -u origin revert/42-blank-search
+</code></pre></div></div>
+<p>发起回退 PR，检查后来的文章仍在、搜索行为符合回退预期。合并后核对部署记录和线上页面。<strong>Git 撤销提交与线上版本回退是两步</strong>，具体部署方式由项目决定。如果修复和测试一起撤掉了，旧测试文件可能也会消失，仍要在页面复测。</p>
+<p>遇到有多个父提交的合并节点，先用 <code>git show --no-patch --pretty=raw 提交编号</code> 核对父节点。<a href="https://git-scm.com/docs/git-revert" target="_blank" rel="noopener noreferrer">git revert</a> 的 <code>-m</code> 参数指定保留哪条主线。撤销合并还会影响以后重新合并同一分支，不能机械地套用 <code>-m 1</code>。</p>
+<h4 data-heading-level="3">误删分支后先保留现场</h4>
+<p>用 <a href="https://git-scm.com/docs/git-reflog" target="_blank" rel="noopener noreferrer">git reflog</a> 查看本地 HEAD 近期移动记录。找到切走前的候选提交，先看内容，再从它创建一个新分支。此处也要替换示例编号。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">sh</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3</span><pre><code class="hljs">git reflog --date=local
+git show abc1234
+git branch rescue/search abc1234
+</code></pre></div></div>
+<p>reflog 有保留期限，只记录本地引用的变化。它无法保证找回从未提交、也没有贮藏过的文本。尤其在执行 <a href="https://git-scm.com/docs/git-restore" target="_blank" rel="noopener noreferrer">git restore</a> 覆盖文件之前，先用 <code>git diff</code> 看清会失去什么。</p>
+<h3 data-heading-level="2">大厂公开规范怎么用</h3>
+<p>同样是修复搜索框，为什么有的仓库要求从 <code>main</code> 开分支，有的要求从 <code>develop</code> 开始？关键在于团队把代码放在哪里集成、什么时候决定发哪些功能，以及谁负责检查变更。下面区分公司公开的工程实践、具体开源仓库的贡献规则和平台提供的工作流。它们的适用范围各不相同。</p>
+<h4 data-heading-level="3">腾讯 TDesign：从哪里开分支</h4>
+<p><a href="https://github.com/Tencent/tdesign-vue-next/blob/develop/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">腾讯 TDesign Vue Next 贡献指南</a> 的「分支规范」要求新组件从 <code>develop</code> 开分支，例如 <code>feature/button</code>。如果同时在公共子仓库开发 UI，子仓库也要建立同名分支。项目还会用 <code>fix</code> 和 <code>feat</code> 类型的提交生成更新日志。</p>
+<p>假设搜索框是多个框架共用的组件。修复涉及公共样式和 Vue 逻辑时，要先让公共仓库的变更合入，再让主仓库引用已经合入的版本。否则，评审者可能只拿到逻辑改动，复现不了你的页面效果。</p>
+<h4 data-heading-level="3">阿里云云效：上线前能否撤下某个需求</h4>
+<p><a href="https://help.aliyun.com/zh/yunxiao/use-cases/cloud-effect-flow-implements-branch-mode" target="_blank" rel="noopener noreferrer">云效 Flow 的分支模式说明</a> 区分了单分支发布和多分支集成。对于集成后仍可能撤出需求的场景，可以使用动态的短期发布分支。需要持续展示最新集成状态时，也可以保留长期集成分支。</p>
+<p>设想搜索修复和导航配色已经一起进入测试环境，发布前又决定暂缓配色。采用动态集成时，可以按本次选定的特性重新生成发布候选版本，再跑一遍测试。前提是搜索没有暗中依赖配色分支里的代码。这也是把两件事拆开的实际收益。</p>
+<h4 data-heading-level="3">Google：一次评审应该有多大</h4>
+<p>Google 的 <a href="https://google.github.io/eng-practices/review/developer/small-cls.html" target="_blank" rel="noopener noreferrer">Small CLs</a> 把一次可独立理解的改动作为评审单位。CL 是 Change List，指送审的一组变更。新增或修改逻辑时，相关测试通常也应随变更送审。</p>
+<p>对应到这次修复，把空白判断和回归测试放在同一个 PR，配色另开一个。判断是否拆得合适，可以问评审者能否单独验证这个 PR，以及撤销它时会不会带走另一项功能。按文件数量拆开实现和测试，反而会增加评审难度。</p>
+<h4 data-heading-level="3">微软：主干继续开发时怎样修旧版本</h4>
+<p><a href="https://learn.microsoft.com/en-us/devops/develop/how-microsoft-develops-devops" target="_blank" rel="noopener noreferrer">微软公开的 Release Flow</a> 从可构建的主干创建短期主题分支，用 PR 完成检查和评审。需要发布时从主干切出发布分支。在文中描述的流程里，缺陷先在主干修复，再选择性地把修复移到需要它的发布分支。</p>
+<p>例如 <code>main</code> 已经有新版首页，线上仍在维护 <code>release/1.4</code>。让旧版本只接收搜索修复，可以从发布分支开一个回移分支。以下假设当前工作区干净，<code>abc1234</code> 是主干上独立且不依赖新版首页的普通修复提交。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">sh</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4</span><pre><code class="hljs">git fetch origin
+git switch --no-track -c backport/42-search origin/release/1.4
+git cherry-pick -x abc1234
+git push -u origin backport/42-search
+</code></pre></div></div>
+<p><a href="https://git-scm.com/docs/git-cherry-pick" target="_blank" rel="noopener noreferrer">git cherry-pick</a> 把指定提交的改动应用到当前分支。这里的 <code>-x</code> 在无冲突时会把来源提交编号写入提交说明。接下来向 <code>release/1.4</code> 发 PR，并在旧版本上重新验证。主干已经通过的测试，不能替代旧版本兼容性检查。</p>
+<h4 data-heading-level="3">GitHub：小项目怎样保持流程简单</h4>
+<p><a href="https://docs.github.com/en/get-started/using-github/github-flow" target="_blank" rel="noopener noreferrer">GitHub Flow</a> 建议为互不相关的改动分别开分支，在分支上提交、推送，用 PR 讨论和评审，合并后清理分支。需要早些听取意见时，可以先开 Draft PR。</p>
+<p>对只维护一套线上版本的博客，保留一个稳定的 <code>main</code> 通常就够了。想试配色就让它留在独立分支，搜索修复可以先合入。等项目真的要同时维护多个版本，再评估发布分支的维护成本。</p>
+<h3 data-heading-level="2">可以放进仓库的协作约定</h3>
+<p>以下是一份适合多人维护、只部署一个线上版本的 Web 项目的建议稿。审批人数、分支前缀和合并方式都是团队可调整的选择。给已有项目贡献时，以目标仓库的规则为准。</p>
+<h4 data-heading-level="3">分支与提交</h4>
+<ol>
+<li>从最新 <code>main</code> 创建短期分支。功能用 <code>feat/编号-简述</code>，修复用 <code>fix/编号-简述</code>，文档用 <code>docs/简述</code>。没有工单时可以省略编号。</li>
+<li>一次提交表达一个可以说明理由的改动。逻辑变化附带回归测试，大范围格式化单独提交。</li>
+<li>主分支启用保护，禁止直接推送和强推。共享分支需要重写历史时先和协作者协调，日常优先追加修正提交。</li>
+<li>提交前检查暂存区。排除本地配置、密钥和临时文件。构建产物是否提交由部署方式决定，例如从仓库根目录发布静态站点时，可能需要同时提交源稿和生成的 HTML。</li>
+</ol>
+<p>提交标题可采用 <a href="https://www.conventionalcommits.org/zh-hans/v1.0.0/" target="_blank" rel="noopener noreferrer">Conventional Commits 1.0.0</a> 的格式。类型后可带括号标出影响范围，英文冒号后留一个空格。以下各行是独立的标题示例。</p>
+<div class="code-block plain-text"><div class="code-toolbar" data-search-ignore><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><pre><code class="hljs">feat(search): 支持按标签筛选文章
+fix(search): 空白关键词不再返回全部文章
+docs: 补充本地预览步骤
+test(search): 覆盖全角空格输入
+refactor(search): 提取关键词归一化函数
+ci: 在合并前检查站内链接
+feat(api)!: 搜索接口改为返回分页对象
+</code></pre></div></div>
+<p><code>feat</code> 用于新功能，<code>fix</code> 用于缺陷修复。其他类型可以按项目需要约定。最后一行的 <code>!</code> 提醒调用方有破坏性变化。最好在正文或脚注里再写明迁移方法，例如 <code>BREAKING CHANGE: 原来直接遍历返回值，现在请遍历 result.items。</code></p>
+<h4 data-heading-level="3">评审、发布与回退</h4>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>负责人</th>
+<th>完成条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>提交评审</td>
+<td>作者</td>
+<td>描述问题、改动边界、验证结果和回退方法。界面改动附前后截图</td>
+</tr>
+<tr>
+<td>自动检查</td>
+<td>持续集成（CI）</td>
+<td>构建、测试、静态检查通过。静态站点额外检查死链和搜索索引</td>
+</tr>
+<tr>
+<td>人工评审</td>
+<td>至少一名非作者</td>
+<td>复核关键逻辑、边界输入和测试，阻塞意见已解决</td>
+</tr>
+<tr>
+<td>合并</td>
+<td>维护者</td>
+<td>默认使用 Squash，检查最终标题和关联工单后合并</td>
+</tr>
+<tr>
+<td>上线</td>
+<td>发布人</td>
+<td>记录部署的提交编号，在桌面和手机复测关键路径</td>
+</tr>
+<tr>
+<td>发现回归</td>
+<td>发布人和作者</td>
+<td>确认影响，必要时先恢复已知可用版本，再提交修复或回退 PR</td>
+</tr>
+</tbody>
+</table>
+<h4 data-heading-level="3">提交前最后看什么</h4>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">sh</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4</span><pre><code class="hljs">git status -sb
+git diff
+git diff --staged
+git diff --staged --check
+</code></pre></div></div>
+<p>再看开头的例子。理想情况下，<code>git diff</code> 里只剩下推迟发布的配色，<code>git diff --staged</code> 里只有搜索修复和测试。等这两份差异都符合预期，再按下提交键。以后哪怕需要回退搜索功能，也能把配色和新文章原样留下。</p>
+</article>
+    <section id="comments" aria-labelledby="comments-title" hidden>
+      <h2 id="comments-title">评论</h2>
+      <div class="giscus"></div>
+      <p role="status" hidden>评论暂时无法加载，请稍后刷新或前往 <a href="https://github.com/Le1sure7/Le1sure7.github.io/discussions" target="_blank" rel="noopener noreferrer">GitHub 讨论区</a>。</p>
+    </section>
+    <p class="visually-hidden" id="copy-status" role="status"></p>
+  </main>
+  <script type="application/json" id="post-data">[{"id":"git-reference","title":"Git 使用指南与大厂协作规范","date":"2026-12-26","category":"技术","tags":["Git","AIGC","未审查"],"summary":"从修复站内搜索的一个小问题开始，练习分支、提交、评审和回滚，对照腾讯、阿里云、Google、微软与 GitHub 的公开实践。","minutes":15}]</script>
+
+  <footer><a class="github-profile" target="_blank" rel="noopener noreferrer" href="https://github.com/Le1sure7" aria-label="Le1sure7_7 的 GitHub 主页" title="Le1sure7_7 的 GitHub 主页"><svg class="github-mark" viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>Le1sure7_7</span></a></footer>
+</body></html>
