@@ -15,4 +15,4 @@ disableKinds = ["taxonomy", "term", "section", "RSS", "404"]
 
 [params]
   intro = "NewFish一枚，邮箱：hanzhang@eitech.edu.cn"
-  version = "20261225-6"
+  version = "20261226-1"
