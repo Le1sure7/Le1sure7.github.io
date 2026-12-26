@@ -1,6 +1,7 @@
 // Author: Le1SurE7_7
 // 文章对应 library/<id>.md，从上到下为首页显示顺序。
 const libraryFiles = [
+  'github-pages-to-server',
   'git-reference',
   'github-version-data',
   'markdown-reference',
