@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta name="author" content="Le1SurE7_7">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>夏目蓝语音训练笔记：用日语语料微调 Qwen3-TTS，让它说中文 · Le1SurE7_7's Blog</title>
+  <meta name="description" content="从 721 条日语样本到第 7 轮中文默认档：语料清洗、双目标 LoRA、版本对比和推理代码。">
+  <link rel="canonical" href="https://le1sure7.github.io/natsume-ai-tts-training.html">
+  <script src="theme.js?v=20261228-1"></script><link rel="stylesheet" href="style.css?v=20261228-1">
+  <link rel="stylesheet" href="vendor/katex.css?v=20261228-1">
+  <script defer src="music-player.js?v=20261228-1"></script>
+  <script defer src="article.js?v=20261228-1"></script>
+  <script defer src="app.js?v=20261228-1"></script>
+</head>
+<body>
+  <header class="cover article-cover" id="top">
+    <nav class="topbar" aria-label="站点导航">
+      <details class="menu"><summary aria-label="打开导航"><i aria-hidden="true">☰</i></summary><div class="menu-links"><a href="./index.html?v=20261228-1">首页</a><a href="./index.html?v=20261228-1#journal">我的博客</a><a href="#story">阅读本文</a><button type="button" data-auto-theme>跟随时间</button><button type="button" data-force-refresh>强制刷新网页</button></div></details>
+      <a class="back" href="./index.html?v=20261228-1#journal">返回博客</a>
+      <button class="theme-toggle" type="button" hidden data-toggle-theme aria-label="切换主题"><img class="emoji" alt="" width="21" height="21"></button>
+    </nav>
+    <div class="petals" aria-hidden="true"></div>
+    <div class="cover-copy"><h1 id="cover-title">夏目蓝语音训练笔记：用日语语料微调 Qwen3-TTS，让它说中文</h1>
+      <p class="cover-subtitle" id="post-title-en" lang="en" hidden></p>
+      <p class="cover-subtitle" id="post-meta">2026-12-28　·　约 6 分钟阅读</p>
+    </div>
+    <button class="shuffle-wallpaper" type="button" data-shuffle-wallpaper hidden title="随机切换当前主题的壁纸">换壁纸</button>
+    <a class="descend" href="#story">阅读正文<i aria-hidden="true"></i></a>
+  </header>
+
+  <main class="reader" id="story" tabindex="-1">
+    <aside class="aigc-notice" aria-label="AIGC 提醒">
+      <p><strong>AIGC 提醒｜未审查</strong>：本文由 AI 生成，未经人工审查。</p>
+    </aside>
+    <a class="return" href="./index.html?v=20261228-1#journal">← 返回博客</a>
+    <div id="article-details" class="article-details" hidden></div>
+    <details class="article-contents" id="contents" open hidden>
+      <summary>文章目录</summary>
+      <nav aria-label="文章目录"><ol></ol></nav>
+    </details>
+    <article><p>第 8 轮的声学验证损失比第 7 轮低，最后却选了第 7 轮做中文默认档。原因是：<strong>训练损失衡量的是对日语音频 token 的预测，而使用时想比较的是同一句中文的音色与发音。</strong> 这两个问题需要不同的测试。</p>
+<p>这是基于游戏角色夏目蓝的非官方、本地 TTS 实验。本文只记录方法与简化代码，不发布原声、台词、语料或声音权重。复现时请用获准录音，明确标记合成语音，不把生成内容当作真人发言。</p>
+<h3 data-heading-level="2">1. 清洗：先核对字幕，再编码音频</h3>
+<p>清洗台账从 1,726 条记录开始。先按音量、静音比例、音高、时长和字幕可用性筛选。用日语 ASR 的转写核对字幕，相似度低于 0.92 的剔除；再做 Unicode 归一化、字幕去重、字数与时长比检查，并把指定参考片段留出。阈值只用于这次工程筛选，ASR 也可能误删有效片段。</p>
+<p>筛选后用固定种子 731 打乱，721 条进入训练（约 59.9 分钟），50 条进入日语验证（约 4.0 分钟）。这是片段级划分，没按整场戏分组。相邻片段可能很像，严格评估应按场景或录制批次拆分。</p>
+<p>音频转单声道并重采样到 24 kHz，去直流偏置，限制峰值和 RMS。用底模配套语音 tokenizer 预编码，得到 [帧数, 16] 的离散码本索引，缓存为 int16。项目脚本按每帧 1,920 个采样点做容差检查，约 80 ms 一帧。这样每轮训练不用再跑一遍音频编码器。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6</span><pre><code class="hljs"><span class="hljs-comment"># encode.py 核心逻辑，省略批处理与加载。</span>
+<span class="hljs-keyword">with</span> torch.inference_mode():
+    codes = tokenizer.encode([audio_24k], sr=<span class="hljs-number">24000</span>).audio_codes[<span class="hljs-number">0</span>]
+    <span class="hljs-keyword">assert</span> codes.ndim == <span class="hljs-number">2</span> <span class="hljs-keyword">and</span> codes.shape[<span class="hljs-number">1</span>] == <span class="hljs-number">16</span>
+    <span class="hljs-keyword">assert</span> <span class="hljs-built_in">abs</span>(<span class="hljs-built_in">len</span>(audio_24k) / <span class="hljs-number">1920</span> - codes.shape[<span class="hljs-number">0</span>]) &lt; <span class="hljs-number">2</span>
+    np.save(output_path, codes.cpu().numpy().astype(np.int16))
+</code></pre></div></div>
+<h3 data-heading-level="2">2. LoRA：主干预测第一路，辅助分支预测剩余 15 路</h3>
+<p>底模是 <a href="https://github.com/QwenLM/Qwen3-TTS" target="_blank" rel="noopener noreferrer">Qwen3-TTS-12Hz-1.7B-Base</a>。用 BF16 加载底模并冻结权重，在 talker 主干和 code predictor 的 q_proj、v_proj、o_proj、down_proj 上加 <a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener noreferrer">LoRA</a>。实际匹配 132 个线性层，共 4,849,664 个可训练参数。rank=8、alpha=16，增量缩放系数为 2；B 初始化为零，所以一开始不会改变原层的输出。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</span><pre><code class="hljs"><span class="hljs-comment"># train.py / extend.py 的等价精简实现。</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">LoRALinear</span>(nn.Module):
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, base, rank=<span class="hljs-number">8</span>, alpha=<span class="hljs-number">16</span></span>):
+        <span class="hljs-built_in">super</span>().__init__()
+        <span class="hljs-variable language_">self</span>.base = base.requires_grad_(<span class="hljs-literal">False</span>)
+        <span class="hljs-variable language_">self</span>.A = nn.Parameter(torch.empty(rank, base.in_features, device=base.weight.device))
+        <span class="hljs-variable language_">self</span>.B = nn.Parameter(torch.zeros(base.out_features, rank, device=base.weight.device))
+        nn.init.kaiming_uniform_(<span class="hljs-variable language_">self</span>.A, a=math.sqrt(<span class="hljs-number">5</span>))
+        <span class="hljs-variable language_">self</span>.scale = alpha / rank
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">forward</span>(<span class="hljs-params">self, x</span>):
+        z = F.linear(x, <span class="hljs-variable language_">self</span>.A.to(x.dtype))
+        <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>.base(x) + <span class="hljs-variable language_">self</span>.scale * F.linear(z, <span class="hljs-variable language_">self</span>.B.to(x.dtype))
+</code></pre></div></div>
+<p>输入前缀包含文本、日语条件和固定的说话人向量。训练时喂真实的上一帧音频 token，主干预测下一帧第一路码本以及结束 token；文本前缀、填充位置的标签设为 -100，不计入损失。辅助分支用抽样帧的主干隐状态与前序真实码本，预测剩余 15 路。每条训练样本最多随机选 36 帧，验证在 20 个等间距位置取样，避免为每帧都算辅助损失。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</span><pre><code class="hljs"><span class="hljs-comment"># 简化后的损失计算；输入嵌入和辅助帧在此前已组装。</span>
+h = talker.model(inputs_embeds=inputs, use_cache=<span class="hljs-literal">False</span>).last_hidden_state
+main = F.cross_entropy(
+    talker.codec_head(h).flatten(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>).<span class="hljs-built_in">float</span>(),
+    labels.flatten(), ignore_index=-<span class="hljs-number">100</span>,
+)
+pred = code_predictor.forward_finetune(
+    inputs_embeds=aux_inputs, use_cache=<span class="hljs-literal">False</span>
+).logits
+extra = F.cross_entropy(pred.flatten(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>).<span class="hljs-built_in">float</span>(), sampled_codes[:, <span class="hljs-number">1</span>:].flatten())
+loss = main + aux_weight * extra
+optimizer.zero_grad(set_to_none=<span class="hljs-literal">True</span>)
+loss.backward()
+nn.utils.clip_grad_norm_(lora_parameters, <span class="hljs-number">1.0</span>)
+optimizer.step()
+</code></pre></div></div>
+<h3 data-heading-level="2">3. 从第 3 轮继续，为主干与声学分支分配不同学习率</h3>
+<p>前 3 轮用 AdamW，辅助损失权重为 0.8。第 4–8 轮从第 3 轮的 A、B 权重开始，<strong>重建 AdamW，不继承优化器状态</strong>。续训辅助损失权重改成 1.25，学习率预热后余弦衰减，主干和声学分支分别乘 0.68 与 1.55。多项设置一起变了，没有做消融，不把结果归功于某一项。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7</span><pre><code class="hljs"><span class="hljs-comment"># extend.py 的续训调度；step 从 338 继续。</span>
+phase = ((epoch - <span class="hljs-number">4</span>) + batch_index / num_batches) / <span class="hljs-number">5</span>
+warmup = <span class="hljs-built_in">min</span>(<span class="hljs-number">1.0</span>, (step - <span class="hljs-number">338</span>) / <span class="hljs-number">22</span>)
+lr = <span class="hljs-number">4e-5</span> * warmup * (<span class="hljs-number">0.2</span> + <span class="hljs-number">0.4</span> * (<span class="hljs-number">1</span> + math.cos(math.pi * phase)))
+optimizer.param_groups[<span class="hljs-number">0</span>][<span class="hljs-string">&quot;lr&quot;</span>] = <span class="hljs-number">0.68</span> * lr
+optimizer.param_groups[<span class="hljs-number">1</span>][<span class="hljs-string">&quot;lr&quot;</span>] = <span class="hljs-number">1.55</span> * lr
+loss = main + <span class="hljs-number">1.25</span> * extra
+</code></pre></div></div>
+<table>
+<thead>
+<tr>
+<th>轮次</th>
+<th style="text-align:right">累计步数</th>
+<th style="text-align:right">日语验证：首路交叉熵</th>
+<th style="text-align:right">日语验证：其余码本交叉熵</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td style="text-align:right">225</td>
+<td style="text-align:right">1.0289</td>
+<td style="text-align:right">4.5169</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align:right">338</td>
+<td style="text-align:right">1.0208</td>
+<td style="text-align:right">4.5031</td>
+</tr>
+<tr>
+<td>7</td>
+<td style="text-align:right">790</td>
+<td style="text-align:right">1.0226</td>
+<td style="text-align:right">4.4678</td>
+</tr>
+<tr>
+<td>8</td>
+<td style="text-align:right">902</td>
+<td style="text-align:right">1.0237</td>
+<td style="text-align:right">4.4650</td>
+</tr>
+</tbody>
+</table>
+<p>每轮保存 FP16 的低秩张量为 safetensors，单份约 9.7 MB，不覆盖底模。第 8 轮的辅助损失更低，但主损失并没有同步下降。</p>
+<h3 data-heading-level="2">4. 为什么中文选第 7 轮</h3>
+<p>没有拿配对的中文录音训练。推理时输入新的中文文本，指定中文语言条件，利用底模的普通话能力；LoRA 和说话人参考负责调整声音表现。对同一批句子分别合成，用两组各 12 条中文比较第 2、7、8 轮。音色分是说话人嵌入与参考向量的点积代理分；文字匹配分来自 ASR 转写与输入的字符串匹配，不是人工打分，也不是一减字错率。</p>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th style="text-align:right">音色分 A / B</th>
+<th style="text-align:right">文字匹配 A / B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 2 轮</td>
+<td style="text-align:right">0.7461 / 0.7478</td>
+<td style="text-align:right">0.9608 / 0.9941</td>
+</tr>
+<tr>
+<td>第 7 轮</td>
+<td style="text-align:right">0.7567 / 0.7588</td>
+<td style="text-align:right">0.9697 / 1.0000</td>
+</tr>
+<tr>
+<td>第 8 轮</td>
+<td style="text-align:right">0.7415 / 0.7394</td>
+<td style="text-align:right">0.9756 / 1.0000</td>
+</tr>
+</tbody>
+</table>
+<p>第 7 轮在两组的音色代理分都高于原标准档，第 8 轮的文字匹配仍然不错。部署选择第 7 轮，是这批小样本上的取舍，不是「一定更像」的证明。更扎实的下一步是用从未参与选档的句子做等音量盲听，把音色、清晰度、停顿和自然度分开评。</p>
+<h3 data-heading-level="2">5. 推理和回退</h3>
+<p>控制台以第 7 轮作为中文默认，日语自动回退原标准档（第 2 轮）；旧的标准档和加强档仍可手动切换。权重只在内存中合并，切换时要从未合并的底模权重出发，避免在旧增量上反复叠加。</p>
+<div class="code-block"><div class="code-toolbar" data-search-ignore><span class="code-language">Python</span><button type="button" class="copy-code" aria-label="复制代码"><img class="emoji" src="assets/emoji/copy.svg" alt="" width="15" height="15"><span>复制</span></button></div><div class="code-body"><span class="code-lines" aria-hidden="true" data-search-ignore>1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</span><pre><code class="hljs"><span class="hljs-comment"># worker.py / adapter.py 的路由和内存合并，省略权重加载。</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">effective_model</span>(<span class="hljs-params">language, preset</span>):
+    <span class="hljs-keyword">if</span> language == <span class="hljs-string">&quot;ja&quot;</span> <span class="hljs-keyword">and</span> preset == <span class="hljs-string">&quot;zh7&quot;</span>:
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;standard&quot;</span>
+    <span class="hljs-keyword">return</span> preset
+
+<span class="hljs-meta">@torch.no_grad()</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">merge_into_</span>(<span class="hljs-params">weight, base_weight, A, B, strength=<span class="hljs-number">1.0</span></span>):
+    a = A.to(weight.device, torch.float32)
+    b = B.to(weight.device, torch.float32)
+    weight.copy_(base_weight.<span class="hljs-built_in">float</span>() + <span class="hljs-number">2.0</span> * strength * (b @ a))
+</code></pre></div></div>
+<p>本地用五条合成请求检查了新中文档、两个旧档和日语回退。RTX 5080 上，一次预热后的中文请求生成约 2.95 秒音频，用时约 0.75 秒；同轮首次中文请求约 8.58 秒。这只是本地请求到 WAV 返回的单次实测，不含 QQ 上传、发送或网络延迟，也不代表平均延迟。</p>
+<p>这次值得保留的是三套不同的证据：<strong>日语验证损失看训练，固定中文句子看跨语言表现，独立盲听看人耳判断。</strong> 它们不必选出同一轮，更不该只看最后一个 checkpoint。</p>
+</article>
+    <section id="comments" aria-labelledby="comments-title" hidden>
+      <h2 id="comments-title">评论</h2>
+      <div class="giscus"></div>
+      <p role="status" hidden>评论暂时无法加载，请稍后刷新或前往 <a href="https://github.com/Le1sure7/Le1sure7.github.io/discussions" target="_blank" rel="noopener noreferrer">GitHub 讨论区</a>。</p>
+    </section>
+    <p class="visually-hidden" id="copy-status" role="status"></p>
+  </main>
+  <script type="application/json" id="post-data">[{"id":"natsume-ai-tts-training","title":"夏目蓝语音训练笔记：用日语语料微调 Qwen3-TTS，让它说中文","date":"2026-12-28","category":"技术","tags":["AIGC","未审查"],"summary":"从 721 条日语样本到第 7 轮中文默认档：语料清洗、双目标 LoRA、版本对比和推理代码。","minutes":6}]</script>
+
+  <footer><a class="github-profile" target="_blank" rel="noopener noreferrer" href="https://github.com/Le1sure7" aria-label="Le1sure7_7 的 GitHub 主页" title="Le1sure7_7 的 GitHub 主页"><svg class="github-mark" viewBox="0 0 16 16" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>Le1sure7_7</span></a></footer>
+</body></html>
