@@ -55,14 +55,24 @@ const MusicPlayer = (() => {
     button.dataset.playing = playing;
   }
 
-  // Keep playback and system play/pause controls on the native media element.
-  // Routing it through Web Audio for volume can silence it when the tab is hidden.
-  function setNowPlaying(title, track) {
+  function sessionArtwork(item) {
+    const image = item.cover.querySelector('img');
+    if (!item.artwork || image.hidden) return [];
+    const src = image.currentSrc || image.src;
+    const artwork = { src };
+    const extension = new URL(src).pathname.split('.').pop().toLowerCase();
+    const type = { jpg: 'jpeg', jpeg: 'jpeg', png: 'png', webp: 'webp', avif: 'avif' }[extension];
+    if (type) artwork.type = 'image/' + type;
+    if (image.naturalWidth) artwork.sizes = image.naturalWidth + 'x' + image.naturalHeight;
+    return [artwork];
+  }
+
+  function setNowPlaying(item) {
     if (!navigator.mediaSession || !window.MediaMetadata) return;
     try {
-      navigator.mediaSession.metadata = track ? new MediaMetadata({
-        title, artist: track.artist || '', album: track.album || '',
-        artwork: track.cover ? [{ src: new URL(track.cover, document.baseURI).href }] : []
+      navigator.mediaSession.metadata = item ? new MediaMetadata({
+        title: item.title, artist: item.track.artist || '', album: item.track.album || '',
+        artwork: sessionArtwork(item)
       }) : null;
     } catch {
       // Optional lock-screen metadata must never interrupt playback.
@@ -189,7 +199,7 @@ const MusicPlayer = (() => {
     const translations = new Map(parseLyrics(translation || '').map(line =>
       [Math.round(line.time * 1000), line.text]));
     const panel = player.querySelector('.music-lyrics');
-    if (lines[0].time > 0) lines.unshift({ time: 0, text: '前奏' });
+    if (lines[0].time > 0) lines.unshift({ time: 0, text: '前奏', intro: true });
     for (const line of lines) {
       const row = document.createElement('button');
       row.type = 'button';
@@ -221,9 +231,13 @@ const MusicPlayer = (() => {
     return lyrics;
   }
 
+  function lineIndex(lyrics, time) {
+    return lyrics.lines.findLastIndex(line => line.time <= time);
+  }
+
   function syncLyrics(lyrics, time) {
     if (!lyrics) return;
-    const index = lyrics.lines.findLastIndex(line => line.time <= time);
+    const index = lineIndex(lyrics, time);
     if (index === lyrics.index) return;
     lyrics.lines[lyrics.index]?.row.removeAttribute('aria-current');
     lyrics.index = index;
@@ -537,6 +551,7 @@ const MusicPlayer = (() => {
     };
     let active;
     let sessionTrack;
+    let sessionLine;
     let loading = false;
     let dockTrack;
     const dock = document.createElement('aside');
@@ -546,8 +561,9 @@ const MusicPlayer = (() => {
     dock.hidden = true;
     dock.innerHTML = coverButton + '<div class="music-dock-copy" tabindex="0" role="group" ' +
       'aria-label="移动播放器，可用方向键" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight" title="拖动播放器">' +
-      '<strong></strong><span></span><span class="music-dock-translation" lang="zh-CN" hidden></span></div>' +
-      '<div class="music-dock-actions"><button type="button" class="music-return">回到播放器</button>' +
+      '<strong></strong><span class="music-dock-details"></span><span class="music-dock-lyric" hidden></span>' +
+      '<span class="music-dock-translation" lang="zh-CN" hidden></span></div>' +
+      '<div class="music-dock-actions"><button type="button" class="music-return" aria-label="回到播放器" title="回到播放器">返回</button>' +
       volumeControl + '</div>' +
       ['top', 'right', 'bottom', 'left'].map(side =>
         '<span class="music-resize-edge" data-resize-edge="' + side + '" aria-hidden="true"></span>').join('');
@@ -555,7 +571,8 @@ const MusicPlayer = (() => {
     const keepDockInView = enableDockDragging(dock);
     const floatingCover = dock.querySelector('.music-cover');
     const dockTitle = dock.querySelector('strong');
-    const dockDetail = dock.querySelector('.music-dock-copy span');
+    const dockDetail = dock.querySelector('.music-dock-details');
+    const dockLyric = dock.querySelector('.music-dock-lyric');
     const dockTranslation = dock.querySelector('.music-dock-translation');
     const dockVolume = bindVolume(dock.querySelector('.music-volume'), output);
     setCover(floatingCover);
@@ -574,30 +591,75 @@ const MusicPlayer = (() => {
         if (!wasHidden) keepDockInView();
         return;
       }
-      if (dockTrack !== active) {
+      const changed = dockTrack !== active;
+      if (changed) {
         dockTrack = active;
         setArtwork(floatingCover, active.artwork);
         dockTitle.textContent = active.title;
+        dockDetail.textContent = active.details;
+        dockDetail.hidden = !active.details;
         dockVolume.update();
       }
-      const { title, lyrics, details } = active;
+      const { title, lyrics } = active;
       const playing = !audio.paused;
       dock.dataset.playing = playing;
       setPlayback(floatingCover, playing, title);
       const currentLine = lyrics?.lines[lyrics.index];
-      dock.toggleAttribute('data-has-lyrics', Boolean(currentLine));
+      const text = currentLine?.text || '';
       const translation = currentLine?.translation || '';
-      const translationVisibilityChanged = dockTranslation.hidden === Boolean(translation);
-      dockDetail.textContent = currentLine?.text || details || formatTime(audio.currentTime);
-      dockTranslation.hidden = !translation;
-      dockTranslation.textContent = translation;
-      if (wasHidden || translationVisibilityChanged) keepDockInView();
+      if (wasHidden || changed || dockLyric.textContent !== text || dockTranslation.textContent !== translation) {
+        dockLyric.hidden = !text;
+        dockLyric.textContent = text;
+        dockTranslation.hidden = !translation;
+        dockTranslation.textContent = translation;
+        keepDockInView();
+      }
+    }
+
+    // System panels have no separate lyrics field. Change only the secondary
+    // line so that the title, album and artwork stay stable throughout a song.
+    function syncSessionLine(line) {
+      if (sessionTrack !== active || !sessionTrack || sessionLine === line) return;
+      sessionLine = line;
+      const metadata = navigator.mediaSession?.metadata;
+      if (!metadata) return;
+      const lyric = line && !line.intro ? [line.text, line.translation].filter(Boolean).join(' / ') : '';
+      try {
+        metadata.artist = [sessionTrack.track.artist, lyric].filter(Boolean).join(' · ');
+      } catch {
+        // Some system players only accept the initial metadata.
+      }
+    }
+
+    function syncSessionPosition() {
+      const session = navigator.mediaSession;
+      if (!session || sessionTrack !== active || !sessionTrack) return;
+      try {
+        session.playbackState = audio.paused ? 'paused' : 'playing';
+        const { duration, currentTime, playbackRate } = audio;
+        if (!loading && Number.isFinite(duration) && duration > 0 && playbackRate > 0) {
+          session.setPositionState?.({ duration, playbackRate, position: Math.min(currentTime, duration) });
+        } else {
+          session.setPositionState?.();
+        }
+      } catch {
+        // The browser can still infer playback progress from the audio element.
+      }
     }
 
     function setSession(item) {
       if (sessionTrack === item) return;
       sessionTrack = item;
-      setNowPlaying(item?.title, item?.track);
+      sessionLine = undefined;
+      setNowPlaying(item);
+      if (!item && navigator.mediaSession) {
+        try {
+          navigator.mediaSession.playbackState = 'none';
+          navigator.mediaSession.setPositionState?.();
+        } catch {
+          // The system may have already released this session.
+        }
+      }
       if (!navigator.mediaSession?.setActionHandler || playlist.length < 2) return;
       for (const [action, offset] of [['previoustrack', -1], ['nexttrack', 1]]) {
         const target = item && playlist[item.index + offset];
@@ -645,7 +707,10 @@ const MusicPlayer = (() => {
 
     const states = new Map();
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) active?.syncProgress();
+      if (!document.hidden) {
+        active?.syncProgress();
+        syncSessionPosition();
+      }
     });
     for (const video of videos) {
       video.addEventListener('play', () => {
@@ -719,7 +784,10 @@ const MusicPlayer = (() => {
           showSeekTime(state.position);
         }
         syncLyrics(lyrics, state.position);
-        if (active === state) refreshDock();
+        if (active === state) {
+          syncSessionLine(lyrics?.lines[lyrics.index]);
+          refreshDock();
+        }
       }
 
       function seekTo(time) {
@@ -754,6 +822,14 @@ const MusicPlayer = (() => {
         volume, status, toggle, syncPlayback, syncProgress, setLyricsExpanded
       };
       playlist.push(state);
+      cover.querySelector('img').addEventListener('load', () => {
+        if (state !== sessionTrack || !navigator.mediaSession?.metadata) return;
+        try {
+          navigator.mediaSession.metadata.artwork = sessionArtwork(state);
+        } catch {
+          // Keep the original artwork URL on browsers with read-only artwork.
+        }
+      }, { once: true });
       states.set(player, state);
       observer.observe(player);
       cover.addEventListener('click', toggle);
@@ -829,7 +905,15 @@ const MusicPlayer = (() => {
     });
     audio.addEventListener('timeupdate', () => {
       if (!document.hidden) active?.syncProgress();
+      else if (active?.lyrics && !loading) {
+        // No scrolling or layout work in a hidden tab.
+        const { lyrics } = active;
+        syncSessionLine(lyrics.lines[lineIndex(lyrics, audio.currentTime)]);
+      }
     });
+    for (const event of ['play', 'pause', 'loadedmetadata', 'durationchange', 'seeked', 'ratechange']) {
+      audio.addEventListener(event, syncSessionPosition);
+    }
     for (const event of ['durationchange', 'seeking']) audio.addEventListener(event, () => active?.syncProgress());
   }
 
