@@ -241,19 +241,10 @@ function prepareArticleVideos(article, posters = {}) {
 
   const covers = new Map(Object.entries(posters).map(([source, poster]) =>
     [new URL(source, document.baseURI).href, poster]));
-  const tracks = article.querySelectorAll('.article-audio audio');
   for (const video of videos) {
     const poster = covers.get(video.src);
     if (poster) video.poster = poster;
     video.volume = 0.3;
-    video.addEventListener('play', () => {
-      for (const track of tracks) track.pause();
-    });
-  }
-  for (const track of tracks) {
-    track.addEventListener('play', () => {
-      if (videos.some(video => !video.paused && !video.ended)) track.pause();
-    });
   }
 }
 

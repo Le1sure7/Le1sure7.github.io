@@ -69,7 +69,7 @@ const MusicPlayer = (() => {
     }
   }
 
-  function bindVolume(root, getTrack) {
+  function bindVolume(root, output) {
     const trigger = root.querySelector('.music-volume-trigger');
     const panel = root.querySelector('.music-volume-panel');
     const input = panel.querySelector('input');
@@ -78,9 +78,7 @@ const MusicPlayer = (() => {
     const icons = root.querySelectorAll('.music-speaker');
 
     function update() {
-      const track = getTrack();
-      if (!track) return;
-      const { audio, adjustable } = track;
+      const { audio, adjustable } = output;
       const value = audio.muted ? 0 : audio.volume;
       const level = value === 0 ? 'mute' : value <= 1 / 3 ? 'low' : value <= 2 / 3 ? 'medium' : 'high';
       const label = Math.round(value * 100) + '%';
@@ -97,16 +95,14 @@ const MusicPlayer = (() => {
     }
 
     function toggleMute() {
-      const track = getTrack();
-      if (!track) return;
-      const { audio } = track;
-      if (track.adjustable && !audio.volume) {
-        audio.volume = track.lastVolume;
+      const { audio } = output;
+      if (output.adjustable && !audio.volume) {
+        audio.volume = output.lastVolume;
         audio.muted = false;
       } else {
         audio.muted = !audio.muted;
       }
-      track.syncVolume();
+      output.syncVolume();
     }
 
     function positionPanel() {
@@ -178,13 +174,11 @@ const MusicPlayer = (() => {
     });
     bindButton(mute, toggleMute, toggleMute);
     input.addEventListener('input', () => {
-      const track = getTrack();
-      if (!track) return;
       const value = Number(input.value);
-      if (value > 0) track.lastVolume = value;
-      track.audio.volume = value;
-      track.audio.muted = false;
-      track.syncVolume();
+      if (value > 0) output.lastVolume = value;
+      output.audio.volume = value;
+      output.audio.muted = false;
+      output.syncVolume();
     });
     return { update, close: () => setOpen(false) };
   }
@@ -529,7 +523,21 @@ const MusicPlayer = (() => {
 
     const settings = new Map(Object.entries(tracks).map(([source, track]) =>
       [new URL(source, document.baseURI).href, track]));
+    // Reuse the element started by the user's gesture for every source, including
+    // background transitions. Each card keeps its own progress.
+    const audio = players[0].querySelector('audio');
+    const videos = [...article.querySelectorAll('.article-video')];
+    const playlist = [];
+    const output = {
+      audio, adjustable: false, lastVolume: defaultVolume,
+      syncVolume() {
+        for (const item of playlist) item.volume.update();
+        dockVolume.update();
+      }
+    };
     let active;
+    let sessionTrack;
+    let loading = false;
     let dockTrack;
     const dock = document.createElement('aside');
     dock.className = 'music-dock';
@@ -549,7 +557,7 @@ const MusicPlayer = (() => {
     const dockTitle = dock.querySelector('strong');
     const dockDetail = dock.querySelector('.music-dock-copy span');
     const dockTranslation = dock.querySelector('.music-dock-translation');
-    const dockVolume = bindVolume(dock.querySelector('.music-volume'), () => active);
+    const dockVolume = bindVolume(dock.querySelector('.music-volume'), output);
     setCover(floatingCover);
     floatingCover.addEventListener('click', () => active?.toggle());
     dock.querySelector('.music-return').addEventListener('click', () => {
@@ -558,7 +566,7 @@ const MusicPlayer = (() => {
     });
 
     function refreshDock() {
-      const show = active && !active.visible && !active.audio.ended;
+      const show = active && !active.visible && !audio.ended;
       const wasHidden = dock.hidden;
       dock.hidden = !show;
       if (!show) {
@@ -572,7 +580,7 @@ const MusicPlayer = (() => {
         dockTitle.textContent = active.title;
         dockVolume.update();
       }
-      const { audio, title, lyrics, details } = active;
+      const { title, lyrics, details } = active;
       const playing = !audio.paused;
       dock.dataset.playing = playing;
       setPlayback(floatingCover, playing, title);
@@ -586,12 +594,64 @@ const MusicPlayer = (() => {
       if (wasHidden || translationVisibilityChanged) keepDockInView();
     }
 
+    function setSession(item) {
+      if (sessionTrack === item) return;
+      sessionTrack = item;
+      setNowPlaying(item?.title, item?.track);
+      if (!navigator.mediaSession?.setActionHandler || playlist.length < 2) return;
+      for (const [action, offset] of [['previoustrack', -1], ['nexttrack', 1]]) {
+        const target = item && playlist[item.index + offset];
+        try {
+          navigator.mediaSession.setActionHandler(action, target ? () => {
+            if (active === item && sessionTrack === item) play(target, true);
+          } : null);
+        } catch {
+          // Some browsers implement only a subset of media actions.
+        }
+      }
+    }
+
+    async function play(item, fromStart = false) {
+      if (videos.some(video => !video.paused && !video.ended)) return;
+      if (active !== item) {
+        const previous = active;
+        previous?.syncProgress();
+        active = item;
+        if (previous) {
+          previous.setLyricsExpanded(false);
+          previous.syncPlayback();
+        }
+        if (fromStart || item.position >= item.duration) item.position = 0;
+        audio.setAttribute('aria-label', item.title);
+        loading = true;
+        audio.src = item.src;
+      }
+      item.status.hidden = true;
+      try {
+        if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      } catch {
+        // Browsers may expose a read-only or restricted audio session.
+      }
+      try {
+        await audio.play();
+      } catch (error) {
+        if (active !== item || error.name === 'AbortError') return;
+        setSession();
+        item.syncPlayback();
+        item.status.textContent = error.name === 'NotAllowedError' ? '请点播放继续收听' : '无法播放此音频';
+        item.status.hidden = false;
+      }
+    }
+
     const states = new Map();
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) active?.syncProgress();
     });
-    for (const video of article.querySelectorAll('.article-video')) {
-      video.addEventListener('play', () => setNowPlaying());
+    for (const video of videos) {
+      video.addEventListener('play', () => {
+        audio.pause();
+        setSession();
+      });
     }
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) states.get(entry.target).visible = entry.isIntersecting;
@@ -599,10 +659,11 @@ const MusicPlayer = (() => {
     });
 
     for (const player of players) {
-      const audio = player.querySelector('audio');
+      const source = player.querySelector('audio');
+      const src = source.src;
       const titleNode = player.querySelector('.article-audio-title');
       const title = titleNode.textContent;
-      const track = settings.get(audio.src) || {};
+      const track = settings.get(src) || {};
       const details = [track.artist, track.album].filter(Boolean).join('\u2002·\u2002');
 
       const layout = document.createElement('span');
@@ -624,7 +685,7 @@ const MusicPlayer = (() => {
       const cover = layout.querySelector('.music-cover');
       const playButton = layout.querySelector('.music-play-button');
       const seek = layout.querySelector('.music-seek');
-      const volume = bindVolume(layout.querySelector('.music-volume'), () => state);
+      const volume = bindVolume(layout.querySelector('.music-volume'), output);
       const [elapsed, duration] = layout.querySelectorAll('.music-timestamps > span');
       const status = layout.querySelector('.music-status');
       const lyricsReveal = layout.querySelector('.music-lyrics-reveal');
@@ -645,21 +706,26 @@ const MusicPlayer = (() => {
       }
 
       function syncProgress() {
-        const hasDuration = Number.isFinite(audio.duration);
-        seek.disabled = !hasDuration;
-        if (hasDuration) seek.max = audio.duration;
-        duration.textContent = hasDuration ? formatTime(audio.duration) : '--:--';
-        if (!seekDrag) {
-          seek.value = audio.currentTime;
-          showSeekTime(audio.currentTime);
+        if (active === state && !loading && audio.readyState >= 1) {
+          state.position = audio.currentTime;
+          state.duration = audio.duration;
         }
-        syncLyrics(lyrics, audio.currentTime);
+        const hasDuration = Number.isFinite(state.duration);
+        seek.disabled = !hasDuration;
+        if (hasDuration) seek.max = state.duration;
+        duration.textContent = hasDuration ? formatTime(state.duration) : '--:--';
+        if (!seekDrag) {
+          seek.value = state.position;
+          showSeekTime(state.position);
+        }
+        syncLyrics(lyrics, state.position);
         if (active === state) refreshDock();
       }
 
       function seekTo(time) {
         if (lyrics) lyrics.browsingUntil = 0;
-        audio.currentTime = Number.isFinite(audio.duration) ? Math.min(time, audio.duration) : time;
+        state.position = Number.isFinite(state.duration) ? Math.min(time, state.duration) : time;
+        if (active === state && !loading) audio.currentTime = state.position;
         syncProgress();
       }
 
@@ -670,44 +736,24 @@ const MusicPlayer = (() => {
       }
 
       function syncPlayback() {
-        const playing = !audio.paused && !audio.ended;
+        const playing = active === state && !audio.paused && !audio.ended;
         player.dataset.playing = playing;
         setPlayback(cover, playing, title);
         setPlayback(playButton, playing, title);
         syncProgress();
       }
 
-      function syncVolume() {
-        volume.update();
-        if (active === state) dockVolume.update();
-      }
-
-      async function toggle() {
-        if (!audio.paused && !audio.ended) {
-          audio.pause();
-          return;
-        }
-        status.hidden = true;
-        try {
-          if (navigator.audioSession) navigator.audioSession.type = 'playback';
-        } catch {
-          // Browsers may expose a read-only or restricted audio session.
-        }
-        try {
-          await audio.play();
-        } catch (error) {
-          if (error.name !== 'AbortError') {
-            status.textContent = '无法播放此音频';
-            status.hidden = false;
-          }
-        }
+      function toggle() {
+        if (active === state && !audio.paused && !audio.ended) audio.pause();
+        else play(state);
       }
 
       const state = {
-        player, audio, cover, title, details, lyrics, artwork: track.cover,
-        visible: true, adjustable: false, lastVolume: defaultVolume,
-        toggle, syncVolume, syncProgress, setLyricsExpanded
+        player, src, track, cover, title, details, lyrics, artwork: track.cover,
+        index: playlist.length, position: 0, duration: NaN, visible: true,
+        volume, status, toggle, syncPlayback, syncProgress, setLyricsExpanded
       };
+      playlist.push(state);
       states.set(player, state);
       observer.observe(player);
       cover.addEventListener('click', toggle);
@@ -740,43 +786,51 @@ const MusicPlayer = (() => {
       window.addEventListener('blur', () => {
         if (seekDrag) finishSeekDrag();
       });
-      // Some phones echo the assigned volume but never apply it or fire volumechange.
-      audio.addEventListener('volumechange', () => {
-        if (audio.volume === defaultVolume) state.adjustable = true;
-        syncVolume();
-      });
-      audio.volume = defaultVolume;
-      syncVolume();
-      audio.addEventListener('play', () => {
-        if (audio.paused) return;
-        const previous = active;
-        active = state;
-        if (previous && previous !== state) {
-          previous.audio.pause();
-          previous.setLyricsExpanded(false);
-        }
-        syncPlayback();
-      });
-      audio.addEventListener('playing', () => {
-        if (active !== state || audio.paused) return;
-        setLyricsExpanded(true);
-        setNowPlaying(title, track);
-      });
-      audio.addEventListener('pause', syncPlayback);
-      for (const event of ['ended', 'error']) audio.addEventListener(event, () => {
-        if (active === state) setNowPlaying();
-        syncPlayback();
-      });
-      audio.addEventListener('timeupdate', () => {
-        if (!document.hidden) syncProgress();
-      });
-      for (const event of ['durationchange', 'seeking']) audio.addEventListener(event, syncProgress);
-
       player.dataset.enhanced = '';
-      audio.controls = false;
-      audio.hidden = true;
+      if (source !== audio) source.remove();
       syncPlayback();
     }
+
+    audio.controls = false;
+    audio.hidden = true;
+    // Some phones echo the assigned volume but never apply it or fire volumechange.
+    audio.addEventListener('volumechange', () => {
+      if (audio.volume === defaultVolume) output.adjustable = true;
+      output.syncVolume();
+    });
+    audio.volume = defaultVolume;
+    output.syncVolume();
+    audio.addEventListener('loadedmetadata', () => {
+      // durationchange may arrive first. Preserve the card's saved position until now.
+      loading = false;
+      if (active?.position) audio.currentTime = active.position;
+      active?.syncProgress();
+    });
+    audio.addEventListener('play', () => {
+      if (!active || audio.paused) return;
+      setSession(active);
+      active.syncPlayback();
+    });
+    audio.addEventListener('playing', () => {
+      if (active && !audio.paused) active.setLyricsExpanded(true);
+    });
+    audio.addEventListener('pause', () => active?.syncPlayback());
+    audio.addEventListener('ended', () => {
+      if (!active || !audio.ended || sessionTrack !== active) return;
+      active.syncPlayback();
+      const next = playlist[active.index + 1];
+      if (next) play(next, true);
+      else setSession();
+    });
+    audio.addEventListener('error', () => {
+      if (!audio.error) return;
+      setSession();
+      active?.syncPlayback();
+    });
+    audio.addEventListener('timeupdate', () => {
+      if (!document.hidden) active?.syncProgress();
+    });
+    for (const event of ['durationchange', 'seeking']) audio.addEventListener(event, () => active?.syncProgress());
   }
 
   return { mount };
