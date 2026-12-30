@@ -1,6 +1,14 @@
 // Author: Le1SurE7_7
 const MusicPlayer = (() => {
   const defaultVolume = 0.3;
+  const modes = new Map([
+    ['order', '顺序播放'], ['one', '单曲循环'], ['all', '列表循环'], ['shuffle', '随机播放']
+  ]);
+  const modeControl = '<select class="music-mode" aria-label="播放模式" title="播放模式">' +
+    [...modes].map(([value, text]) => '<option value="' + value + '">' + text + '</option>').join('') +
+    '</select>';
+  const seekControl = '<input class="music-seek" aria-label="播放进度" type="range" min="0" max="1" step="0.1" value="0" disabled>';
+  const skipIcon = '<img class="emoji" src="assets/emoji/skip-track.svg" width="20" height="20" alt="">';
 
   const playIcon = '<span class="music-play-icon" aria-hidden="true"></span>';
   const coverButton = '<button type="button" class="music-cover" data-search-ignore>' +
@@ -17,6 +25,61 @@ const MusicPlayer = (() => {
   function formatTime(seconds) {
     const whole = Math.floor(seconds || 0);
     return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
+  }
+
+  // Keep an in-progress drag on its original song, even if the queue advances.
+  function bindSeek(root, getTrack) {
+    const seek = root.querySelector('.music-seek');
+    const [elapsed, duration] = root.querySelectorAll('.music-time');
+    let drag;
+
+    function preview(time) {
+      elapsed.textContent = formatTime(time);
+      seek.setAttribute('aria-valuetext', elapsed.textContent + ' / ' + duration.textContent);
+    }
+
+    function update() {
+      const item = getTrack();
+      seek.disabled = !Number.isFinite(item?.duration);
+      if (!seek.disabled) seek.max = item.duration;
+      duration.textContent = seek.disabled ? '--:--' : formatTime(item.duration);
+      if (!drag || drag.item !== item) {
+        seek.value = item?.position || 0;
+        preview(item?.position || 0);
+      }
+    }
+
+    function finish(commit) {
+      const current = drag;
+      drag = undefined;
+      if (commit && current.item === getTrack() && !seek.disabled && current.time !== undefined) {
+        current.item.seekTo(current.time);
+      } else {
+        update();
+      }
+    }
+
+    seek.addEventListener('pointerdown', event => {
+      if (event.isPrimary && event.button === 0 && !seek.disabled) {
+        drag = { pointerId: event.pointerId, item: getTrack() };
+      }
+    });
+    seek.addEventListener('input', () => {
+      if (!drag) return getTrack()?.seekTo(seek.valueAsNumber);
+      drag.time = seek.valueAsNumber;
+      preview(drag.time);
+    });
+    window.addEventListener('pointerup', event => {
+      const current = drag;
+      if (current?.pointerId !== event.pointerId) return;
+      // A native range may send the final input just after pointerup.
+      setTimeout(() => { if (drag === current) finish(true); }, 0);
+    });
+    window.addEventListener('pointercancel', event => {
+      if (drag?.pointerId === event.pointerId) finish(false);
+    });
+    window.addEventListener('blur', () => { if (drag) finish(false); });
+    return update;
   }
 
   function parseLyrics(source) {
@@ -254,7 +317,7 @@ const MusicPlayer = (() => {
   function enableDockDragging(dock) {
     const handle = dock.querySelector('.music-dock-copy');
     const cover = dock.querySelector('.music-cover');
-    const resizeEdges = dock.querySelectorAll('.music-resize-edge');
+    const sizeButton = dock.querySelector('.music-size');
     const tab = document.createElement('button');
     tab.type = 'button';
     tab.className = 'music-edge-tab';
@@ -264,8 +327,6 @@ const MusicPlayer = (() => {
     tab.hidden = true;
     dock.after(tab);
 
-    const minimumFullWidth = 220;
-    const minimumFullHeight = 82;
     const margin = 8;
     const hideThreshold = 1 / 5;
     const pullThreshold = 10;
@@ -283,9 +344,17 @@ const MusicPlayer = (() => {
     let hideTimer;
     let pinned = false;
     let parkedAt = -Infinity;
+    let idleTimer;
+    let lastTap;
+    let zoom;
 
-    function compact() {
-      return dock.hasAttribute('data-compact');
+    function wake() {
+      clearTimeout(idleTimer);
+      delete dock.dataset.idle;
+      if (!dock.hidden) idleTimer = setTimeout(() => { dock.dataset.idle = ''; }, 4000);
+    }
+    for (const event of ['pointerenter', 'pointermove', 'pointerdown', 'pointerup', 'keydown', 'focusin', 'change']) {
+      dock.addEventListener(event, wake, { passive: true });
     }
 
     function reveal(show) {
@@ -294,6 +363,7 @@ const MusicPlayer = (() => {
       dock.toggleAttribute('data-tucked', tucked);
       dock.inert = tucked;
       tab.setAttribute('aria-expanded', Boolean(edge && show));
+      if (show) wake();
     }
 
     function setEdge(next) {
@@ -349,25 +419,39 @@ const MusicPlayer = (() => {
       }
     }
 
-    function alignResizedDock(rect, side) {
-      const left = side === 'left' ? rect.right - dock.offsetWidth : rect.left;
-      const top = side === 'top' ? rect.bottom - dock.offsetHeight : rect.top;
-      place(left, top);
-    }
-
-    function resize(value, side, rect) {
-      const vertical = side === 'top' || side === 'bottom';
-      const available = Math.max(0, (vertical ? window.innerHeight : viewportWidth()) - 2 * margin);
-      const minimum = Math.min(vertical ? minimumFullHeight : minimumFullWidth, available);
-      const shrink = value < minimum;
-      dock.toggleAttribute('data-compact', shrink);
-      if (!shrink) {
-        const size = Math.min(value, available, vertical ? 184 : 448);
-        dock.style.setProperty(vertical ? '--dock-height' : '--dock-width', size + 'px');
-        if (vertical) dock.dataset.heightAdjusted = '';
+    function toggleSize() {
+      wake();
+      zoom?.cancel();
+      const before = dock.getBoundingClientRect();
+      const small = dock.toggleAttribute('data-compact');
+      sizeButton.textContent = small ? '放大' : '缩小';
+      sizeButton.setAttribute('aria-label', sizeButton.textContent + '悬浮播放器');
+      // Stay anchored to the nearest corner after dragging the window.
+      if (position) {
+        dock.dataset.dragging = '';
+        const left = before.left + before.width / 2 > viewportWidth() / 2 ? before.right - dock.offsetWidth : before.left;
+        const top = before.top + before.height / 2 > innerHeight / 2 ? before.bottom - dock.offsetHeight : before.top;
+        place(left, top);
       }
-      alignResizedDock(rect, side);
+      const after = dock.getBoundingClientRect();
+      delete dock.dataset.dragging;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const dx = before.left + before.width / 2 - after.left - after.width / 2;
+        const dy = before.top + before.height / 2 - after.top - after.height / 2;
+        zoom = dock.animate([
+          { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + before.width / after.width + ',' + before.height / after.height + ')' },
+          { transform: 'none' }
+        ], { duration: 200, easing: 'ease-out' });
+      }
     }
+    sizeButton.addEventListener('click', toggleSize);
+    dock.addEventListener('dblclick', event => {
+      if (event.target.closest('button, select, input, .music-volume')) return;
+      // Touch already toggled on pointerup. Ignore the synthesized double click.
+      if (event.sourceCapabilities?.firesTouchEvents || performance.now() - lastTouchZoom < 500) return;
+      toggleSize();
+    });
+    let lastTouchZoom = -Infinity;
 
     function closeAfterLeave() {
       clearTimeout(hideTimer);
@@ -420,6 +504,7 @@ const MusicPlayer = (() => {
 
     function start(event, kind, side) {
       if (!event.isPrimary || event.button !== 0 || gesture) return;
+      zoom?.cancel();
       skipClick = undefined;
       gesture = {
         target: event.currentTarget, id: event.pointerId, kind, side,
@@ -446,19 +531,13 @@ const MusicPlayer = (() => {
           if (dx * x + dy * y < pullThreshold) return;
         } else if (Math.hypot(dx, dy) < 5) return;
         gesture.moved = true;
+        lastTap = undefined;
         dock.dataset.dragging = '';
         if (kind === 'move' && edge) setEdge('');
         // Keep the tab available for pointer capture until the pull ends.
         if (kind === 'pull') reveal(true);
       }
-      if (kind === 'resize') {
-        const vertical = side === 'top' || side === 'bottom';
-        const fromStart = side === 'left' || side === 'top';
-        const delta = (vertical ? dy : dx) * (fromStart ? -1 : 1);
-        resize((vertical ? rect.height : rect.width) + delta, side, rect);
-      } else {
-        place(rect.left + dx, rect.top + dy, kind === 'move');
-      }
+      place(rect.left + dx, rect.top + dy, kind === 'move');
     }
 
     function finish(event, commit) {
@@ -469,6 +548,16 @@ const MusicPlayer = (() => {
       if (moved || (kind === 'pull' && commit)) skipClick = target;
       if (dock.hidden) return;
       if (!moved) {
+        if (commit && target === handle && event.pointerType === 'touch') {
+          const now = performance.now();
+          if (lastTap && now - lastTap.time < 350 && Math.hypot(x - lastTap.x, y - lastTap.y) < 26) {
+            lastTap = undefined;
+            lastTouchZoom = now;
+            toggleSize();
+          } else {
+            lastTap = { x, y, time: now };
+          }
+        }
         if (kind === 'pull' && commit && !swiped && Math.hypot(event.clientX - x, event.clientY - y) < pullThreshold) {
           toggleTab(false);
         }
@@ -493,9 +582,6 @@ const MusicPlayer = (() => {
     }
 
     handle.addEventListener('pointerdown', event => start(event, 'move'));
-    cover.addEventListener('pointerdown', event => {
-      if (compact()) start(event, 'move');
-    });
     tab.addEventListener('pointerdown', event => {
       if (event.pointerType === 'mouse') {
         if (skipClick === tab) skipClick = undefined;
@@ -503,10 +589,7 @@ const MusicPlayer = (() => {
         start(event, 'pull', edge);
       }
     });
-    for (const bar of resizeEdges) {
-      bar.addEventListener('pointerdown', event => start(event, 'resize', bar.dataset.resizeEdge));
-    }
-    for (const target of [handle, cover, tab, ...resizeEdges]) {
+    for (const target of [handle, tab]) {
       target.addEventListener('pointermove', move);
       target.addEventListener('pointerup', event => finish(event, true));
       target.addEventListener('pointercancel', event => finish(event, false));
@@ -528,7 +611,7 @@ const MusicPlayer = (() => {
       place(left + direction[0] * 16, top + direction[1] * 16);
     });
     window.addEventListener('resize', keepInView);
-    return keepInView;
+    return { keepInView, wake };
   }
 
   function mount(article, tracks = {}) {
@@ -542,6 +625,14 @@ const MusicPlayer = (() => {
     const audio = players[0].querySelector('audio');
     const videos = [...article.querySelectorAll('.article-video')];
     const playlist = [];
+    const modeKey = 'music-mode:' + location.pathname;
+    let mode = 'order';
+    try {
+      const saved = localStorage.getItem(modeKey);
+      if (modes.has(saved)) mode = saved;
+    } catch { /* Storage may be unavailable in private browsing. */ }
+    let shuffled = [];
+    let cursor = 0;
     const output = {
       audio, adjustable: false, lastVolume: defaultVolume,
       syncVolume() {
@@ -560,21 +651,32 @@ const MusicPlayer = (() => {
     dock.setAttribute('aria-label', '悬浮音乐播放器');
     dock.hidden = true;
     dock.innerHTML = coverButton + '<div class="music-dock-copy" tabindex="0" role="group" ' +
-      'aria-label="移动播放器，可用方向键" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight" title="拖动播放器">' +
+      'aria-label="移动播放器，可用方向键，双击切换大小" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight" title="拖动播放器，双击切换大小">' +
       '<strong></strong><span class="music-dock-details"></span><span class="music-dock-lyric" hidden></span>' +
       '<span class="music-dock-translation" lang="zh-CN" hidden></span></div>' +
-      '<div class="music-dock-actions"><button type="button" class="music-return" aria-label="回到播放器" title="回到播放器">返回</button>' +
-      volumeControl + '</div>' +
-      ['top', 'right', 'bottom', 'left'].map(side =>
-        '<span class="music-resize-edge" data-resize-edge="' + side + '" aria-hidden="true"></span>').join('');
+      '<div class="music-dock-tools"><button type="button" class="music-size" aria-label="缩小悬浮播放器">缩小</button>' +
+      '<button type="button" class="music-return" aria-label="回到播放器" title="回到播放器">返回</button></div>' +
+      '<div class="music-dock-progress"><span class="music-time"></span>' + seekControl + '<span class="music-time"></span></div>' +
+      '<div class="music-dock-actions">' + modeControl + '<div class="music-transport">' +
+      '<button type="button" class="music-prev" aria-label="上一首" title="上一首">' + skipIcon + '</button>' +
+      '<button type="button" class="music-play-button">' + playIcon + '</button>' +
+      '<button type="button" class="music-next" aria-label="下一首" title="下一首">' + skipIcon + '</button>' +
+      '</div>' + volumeControl + '</div>';
     document.body.append(dock);
-    const keepDockInView = enableDockDragging(dock);
+    const { keepInView: keepDockInView, wake } = enableDockDragging(dock);
     const floatingCover = dock.querySelector('.music-cover');
     const dockTitle = dock.querySelector('strong');
     const dockDetail = dock.querySelector('.music-dock-details');
     const dockLyric = dock.querySelector('.music-dock-lyric');
     const dockTranslation = dock.querySelector('.music-dock-translation');
     const dockVolume = bindVolume(dock.querySelector('.music-volume'), output);
+    const dockSeek = bindSeek(dock, () => active);
+    const dockPlay = dock.querySelector('.music-play-button');
+    const prevButton = dock.querySelector('.music-prev');
+    const nextButton = dock.querySelector('.music-next');
+    prevButton.addEventListener('click', () => skip(-1));
+    nextButton.addEventListener('click', () => skip(1));
+    dockPlay.addEventListener('click', () => active?.toggle());
     setCover(floatingCover);
     floatingCover.addEventListener('click', () => active?.toggle());
     dock.querySelector('.music-return').addEventListener('click', () => {
@@ -592,6 +694,7 @@ const MusicPlayer = (() => {
         return;
       }
       const changed = dockTrack !== active;
+      if (wasHidden || changed) wake();
       if (changed) {
         dockTrack = active;
         setArtwork(floatingCover, active.artwork);
@@ -604,6 +707,8 @@ const MusicPlayer = (() => {
       const playing = !audio.paused;
       dock.dataset.playing = playing;
       setPlayback(floatingCover, playing, title);
+      setPlayback(dockPlay, playing, title);
+      dockSeek();
       const currentLine = lyrics?.lines[lyrics.index];
       const text = currentLine?.text || '';
       const translation = currentLine?.translation || '';
@@ -647,6 +752,71 @@ const MusicPlayer = (() => {
       }
     }
 
+    function canSkip(offset) {
+      if (!active || playlist.length < 2) return false;
+      if (mode === 'shuffle') return offset > 0 || cursor > 0;
+      return mode === 'all' || Boolean(playlist[active.index + offset]);
+    }
+
+    function shuffleBatch(items) {
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      return items;
+    }
+
+    function resetShuffle() {
+      cursor = 0;
+      shuffled = mode === 'shuffle' && active
+        ? [active, ...shuffleBatch(playlist.filter(item => item !== active))]
+        : [];
+    }
+
+    function skip(offset) {
+      if (!canSkip(offset) || videos.some(video => !video.paused && !video.ended)) return;
+      const count = playlist.length;
+      if (mode === 'shuffle') {
+        if (cursor + offset === shuffled.length) {
+          const batch = shuffleBatch([...playlist]);
+          if (batch[0] === active) [batch[0], batch[1]] = [batch[1], batch[0]];
+          // Retain the preceding round for Back without growing history forever.
+          shuffled = shuffled.slice(-count).concat(batch);
+          cursor = count - 1;
+        }
+        cursor += offset;
+        play(shuffled[cursor], true);
+      } else {
+        play(playlist[(active.index + offset + count) % count], true);
+      }
+    }
+
+    function setAction(name, handler) {
+      try {
+        navigator.mediaSession?.setActionHandler?.(name, handler);
+      } catch {
+        // Browsers support different subsets of the system media actions.
+      }
+    }
+
+    function updateNavigation() {
+      for (const [button, action, offset] of [[prevButton, 'previoustrack', -1], [nextButton, 'nexttrack', 1]]) {
+        button.disabled = !canSkip(offset);
+        const item = sessionTrack;
+        setAction(action, item && !button.disabled ? () => {
+          if (active === item && sessionTrack === item) skip(offset);
+        } : null);
+      }
+    }
+
+    function applyMode() {
+      for (const select of modeControls) select.value = mode;
+      // Native looping continues even when background scripts are throttled.
+      audio.loop = mode === 'one' || (playlist.length === 1 && mode !== 'order');
+      resetShuffle();
+      updateNavigation();
+    }
+
     function setSession(item) {
       if (sessionTrack === item) return;
       sessionTrack = item;
@@ -660,17 +830,12 @@ const MusicPlayer = (() => {
           // The system may have already released this session.
         }
       }
-      if (!navigator.mediaSession?.setActionHandler || playlist.length < 2) return;
-      for (const [action, offset] of [['previoustrack', -1], ['nexttrack', 1]]) {
-        const target = item && playlist[item.index + offset];
-        try {
-          navigator.mediaSession.setActionHandler(action, target ? () => {
-            if (active === item && sessionTrack === item) play(target, true);
-          } : null);
-        } catch {
-          // Some browsers implement only a subset of media actions.
-        }
-      }
+      updateNavigation();
+      setAction('seekto', item ? ({ seekTime, fastSeek }) => {
+        if (active !== item || sessionTrack !== item || loading || !Number.isFinite(seekTime)) return;
+        if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+        item.seekTo(seekTime, fastSeek);
+      } : null);
     }
 
     async function play(item, fromStart = false) {
@@ -679,6 +844,7 @@ const MusicPlayer = (() => {
         const previous = active;
         previous?.syncProgress();
         active = item;
+        if (!fromStart) resetShuffle();
         if (previous) {
           previous.setLyricsExpanded(false);
           previous.syncPlayback();
@@ -735,10 +901,11 @@ const MusicPlayer = (() => {
       layout.className = 'music-layout';
       layout.innerHTML = '<span class="music-header">' + coverButton +
         '<span class="music-info"><span class="music-details" data-search-ignore></span>' +
-        '<input class="music-seek" aria-label="播放进度" type="range" min="0" max="1" step="0.1" value="0" disabled>' +
+        seekControl +
         '<span class="music-controls" data-search-ignore>' +
         '<button type="button" class="music-play-button">' + playIcon + '</button>' +
-        '<span class="music-timestamps"><span>0:00</span><span>--:--</span></span>' + volumeControl + '</span>' +
+        '<span class="music-timestamps"><span class="music-time"></span><span class="music-time"></span></span>' +
+        modeControl + volumeControl + '</span>' +
         '<span class="music-status" role="status" data-search-ignore hidden></span></span></span>' +
         '<span class="music-lyrics-reveal" data-search-ignore hidden inert>' +
         '<span class="music-lyrics" role="region" aria-label="同步歌词" tabindex="0"></span></span>';
@@ -749,14 +916,12 @@ const MusicPlayer = (() => {
       detailsNode.hidden = !details;
       const cover = layout.querySelector('.music-cover');
       const playButton = layout.querySelector('.music-play-button');
-      const seek = layout.querySelector('.music-seek');
+      const updateSeek = bindSeek(layout, () => state);
       const volume = bindVolume(layout.querySelector('.music-volume'), output);
-      const [elapsed, duration] = layout.querySelectorAll('.music-timestamps > span');
       const status = layout.querySelector('.music-status');
       const lyricsReveal = layout.querySelector('.music-lyrics-reveal');
       const lyrics = addLyrics(layout, track.lyrics, track.translation, seekTo);
       lyricsReveal.hidden = !lyrics;
-      let seekDrag;
       setCover(cover, track.cover);
 
       function setLyricsExpanded(expanded) {
@@ -765,24 +930,12 @@ const MusicPlayer = (() => {
         lyricsReveal.inert = !expanded;
       }
 
-      function showSeekTime(time) {
-        elapsed.textContent = formatTime(time);
-        seek.setAttribute('aria-valuetext', elapsed.textContent + ' / ' + duration.textContent);
-      }
-
       function syncProgress() {
         if (active === state && !loading && audio.readyState >= 1) {
           state.position = audio.currentTime;
           state.duration = audio.duration;
         }
-        const hasDuration = Number.isFinite(state.duration);
-        seek.disabled = !hasDuration;
-        if (hasDuration) seek.max = state.duration;
-        duration.textContent = hasDuration ? formatTime(state.duration) : '--:--';
-        if (!seekDrag) {
-          seek.value = state.position;
-          showSeekTime(state.position);
-        }
+        updateSeek();
         syncLyrics(lyrics, state.position);
         if (active === state) {
           syncSessionLine(lyrics?.lines[lyrics.index]);
@@ -790,17 +943,16 @@ const MusicPlayer = (() => {
         }
       }
 
-      function seekTo(time) {
+      function seekTo(time, fast = false) {
         if (lyrics) lyrics.browsingUntil = 0;
-        state.position = Number.isFinite(state.duration) ? Math.min(time, state.duration) : time;
-        if (active === state && !loading) audio.currentTime = state.position;
+        const limit = active === state && !loading ? audio.duration : state.duration;
+        state.position = Math.max(0, Number.isFinite(limit) ? Math.min(time, limit) : time);
+        if (active === state && !loading) {
+          if (fast && typeof audio.fastSeek === 'function') audio.fastSeek(state.position);
+          else audio.currentTime = state.position;
+          syncSessionPosition();
+        }
         syncProgress();
-      }
-
-      function finishSeekDrag(time) {
-        seekDrag = undefined;
-        if (time === undefined || seek.disabled) syncProgress();
-        else seekTo(time);
       }
 
       function syncPlayback() {
@@ -819,7 +971,7 @@ const MusicPlayer = (() => {
       const state = {
         player, src, track, cover, title, details, lyrics, artwork: track.cover,
         index: playlist.length, position: 0, duration: NaN, visible: true,
-        volume, status, toggle, syncPlayback, syncProgress, setLyricsExpanded
+        volume, status, toggle, seekTo, syncPlayback, syncProgress, setLyricsExpanded
       };
       playlist.push(state);
       cover.querySelector('img').addEventListener('load', () => {
@@ -834,39 +986,20 @@ const MusicPlayer = (() => {
       observer.observe(player);
       cover.addEventListener('click', toggle);
       playButton.addEventListener('click', toggle);
-      seek.addEventListener('pointerdown', event => {
-        if (event.isPrimary && event.button === 0 && !seek.disabled) {
-          seekDrag = { pointerId: event.pointerId };
-        }
-      });
-      seek.addEventListener('input', () => {
-        const time = seek.valueAsNumber;
-        if (seekDrag) {
-          seekDrag.time = time;
-          showSeekTime(time);
-        } else {
-          seekTo(time);
-        }
-      });
-      window.addEventListener('pointerup', event => {
-        const drag = seekDrag;
-        if (drag?.pointerId !== event.pointerId) return;
-        // The native range control can send its final input after pointerup.
-        setTimeout(() => {
-          if (seekDrag === drag) finishSeekDrag(drag.time);
-        }, 0);
-      });
-      window.addEventListener('pointercancel', event => {
-        if (seekDrag?.pointerId === event.pointerId) finishSeekDrag();
-      });
-      window.addEventListener('blur', () => {
-        if (seekDrag) finishSeekDrag();
-      });
       player.dataset.enhanced = '';
       if (source !== audio) source.remove();
       syncPlayback();
     }
 
+    const modeControls = [...playlist.map(item => item.player.querySelector('.music-mode')), dock.querySelector('.music-mode')];
+    for (const select of modeControls) {
+      select.addEventListener('change', () => {
+        mode = select.value;
+        applyMode();
+        try { localStorage.setItem(modeKey, mode); } catch { /* Keep the mode in memory. */ }
+      });
+    }
+    applyMode();
     audio.controls = false;
     audio.hidden = true;
     // Some phones echo the assigned volume but never apply it or fire volumechange.
@@ -894,8 +1027,8 @@ const MusicPlayer = (() => {
     audio.addEventListener('ended', () => {
       if (!active || !audio.ended || sessionTrack !== active) return;
       active.syncPlayback();
-      const next = playlist[active.index + 1];
-      if (next) play(next, true);
+      if (audio.loop) play(active);
+      else if (canSkip(1)) skip(1);
       else setSession();
     });
     audio.addEventListener('error', () => {
@@ -911,7 +1044,7 @@ const MusicPlayer = (() => {
         syncSessionLine(lyrics.lines[lineIndex(lyrics, audio.currentTime)]);
       }
     });
-    for (const event of ['play', 'pause', 'loadedmetadata', 'durationchange', 'seeked', 'ratechange']) {
+    for (const event of ['play', 'playing', 'pause', 'loadedmetadata', 'durationchange', 'seeked', 'ratechange']) {
       audio.addEventListener(event, syncSessionPosition);
     }
     for (const event of ['durationchange', 'seeking']) audio.addEventListener(event, () => active?.syncProgress());
