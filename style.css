@@ -712,6 +712,7 @@ html:has(#pdf-reader[open]) { overflow: hidden; }
 .music-dock[data-compact] .music-dock-copy strong { font-size: .82rem; }
 .music-dock[data-compact] .music-dock-copy span { font-size: .72rem; }
 .music-edge-tab {
+  --tab-opacity: 20%;
   --tab-depth: 15px;
   --tab-length: 48px;
   --tab-inset: -3px;
@@ -724,13 +725,13 @@ html:has(#pdf-reader[open]) { overflow: hidden; }
   padding: 0;
   touch-action: none;
   user-select: none;
-  border: 1px solid var(--icon-border);
+  border: 1px solid color-mix(in srgb, var(--icon-border) var(--tab-opacity), transparent);
   border-radius: .45rem;
   color: var(--quiet);
   box-shadow: 0 .25rem .85rem color-mix(in srgb, var(--ink) 18%, transparent);
 }
 .music-edge-tab[aria-expanded="false"] {
-  background: color-mix(in srgb, var(--card) 80%, transparent);
+  background: color-mix(in srgb, var(--card) var(--tab-opacity), transparent);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
@@ -753,7 +754,7 @@ html:has(#pdf-reader[open]) { overflow: hidden; }
 .music-edge-tab::after {
   width: 5px;
   height: 5px;
-  opacity: .8;
+  opacity: var(--tab-opacity);
   border: solid currentColor;
   border-width: 1.5px 1.5px 0 0;
   transform: rotate(45deg);
