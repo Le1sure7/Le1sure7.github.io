@@ -1,14 +1,7 @@
 // Author: Le1SurE7_7
 const MusicPlayer = (() => {
   const defaultVolume = 0.3;
-  const modes = new Map([
-    ['order', '顺序播放'], ['one', '单曲循环'], ['all', '列表循环'], ['shuffle', '随机播放']
-  ]);
-  const modeControl = '<select class="music-mode" aria-label="播放模式" title="播放模式">' +
-    [...modes].map(([value, text]) => '<option value="' + value + '">' + text + '</option>').join('') +
-    '</select>';
   const seekControl = '<input class="music-seek" aria-label="播放进度" type="range" min="0" max="1" step="0.1" value="0" disabled>';
-  const skipIcon = '<img class="emoji" src="assets/emoji/skip-track.svg" width="20" height="20" alt="">';
 
   const playIcon = '<span class="music-play-icon" aria-hidden="true"></span>';
   const coverButton = '<button type="button" class="music-cover" data-search-ignore>' +
@@ -27,7 +20,7 @@ const MusicPlayer = (() => {
     return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
   }
 
-  // Keep an in-progress drag on its original song, even if the queue advances.
+  // Keep an in-progress drag on its original song.
   function bindSeek(root, getTrack) {
     const seek = root.querySelector('.music-seek');
     const [elapsed, duration] = root.querySelectorAll('.music-time');
@@ -446,7 +439,7 @@ const MusicPlayer = (() => {
     }
     sizeButton.addEventListener('click', toggleSize);
     dock.addEventListener('dblclick', event => {
-      if (event.target.closest('button, select, input, .music-volume')) return;
+      if (event.target.closest('button, input, .music-volume')) return;
       // Touch already toggled on pointerup. Ignore the synthesized double click.
       if (event.sourceCapabilities?.firesTouchEvents || performance.now() - lastTouchZoom < 500) return;
       toggleSize();
@@ -620,23 +613,14 @@ const MusicPlayer = (() => {
 
     const settings = new Map(Object.entries(tracks).map(([source, track]) =>
       [new URL(source, document.baseURI).href, track]));
-    // Reuse the element started by the user's gesture for every source, including
-    // background transitions. Each card keeps its own progress.
+    // Share native audio output while keeping each song’s own progress.
     const audio = players[0].querySelector('audio');
     const videos = [...article.querySelectorAll('.article-video')];
-    const playlist = [];
-    const modeKey = 'music-mode:' + location.pathname;
-    let mode = 'order';
-    try {
-      const saved = localStorage.getItem(modeKey);
-      if (modes.has(saved)) mode = saved;
-    } catch { /* Storage may be unavailable in private browsing. */ }
-    let shuffled = [];
-    let cursor = 0;
+    const states = new Map();
     const output = {
       audio, adjustable: false, lastVolume: defaultVolume,
       syncVolume() {
-        for (const item of playlist) item.volume.update();
+        for (const item of states.values()) item.volume.update();
         dockVolume.update();
       }
     };
@@ -656,12 +640,9 @@ const MusicPlayer = (() => {
       '<span class="music-dock-translation" lang="zh-CN" hidden></span></div>' +
       '<div class="music-dock-tools"><button type="button" class="music-size" aria-label="缩小悬浮播放器">缩小</button>' +
       '<button type="button" class="music-return" aria-label="回到播放器" title="回到播放器">返回</button></div>' +
+      '<div class="music-dock-actions"><button type="button" class="music-play-button">' + playIcon + '</button>' +
       '<div class="music-dock-progress"><span class="music-time"></span>' + seekControl + '<span class="music-time"></span></div>' +
-      '<div class="music-dock-actions">' + modeControl + '<div class="music-transport">' +
-      '<button type="button" class="music-prev" aria-label="上一首" title="上一首">' + skipIcon + '</button>' +
-      '<button type="button" class="music-play-button">' + playIcon + '</button>' +
-      '<button type="button" class="music-next" aria-label="下一首" title="下一首">' + skipIcon + '</button>' +
-      '</div>' + volumeControl + '</div>';
+      volumeControl + '</div>';
     document.body.append(dock);
     const { keepInView: keepDockInView, wake } = enableDockDragging(dock);
     const floatingCover = dock.querySelector('.music-cover');
@@ -672,10 +653,6 @@ const MusicPlayer = (() => {
     const dockVolume = bindVolume(dock.querySelector('.music-volume'), output);
     const dockSeek = bindSeek(dock, () => active);
     const dockPlay = dock.querySelector('.music-play-button');
-    const prevButton = dock.querySelector('.music-prev');
-    const nextButton = dock.querySelector('.music-next');
-    prevButton.addEventListener('click', () => skip(-1));
-    nextButton.addEventListener('click', () => skip(1));
     dockPlay.addEventListener('click', () => active?.toggle());
     setCover(floatingCover);
     floatingCover.addEventListener('click', () => active?.toggle());
@@ -752,69 +729,12 @@ const MusicPlayer = (() => {
       }
     }
 
-    function canSkip(offset) {
-      if (!active || playlist.length < 2) return false;
-      if (mode === 'shuffle') return offset > 0 || cursor > 0;
-      return mode === 'all' || Boolean(playlist[active.index + offset]);
-    }
-
-    function shuffleBatch(items) {
-      for (let i = items.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [items[i], items[j]] = [items[j], items[i]];
-      }
-      return items;
-    }
-
-    function resetShuffle() {
-      cursor = 0;
-      shuffled = mode === 'shuffle' && active
-        ? [active, ...shuffleBatch(playlist.filter(item => item !== active))]
-        : [];
-    }
-
-    function skip(offset) {
-      if (!canSkip(offset) || videos.some(video => !video.paused && !video.ended)) return;
-      const count = playlist.length;
-      if (mode === 'shuffle') {
-        if (cursor + offset === shuffled.length) {
-          const batch = shuffleBatch([...playlist]);
-          if (batch[0] === active) [batch[0], batch[1]] = [batch[1], batch[0]];
-          // Retain the preceding round for Back without growing history forever.
-          shuffled = shuffled.slice(-count).concat(batch);
-          cursor = count - 1;
-        }
-        cursor += offset;
-        play(shuffled[cursor], true);
-      } else {
-        play(playlist[(active.index + offset + count) % count], true);
-      }
-    }
-
     function setAction(name, handler) {
       try {
         navigator.mediaSession?.setActionHandler?.(name, handler);
       } catch {
         // Browsers support different subsets of the system media actions.
       }
-    }
-
-    function updateNavigation() {
-      for (const [button, action, offset] of [[prevButton, 'previoustrack', -1], [nextButton, 'nexttrack', 1]]) {
-        button.disabled = !canSkip(offset);
-        const item = sessionTrack;
-        setAction(action, item && !button.disabled ? () => {
-          if (active === item && sessionTrack === item) skip(offset);
-        } : null);
-      }
-    }
-
-    function applyMode() {
-      for (const select of modeControls) select.value = mode;
-      // Native looping continues even when background scripts are throttled.
-      audio.loop = mode === 'one' || (playlist.length === 1 && mode !== 'order');
-      resetShuffle();
-      updateNavigation();
     }
 
     function setSession(item) {
@@ -830,7 +750,6 @@ const MusicPlayer = (() => {
           // The system may have already released this session.
         }
       }
-      updateNavigation();
       setAction('seekto', item ? ({ seekTime, fastSeek }) => {
         if (active !== item || sessionTrack !== item || loading || !Number.isFinite(seekTime)) return;
         if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
@@ -838,18 +757,17 @@ const MusicPlayer = (() => {
       } : null);
     }
 
-    async function play(item, fromStart = false) {
+    async function play(item) {
       if (videos.some(video => !video.paused && !video.ended)) return;
       if (active !== item) {
         const previous = active;
         previous?.syncProgress();
         active = item;
-        if (!fromStart) resetShuffle();
         if (previous) {
           previous.setLyricsExpanded(false);
           previous.syncPlayback();
         }
-        if (fromStart || item.position >= item.duration) item.position = 0;
+        if (item.position >= item.duration) item.position = 0;
         audio.setAttribute('aria-label', item.title);
         loading = true;
         audio.src = item.src;
@@ -871,7 +789,6 @@ const MusicPlayer = (() => {
       }
     }
 
-    const states = new Map();
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
         active?.syncProgress();
@@ -905,7 +822,7 @@ const MusicPlayer = (() => {
         '<span class="music-controls" data-search-ignore>' +
         '<button type="button" class="music-play-button">' + playIcon + '</button>' +
         '<span class="music-timestamps"><span class="music-time"></span><span class="music-time"></span></span>' +
-        modeControl + volumeControl + '</span>' +
+        volumeControl + '</span>' +
         '<span class="music-status" role="status" data-search-ignore hidden></span></span></span>' +
         '<span class="music-lyrics-reveal" data-search-ignore hidden inert>' +
         '<span class="music-lyrics" role="region" aria-label="同步歌词" tabindex="0"></span></span>';
@@ -970,10 +887,9 @@ const MusicPlayer = (() => {
 
       const state = {
         player, src, track, cover, title, details, lyrics, artwork: track.cover,
-        index: playlist.length, position: 0, duration: NaN, visible: true,
+        position: 0, duration: NaN, visible: true,
         volume, status, toggle, seekTo, syncPlayback, syncProgress, setLyricsExpanded
       };
-      playlist.push(state);
       cover.querySelector('img').addEventListener('load', () => {
         if (state !== sessionTrack || !navigator.mediaSession?.metadata) return;
         try {
@@ -991,15 +907,6 @@ const MusicPlayer = (() => {
       syncPlayback();
     }
 
-    const modeControls = [...playlist.map(item => item.player.querySelector('.music-mode')), dock.querySelector('.music-mode')];
-    for (const select of modeControls) {
-      select.addEventListener('change', () => {
-        mode = select.value;
-        applyMode();
-        try { localStorage.setItem(modeKey, mode); } catch { /* Keep the mode in memory. */ }
-      });
-    }
-    applyMode();
     audio.controls = false;
     audio.hidden = true;
     // Some phones echo the assigned volume but never apply it or fire volumechange.
@@ -1027,9 +934,7 @@ const MusicPlayer = (() => {
     audio.addEventListener('ended', () => {
       if (!active || !audio.ended || sessionTrack !== active) return;
       active.syncPlayback();
-      if (audio.loop) play(active);
-      else if (canSkip(1)) skip(1);
-      else setSession();
+      setSession();
     });
     audio.addEventListener('error', () => {
       if (!audio.error) return;

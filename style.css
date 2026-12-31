@@ -465,28 +465,14 @@ html:has(#pdf-reader[open]) { overflow: hidden; }
 .music-seek { width: 100%; min-height: 24px; touch-action: pan-y; cursor: pointer; }
 .music-controls {
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: clamp(.5rem, 2vw, .75rem);
 }
-.music-mode {
-  max-width: 100%;
-  min-width: 0;
-  min-height: 2.1rem;
-  padding-inline: .35rem;
-  font: .78rem/1.3 var(--body);
-  background: var(--icon-surface);
-  color: var(--icon-ink);
-  border: 1px solid var(--icon-border);
-  border-radius: .6rem;
-  cursor: pointer;
-}
-.music-mode:hover { background: var(--icon-surface-hover); }
-.music-mode option { background: var(--card); color: var(--ink); }
-@container (max-width: 16rem) {
-  .music-controls { grid-template-columns: auto minmax(0, 1fr) auto; gap: .25rem; }
-  .music-controls .music-timestamps { grid-column: 1 / -1; grid-row: 1; justify-content: center; }
-  .music-controls .music-mode { justify-self: center; padding-inline: .1rem; }
+@container (max-width: 11rem) {
+  .music-controls { gap: .25rem; }
+  .music-controls .music-timestamps { justify-content: center; gap: .16rem; }
+  .music-controls .music-timestamps span + span::before { margin-inline-end: .16rem; }
 }
 .music-timestamps {
   display: flex;
@@ -659,26 +645,29 @@ html:has(#pdf-reader[open]) { overflow: hidden; }
   overflow-wrap: anywhere;
 }
 .music-dock-tools { display: grid; gap: .25rem; }
-.music-dock-progress, .music-dock-actions {
+.music-dock-actions {
   grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .6rem;
+  margin-top: .22rem;
+}
+.music-dock .music-play-button {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+}
+.music-dock-progress {
   display: grid;
   align-items: center;
   gap: .4rem;
-}
-.music-dock-progress {
   grid-template-columns: auto minmax(0, 1fr) auto;
   font-size: .73rem;
   font-variant-numeric: tabular-nums;
   color: var(--quiet);
 }
-.music-dock-actions { grid-template-columns: minmax(5.3rem, 1fr) auto minmax(2rem, 1fr); }
-.music-dock .music-mode { justify-self: start; }
-.music-transport { display: flex; align-items: center; gap: .26rem; }
-.music-transport button { width: 2.25rem; height: 2.25rem; display: grid; place-items: center; }
-.music-transport .music-play-button { border-radius: 50%; }
-.music-prev img { transform: scaleX(-1); }
-.music-transport button:disabled { opacity: .35; cursor: default; }
-.music-dock-tools button, .music-prev, .music-next {
+.music-dock-tools button {
   min-height: 2.15rem;
   padding-inline: .52rem;
   border: 1px solid var(--icon-border);
@@ -688,7 +677,7 @@ html:has(#pdf-reader[open]) { overflow: hidden; }
   font-size: .72rem;
   white-space: nowrap;
 }
-.music-dock-tools button:hover, .music-transport button:enabled:hover { background: var(--icon-surface-hover); }
+.music-dock-tools button:hover { background: var(--icon-surface-hover); }
 @media (max-width: 520px) {
   .music-dock {
     --dock-space-start: max(.75rem, env(safe-area-inset-left));
@@ -724,7 +713,7 @@ html:has(#pdf-reader[open]) { overflow: hidden; }
 }
 .music-dock[data-compact] .music-dock-actions { display: contents; }
 .music-dock[data-compact] .music-dock-tools { grid-column: 4; grid-row: 1; }
-.music-dock[data-compact] :is(.music-return, .music-mode, .music-volume, .music-dock-progress, .music-play-button) { display: none; }
+.music-dock[data-compact] :is(.music-return, .music-volume, .music-dock-progress) { display: none; }
 .music-dock[data-compact]:has(.music-dock-lyric:not([hidden])) .music-dock-details { display: none; }
 .music-dock[data-compact] .music-dock-copy { padding-inline-start: .3rem; line-height: 1.25; }
 .music-dock[data-compact] .music-dock-copy strong { font-size: .82rem; }
