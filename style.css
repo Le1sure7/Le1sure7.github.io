@@ -726,11 +726,14 @@ html:has(#pdf-reader[open]) { overflow: hidden; }
   user-select: none;
   border: 1px solid var(--icon-border);
   border-radius: .45rem;
-  background: var(--icon-surface);
   color: var(--quiet);
   box-shadow: 0 .25rem .85rem color-mix(in srgb, var(--ink) 18%, transparent);
 }
-.music-edge-tab:hover { background: var(--icon-surface-hover); }
+.music-edge-tab[aria-expanded="false"] {
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
 .music-edge-tab[aria-expanded="true"] {
   z-index: 7;
   border-color: transparent;
@@ -750,6 +753,7 @@ html:has(#pdf-reader[open]) { overflow: hidden; }
 .music-edge-tab::after {
   width: 5px;
   height: 5px;
+  opacity: .8;
   border: solid currentColor;
   border-width: 1.5px 1.5px 0 0;
   transform: rotate(45deg);
