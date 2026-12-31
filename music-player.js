@@ -337,18 +337,8 @@ const MusicPlayer = (() => {
     let hideTimer;
     let pinned = false;
     let parkedAt = -Infinity;
-    let idleTimer;
     let lastTap;
     let zoom;
-
-    function wake() {
-      clearTimeout(idleTimer);
-      delete dock.dataset.idle;
-      if (!dock.hidden) idleTimer = setTimeout(() => { dock.dataset.idle = ''; }, 4000);
-    }
-    for (const event of ['pointerenter', 'pointermove', 'pointerdown', 'pointerup', 'keydown', 'focusin', 'change']) {
-      dock.addEventListener(event, wake, { passive: true });
-    }
 
     function reveal(show) {
       const tucked = Boolean(edge && !show);
@@ -356,7 +346,6 @@ const MusicPlayer = (() => {
       dock.toggleAttribute('data-tucked', tucked);
       dock.inert = tucked;
       tab.setAttribute('aria-expanded', Boolean(edge && show));
-      if (show) wake();
     }
 
     function setEdge(next) {
@@ -413,7 +402,6 @@ const MusicPlayer = (() => {
     }
 
     function toggleSize() {
-      wake();
       zoom?.cancel();
       const before = dock.getBoundingClientRect();
       const small = dock.toggleAttribute('data-compact');
@@ -604,7 +592,7 @@ const MusicPlayer = (() => {
       place(left + direction[0] * 16, top + direction[1] * 16);
     });
     window.addEventListener('resize', keepInView);
-    return { keepInView, wake };
+    return keepInView;
   }
 
   function mount(article, tracks = {}) {
@@ -644,7 +632,7 @@ const MusicPlayer = (() => {
       '<div class="music-dock-progress"><span class="music-time"></span>' + seekControl + '<span class="music-time"></span></div>' +
       volumeControl + '</div>';
     document.body.append(dock);
-    const { keepInView: keepDockInView, wake } = enableDockDragging(dock);
+    const keepDockInView = enableDockDragging(dock);
     const floatingCover = dock.querySelector('.music-cover');
     const dockTitle = dock.querySelector('strong');
     const dockDetail = dock.querySelector('.music-dock-details');
@@ -671,7 +659,6 @@ const MusicPlayer = (() => {
         return;
       }
       const changed = dockTrack !== active;
-      if (wasHidden || changed) wake();
       if (changed) {
         dockTrack = active;
         setArtwork(floatingCover, active.artwork);
